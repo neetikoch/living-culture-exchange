@@ -14,6 +14,8 @@ const pages: Record<string, { title: string; video: string; line: string }> = {
   profile: { title: "Profile", video: "profile", line: "Your stories, all in one place." },
 };
 
+export function generateStaticParams() { return Object.keys(pages).map((category) => ({ category })); }
+
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const page = pages[category];
