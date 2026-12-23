@@ -4,8 +4,17 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <section id="stories" className="flex min-h-[60vh] items-center justify-center px-6 text-center">
-        <p className="font-display text-3xl text-cream/90">Every village has a story</p>
+      <section id="stories" className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 text-center">
+        <div className="pointer-events-none absolute h-[420px] w-[420px] rounded-full border border-lantern/25 shadow-[0_0_120px_rgba(46,230,168,0.25)]" />
+        <div className="pointer-events-none absolute h-[300px] w-[300px] rounded-full border border-glow/20" />
+        <p className="mb-5 text-[11px] uppercase tracking-[0.4em] text-glow">Living Culture Exchange</p>
+        <h2 className="gold-text max-w-3xl font-display text-5xl leading-tight md:text-7xl">
+          Every village has a story
+        </h2>
+        <p className="mt-6 max-w-xl text-cream/75">
+          Festivals, food, dress and traditions — told by the people who live them.
+        </p>
+        <a href="#categories" className="btn-outline mt-10">Explore Stories</a>
       </section>
     </main>
   );
