@@ -75,3 +75,6 @@ header{ -webkit-backdrop-filter:saturate(200%); backdrop-filter:saturate(200%); 
 
 .neon-login{border-color:rgba(52,217,165,.95)!important;box-shadow:0 0 6px rgba(52,217,165,.9),0 0 14px rgba(52,217,165,.55),0 0 26px rgba(52,217,165,.35),inset 0 0 8px rgba(52,217,165,.35)!important;animation:neonPulse 2.2s ease-in-out infinite}
 @keyframes neonPulse{0%,100%{box-shadow:0 0 6px rgba(52,217,165,.9),0 0 14px rgba(52,217,165,.55),0 0 26px rgba(52,217,165,.35),inset 0 0 8px rgba(52,217,165,.35)}50%{box-shadow:0 0 9px rgba(212,175,95,.95),0 0 20px rgba(212,175,95,.6),0 0 34px rgba(52,217,165,.45),inset 0 0 10px rgba(212,175,95,.4)}}
+
+.login-box{display:inline-flex;padding:5px;border-radius:18px;border:1px solid rgba(52,217,165,.65);background:linear-gradient(145deg,rgba(52,217,165,.14),rgba(212,175,95,.10) 55%,rgba(52,217,165,.06));box-shadow:0 0 10px rgba(52,217,165,.45),0 0 24px rgba(52,217,165,.25),inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 12px rgba(52,217,165,.18);animation:loginBoxGlow 2.6s ease-in-out infinite}
+@keyframes loginBoxGlow{0%,100%{box-shadow:0 0 10px rgba(52,217,165,.45),0 0 24px rgba(52,217,165,.25),inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 12px rgba(52,217,165,.18)}50%{box-shadow:0 0 14px rgba(212,175,95,.55),0 0 32px rgba(212,175,95,.3),inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 14px rgba(212,175,95,.22)}}
