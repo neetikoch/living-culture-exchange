@@ -35,7 +35,7 @@ export default function StoriesPage() {
               <p className="mt-2 text-sm text-cream/75">{s.excerpt}</p>
               <p className="mt-4 text-xs text-lantern">by {s.author}</p>
             </div>
-          </article>
+          </a>
         ))}
       </div>
       {shown.length === 0 && <p className="mt-12 text-center text-cream/75">No stories here yet. Be the first to write one.</p>}
