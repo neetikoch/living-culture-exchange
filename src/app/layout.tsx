@@ -26,7 +26,7 @@ export default function RootLayout({
               </a>
             ))}
           </nav>
-          <a href="/login" className="btn-outline shrink-0 whitespace-nowrap px-2.5 py-1">
+          <a href="/login" className="btn-outline neon-login shrink-0 whitespace-nowrap px-2.5 py-1">
             {text.login}
           </a>
         </header>
