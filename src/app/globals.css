@@ -86,3 +86,6 @@ header{ -webkit-backdrop-filter:saturate(200%); backdrop-filter:saturate(200%); 
 @keyframes portalSpin{to{transform:rotate(360deg)}}
 @keyframes portalBreath{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.045)}}
 @keyframes fireflyTwinkle{0%,100%{opacity:.35}50%{opacity:1}}
+
+.neon-card{transition:box-shadow .45s ease,border-color .45s ease,transform .45s ease}
+.neon-card:hover,.neon-card:active{border-color:rgba(52,217,165,.85)!important;box-shadow:0 0 14px rgba(52,217,165,.55),0 0 34px rgba(52,217,165,.3),0 0 54px rgba(212,175,95,.22),inset 0 0 18px rgba(52,217,165,.16)!important;transform:translateY(-3px)}
