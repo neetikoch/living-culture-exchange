@@ -89,3 +89,6 @@ header{ -webkit-backdrop-filter:saturate(200%); backdrop-filter:saturate(200%); 
 
 .neon-card{transition:box-shadow .45s ease,border-color .45s ease,transform .45s ease}
 .neon-card:hover,.neon-card:active{border-color:rgba(52,217,165,.85)!important;box-shadow:0 0 14px rgba(52,217,165,.55),0 0 34px rgba(52,217,165,.3),0 0 54px rgba(212,175,95,.22),inset 0 0 18px rgba(52,217,165,.16)!important;transform:translateY(-3px)}
+
+.neon-heading{filter:drop-shadow(0 0 10px rgba(212,175,95,.45)) drop-shadow(0 0 26px rgba(52,217,165,.25));animation:headingGlow 3.2s ease-in-out infinite}
+@keyframes headingGlow{0%,100%{filter:drop-shadow(0 0 8px rgba(212,175,95,.4)) drop-shadow(0 0 20px rgba(52,217,165,.2))}50%{filter:drop-shadow(0 0 14px rgba(212,175,95,.65)) drop-shadow(0 0 34px rgba(52,217,165,.38))}}

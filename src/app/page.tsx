@@ -32,7 +32,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-28">
-        <h2 className="gold-text mb-8 font-display text-4xl">Latest Stories</h2>
+        <h2 className="gold-text neon-heading mb-8 font-display text-4xl">Latest Stories</h2>
         <div className="grid gap-5 md:grid-cols-2">
           {sampleStories.map((story) => (
             <article key={story.id} className="liquid-glass overflow-hidden">
