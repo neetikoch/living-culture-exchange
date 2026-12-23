@@ -18,7 +18,7 @@ export default function StoriesPage() {
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
         {categories.map((c) => (
           <button key={c} onClick={() => setCategory(c)}
-            className={`border px-5 py-2 text-[11px] uppercase tracking-[0.2em] backdrop-blur transition ${category === c ? "border-glow bg-glow/15 text-glow" : "border-lantern/40 bg-black/40"}`}>
+            className={`btn-outline px-5 py-2 ${category === c ? "text-glow" : ""}`}>
             {c}
           </button>
         ))}

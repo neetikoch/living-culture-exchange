@@ -19,14 +19,14 @@ export default function RootLayout({
           <span className="font-display text-sm normal-case tracking-normal text-lantern">
             {text.siteName}
           </span>
-          <nav className="hidden gap-6 md:flex">
+          <nav className="hidden gap-2 md:flex">
             {text.nav.map((item) => (
-              <a key={item} href="#" className="opacity-80 transition hover:text-glow hover:opacity-100">
+              <a key={item} href={item === "Find People" ? "/people" : `/${item.toLowerCase()}`} className="btn-outline px-4 py-2">
                 {item}
               </a>
             ))}
           </nav>
-          <a href="#" className="btn-outline px-4 py-2">
+          <a href="/login" className="btn-outline px-4 py-2">
             {text.login}
           </a>
         </header>
