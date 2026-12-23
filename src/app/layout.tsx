@@ -26,7 +26,7 @@ export default function RootLayout({
               </a>
             ))}
           </nav>
-          <a href="#" className="border border-lantern/70 px-4 py-2 transition hover:shadow-[0_0_18px_rgba(46,230,168,0.35)]">
+          <a href="#" className="btn-outline px-4 py-2">
             {text.login}
           </a>
         </header>

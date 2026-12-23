@@ -23,11 +23,11 @@ export default function StoriesPage() {
           </button>
         ))}
         <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District"
-          className="border border-lantern/40 bg-black/50 px-4 py-2 outline-none backdrop-blur placeholder:text-cream/50 focus:border-glow" />
+          className="liquid-glass px-4 py-2 outline-none placeholder:text-cream/50 focus:border-glow" />
       </div>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {shown.map((s) => (
-          <article key={s.id} className="overflow-hidden border border-lantern/25 bg-black/55 backdrop-blur">
+          <article key={s.id} className="liquid-glass overflow-hidden">
             <img src={s.image} alt={s.title} className="h-52 w-full object-cover" />
             <div className="p-5">
               <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{s.category} · {s.village}, {s.district}</p>

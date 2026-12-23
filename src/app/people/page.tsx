@@ -21,12 +21,12 @@ export default function PeoplePage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search by name, village or district"
-        className="mt-10 w-full border border-lantern/40 bg-black/50 px-5 py-4 text-cream outline-none backdrop-blur placeholder:text-cream/50 focus:border-glow"
+        className="liquid-glass mt-10 w-full px-5 py-4 text-cream outline-none placeholder:text-cream/50 focus:border-glow"
       />
       <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">Suggested People</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {shown.map((p) => (
-          <a key={p.name} href="/profile" className="border border-lantern/25 bg-black/45 p-6 text-center backdrop-blur transition hover:shadow-[0_0_28px_rgba(46,230,168,0.3)]">
+          <a key={p.name} href="/profile" className="liquid-glass p-6 text-center">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-lantern font-display text-2xl text-lantern">
               {p.name[0]}
             </span>
