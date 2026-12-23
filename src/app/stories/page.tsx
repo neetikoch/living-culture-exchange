@@ -27,7 +27,7 @@ export default function StoriesPage() {
       </div>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {shown.map((s) => (
-          <article key={s.id} className="liquid-glass overflow-hidden">
+          <a key={s.id} href={`/stories/${s.id}`} className="liquid-glass neon-card block overflow-hidden">
             <img src={s.image} alt={s.title} className="h-52 w-full object-cover" />
             <div className="p-5">
               <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{s.category} · {s.village}, {s.district}</p>
