@@ -16,17 +16,17 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-forest text-cream">
         <SmoothScroll />
         <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-2 px-3 py-3 text-[9px] uppercase tracking-[0.08em]">
-          <span className="whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">
+          <span className="shrink-0 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">
             {text.siteName}
           </span>
-          <nav className="hidden gap-2 md:flex">
+          <nav className="nav-scroll hidden min-w-0 flex-1 gap-2 overflow-x-auto md:flex">
             {text.nav.map((item) => (
               <a key={item} href={item === "Find People" ? "/people" : `/${item.toLowerCase()}`} className="btn-outline whitespace-nowrap px-2.5 py-1">
                 {item}
               </a>
             ))}
           </nav>
-          <a href="/login" className="btn-outline whitespace-nowrap px-2.5 py-1">
+          <a href="/login" className="btn-outline shrink-0 whitespace-nowrap px-2.5 py-1">
             {text.login}
           </a>
         </header>
