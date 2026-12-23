@@ -8,7 +8,7 @@ export default function Home() {
       <p className="mb-4 text-[11px] uppercase tracking-[0.35em] text-glow">
         Step 1 — Shell
       </p>
-      <h1 className="font-display text-5xl leading-tight md:text-7xl">
+      <h1 className="gold-text font-display text-5xl leading-tight md:text-7xl">
         {text.siteName}
       </h1>
       <p className="mt-5 max-w-md text-cream/75">{text.tagline}</p>
