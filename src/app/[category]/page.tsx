@@ -1,0 +1,29 @@
+import PageVideo from "@/components/PageVideo";
+import { notFound } from "next/navigation";
+
+const pages: Record<string, { title: string; video: string; line: string }> = {
+  festival: { title: "Festival", video: "festival", line: "Celebrations that bring a village together." },
+  food: { title: "Food", video: "food", line: "Recipes passed down through generations." },
+  dress: { title: "Dress", video: "dress", line: "Clothes that carry identity and pride." },
+  tradition: { title: "Tradition", video: "tradition", line: "Customs kept alive by memory and love." },
+  stories: { title: "Stories", video: "stories", line: "Read village stories from everyone." },
+  people: { title: "Find People", video: "people", line: "Find storytellers by name, village or district." },
+  about: { title: "About", video: "about", line: "A living exchange of village culture." },
+  login: { title: "Login", video: "login", line: "Sign in with Gmail to share your story." },
+  write: { title: "Write Your Story", video: "write", line: "Tell the story of your village." },
+  profile: { title: "Profile", video: "profile", line: "Your stories, all in one place." },
+};
+
+export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
+  const { category } = await params;
+  const page = pages[category];
+  if (!page) notFound();
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+      <PageVideo name={page.video} />
+      <h1 className="gold-text font-display text-6xl">{page.title}</h1>
+      <p className="mt-5 max-w-md text-cream/85">{page.line}</p>
+      <a href="/" className="btn-outline mt-10 bg-black/30">Back Home</a>
+    </main>
+  );
+}

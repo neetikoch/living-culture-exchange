@@ -16,6 +16,17 @@ export default function Home() {
         </p>
         <a href="#categories" className="btn-outline mt-10">Explore Stories</a>
       </section>
+
+      <section id="categories" className="mx-auto grid max-w-6xl gap-5 px-6 pb-28 md:grid-cols-4">
+        {[
+          ["Festival", "festival"], ["Food", "food"], ["Dress", "dress"], ["Tradition", "tradition"],
+        ].map(([title, slug]) => (
+          <a key={slug} href={`/${slug}`} className="group relative overflow-hidden border border-lantern/30 bg-moss/60">
+            <img src={`/posters/${slug}.jpg`} alt={title} className="h-64 w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 font-display text-2xl text-cream">{title}</span>
+          </a>
+        ))}
+      </section>
     </main>
   );
 }
