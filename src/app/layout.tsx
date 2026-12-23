@@ -15,18 +15,18 @@ export default function RootLayout({
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-forest text-cream">
         <SmoothScroll />
-        <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-5 py-4 text-[11px] uppercase tracking-[0.22em]">
-          <span className="font-display text-sm normal-case tracking-normal text-lantern">
+        <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-3 px-4 py-3 text-[10px] uppercase tracking-[0.14em]">
+          <span className="whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">
             {text.siteName}
           </span>
           <nav className="hidden gap-2 md:flex">
             {text.nav.map((item) => (
-              <a key={item} href={item === "Find People" ? "/people" : `/${item.toLowerCase()}`} className="btn-outline px-4 py-2">
+              <a key={item} href={item === "Find People" ? "/people" : `/${item.toLowerCase()}`} className="btn-outline whitespace-nowrap px-3 py-1.5">
                 {item}
               </a>
             ))}
           </nav>
-          <a href="/login" className="btn-outline px-4 py-2">
+          <a href="/login" className="btn-outline whitespace-nowrap px-3 py-1.5">
             {text.login}
           </a>
         </header>
