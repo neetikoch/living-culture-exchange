@@ -17,7 +17,7 @@ export default function Home() {
         <p className="mt-6 max-w-xl text-cream/75">
           Festivals, food, dress and traditions — told by the people who live them.
         </p>
-        <a href="#categories" className="btn-outline mt-10">Explore Stories</a>
+        <a href="#categories" className="btn-outline neon-login mt-10">Explore Stories</a>
       </section>
 
       <section id="categories" className="mx-auto grid max-w-6xl gap-5 px-6 pb-28 md:grid-cols-4">
