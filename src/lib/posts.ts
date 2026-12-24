@@ -4,6 +4,7 @@ export type Post = { id: string; title: string; village: string; district: strin
 export async function publishPost(p: Omit<Post, "id">) {
   if (!db) throw new Error("not connected");
   if (await isBlocked(p.authorId)) throw new Error("blocked");
+  if (!(await checkPostLimit(p.authorId))) throw new Error("limit");
   const ref = await addDoc(collection(db, "posts"), { ...p, createdAt: serverTimestamp() });
   return ref.id;
 }
@@ -65,6 +66,7 @@ export async function fetchComments(postId: string): Promise<Comment[]> {
 export async function addComment(postId: string, uid: string, name: string, photo: string, text: string) {
   if (!db) throw new Error("x");
   if (await isBlocked(uid)) throw new Error("blocked");
+  if (!(await checkCommentLimit(uid))) throw new Error("limit");
   const ref = await addDoc(collection(db, "comments"), { postId, uid, name, photo, text, createdAt: serverTimestamp() });
   return ref.id;
 }
@@ -108,4 +110,17 @@ export async function setBlocked(uid: string, block: boolean) {
   if (!db) throw new Error("x");
   const ref = doc(db, "blocked", uid);
   if (block) await setDoc(ref, { uid, createdAt: serverTimestamp() }); else await deleteDoc(ref);
+}
+// Spam limits: max 5 stories per day, max 30 comments per hour
+export async function checkPostLimit(uid: string): Promise<boolean> {
+  if (!db) return true;
+  const snap = await getDocs(query(collection(db, "posts"), where("authorId", "==", uid)));
+  const dayAgo = Date.now() - 86400000;
+  return snap.docs.filter((d) => ((d.data() as any).createdAt?.seconds || 0) * 1000 > dayAgo).length < 5;
+}
+export async function checkCommentLimit(uid: string): Promise<boolean> {
+  if (!db) return true;
+  const snap = await getDocs(query(collection(db, "comments"), where("uid", "==", uid)));
+  const hourAgo = Date.now() - 3600000;
+  return snap.docs.filter((d) => ((d.data() as any).createdAt?.seconds || 0) * 1000 > hourAgo).length < 30;
 }
