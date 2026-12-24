@@ -12,7 +12,7 @@ export default function StoryClient({ id }: { id: string }) {
   const [msg, setMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState("");
+  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [showAll, setShowAll] = useState(false);
   useEffect(() => watchUser(setUser), []);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function StoryClient({ id }: { id: string }) {
               <div className="mt-12">
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
-                  {comments.map((c) => (
+                  {(showAll ? comments : comments.slice(-3)).map((c) => (
                     <div key={c.id} className="liquid-glass flex gap-3 p-4">
                       {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
                       <div className="min-w-0 flex-1">
@@ -62,6 +62,7 @@ export default function StoryClient({ id }: { id: string }) {
                       {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={async () => { await deleteComment(c.id); setComments(comments.filter((x) => x.id !== c.id)); }}>Delete</button>}
                     </div>
                   ))}
+                  {comments.length > 3 && <button className="btn-outline self-start bg-black/40" onClick={() => setShowAll(!showAll)}>{showAll ? "Show Less" : `Show All ${comments.length} Comments`}</button>}
                   {comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
                 </div>
                 {user ? (
