@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { publishPost, compressPhoto } from "@/lib/posts";
+import { loadProfile } from "@/lib/profile";
 import CategoryPicker from "@/components/CategoryPicker";
 export default function WritePage() {
   const [user, setUser] = useState<any>(undefined);
@@ -16,7 +17,7 @@ export default function WritePage() {
     if (!title.trim() || !body.trim()) { setMsg("Write a title and your story first."); return; }
     setBusy(true); setMsg("Publishing...");
     try {
-      const saved = JSON.parse(localStorage.getItem(`profile-${user.uid}`) || "{}");
+      const saved = await loadProfile(user.uid);
       const id = await publishPost({
         title: title.trim(), village: village.trim(), district: district.trim(), category,
         body: body.trim(), image: photo, author: saved.name || user.displayName || "A Storyteller",

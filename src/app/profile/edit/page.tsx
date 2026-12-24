@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
+import { loadProfile, saveProfile, compressAvatar } from "@/lib/profile";
 export default function EditProfilePage() {
   const [user, setUser] = useState<any>(null);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
@@ -10,19 +11,20 @@ export default function EditProfilePage() {
   useEffect(() => watchUser((u) => {
     setUser(u);
     if (u) {
-      const saved = JSON.parse(localStorage.getItem(`profile-${u.uid}`) || "{}");
-      setName(saved.name || u.displayName || ""); setVillage(saved.village || "");
-      setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || "");
+      loadProfile(u.uid).then((saved) => {
+        setName(saved.name || u.displayName || ""); setVillage(saved.village || "");
+        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || "");
+      });
     }
   }), []);
   const pick = (f: File | undefined) => {
     if (!f) return;
-    const r = new FileReader(); r.onload = () => setPhoto(String(r.result)); r.readAsDataURL(f);
+    compressAvatar(f).then(setPhoto).catch(() => {});
   };
-  const save = () => {
+  const save = async () => {
     if (!user) return;
-    localStorage.setItem(`profile-${user.uid}`, JSON.stringify({ name, village, district, bio, photo }));
-    setMsg("Saved on this device. Cloud save is coming with post saving.");
+    try { await saveProfile(user.uid, { name, village, district, bio, photo }); setMsg("Profile saved."); }
+    catch { setMsg("Saved on this device only. Try again."); }
   };
   const input = "liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50";
   return (

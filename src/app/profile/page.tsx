@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { fetchPosts } from "@/lib/posts";
+import { loadProfile } from "@/lib/profile";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
   const [myStories, setMyStories] = useState<any[]>([]);
-  useEffect(() => watchUser((u) => { setUser(u); if (u) { setSaved(JSON.parse(localStorage.getItem(`profile-${u.uid}`) || "{}")); fetchPosts().then((posts) => setMyStories(posts.filter((x) => x.authorId === u.uid))).catch(() => {}); } }), []);
+  useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then((posts) => setMyStories(posts.filter((x) => x.authorId === u.uid))).catch(() => {}); } }), []);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
       <PageVideo name="profile" />

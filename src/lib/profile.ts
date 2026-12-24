@@ -1,0 +1,37 @@
+import { doc, getDoc, setDoc, collection, getDocs } from "firebase/firestore";
+import { db } from "./firebase";
+export type Profile = { name?: string; village?: string; district?: string; bio?: string; photo?: string };
+export async function loadProfile(uid: string): Promise<Profile> {
+  const local = typeof window !== "undefined" ? JSON.parse(localStorage.getItem(`profile-${uid}`) || "{}") : {};
+  if (!db) return local;
+  try {
+    const snap = await getDoc(doc(db, "profiles", uid));
+    return snap.exists() ? { ...local, ...(snap.data() as Profile) } : local;
+  } catch { return local; }
+}
+export async function saveProfile(uid: string, p: Profile) {
+  localStorage.setItem(`profile-${uid}`, JSON.stringify(p));
+  if (!db) throw new Error("not connected");
+  await setDoc(doc(db, "profiles", uid), p, { merge: true });
+}
+export async function loadAllProfiles(): Promise<Record<string, Profile>> {
+  if (!db) return {};
+  try {
+    const snap = await getDocs(collection(db, "profiles"));
+    const out: Record<string, Profile> = {};
+    snap.docs.forEach((d) => { out[d.id] = d.data() as Profile; });
+    return out;
+  } catch { return {}; }
+}
+export function compressAvatar(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 400, c = document.createElement("canvas"); c.width = size; c.height = size;
+      const s = Math.min(img.width, img.height);
+      c.getContext("2d")!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+      resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = reject; img.src = URL.createObjectURL(file);
+  });
+}
