@@ -1,0 +1,27 @@
+import { collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { db } from "./firebase";
+export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string };
+export async function publishPost(p: Omit<Post, "id">) {
+  if (!db) throw new Error("not connected");
+  const ref = await addDoc(collection(db, "posts"), { ...p, createdAt: serverTimestamp() });
+  return ref.id;
+}
+export async function fetchPosts(): Promise<Post[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+}
+export function compressPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 900 / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}

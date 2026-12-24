@@ -1,5 +1,5 @@
 import Hero from "@/components/Hero";
-import { sampleStories } from "@/lib/stories";
+import StoryCards from "@/components/StoryCards";
 
 export default function Home() {
   return (
@@ -33,19 +33,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-6 pb-28">
         <h2 className="gold-text neon-heading mb-8 font-display text-4xl">Latest Stories</h2>
-        <div className="grid gap-5 md:grid-cols-2">
-          {sampleStories.map((story) => (
-            <a key={story.id} href={`/stories/${story.id}`} className="liquid-glass neon-card block overflow-hidden">
-              <img src={story.image} alt={story.title} className="h-52 w-full object-cover" />
-              <div className="p-5">
-                <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
-                <h3 className="mt-2 font-display text-2xl">{story.title}</h3>
-                <p className="mt-2 text-sm text-cream/75">{story.excerpt}</p>
-                <p className="mt-4 text-xs text-lantern">by {story.author}</p>
-              </div>
-            </a>
-          ))}
-        </div>
+        <StoryCards limit={4} />
       </section>
     </main>
   );

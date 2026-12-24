@@ -1,24 +1,52 @@
+"use client";
+import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
+import { watchUser } from "@/lib/firebase";
+import { publishPost, compressPhoto } from "@/lib/posts";
 export default function WritePage() {
+  const [user, setUser] = useState<any>(undefined);
+  const [title, setTitle] = useState(""); const [village, setVillage] = useState("");
+  const [district, setDistrict] = useState(""); const [category, setCategory] = useState("Festival");
+  const [body, setBody] = useState(""); const [photo, setPhoto] = useState("");
+  const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
+  useEffect(() => watchUser(setUser), []);
+  const publish = async () => {
+    if (!user) { setMsg("Login first to publish."); return; }
+    if (!title.trim() || !body.trim()) { setMsg("Write a title and your story first."); return; }
+    setBusy(true); setMsg("Publishing...");
+    try {
+      const saved = JSON.parse(localStorage.getItem(`profile-${user.uid}`) || "{}");
+      const id = await publishPost({
+        title: title.trim(), village: village.trim(), district: district.trim(), category,
+        body: body.trim(), image: photo, author: saved.name || user.displayName || "A Storyteller",
+        authorId: user.uid, authorPhoto: saved.photo || user.photoURL || "",
+      });
+      setMsg("Published! Opening your story...");
+      setTimeout(() => { location.href = `/stories/${id}`; }, 800);
+    } catch { setMsg("Could not publish. Try again."); setBusy(false); }
+  };
+  const input = "liquid-glass px-4 py-3 outline-none placeholder:text-cream/50";
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-6 pb-24 pt-32">
       <PageVideo name="write" />
       <h1 className="gold-text text-center font-display text-5xl">Write Your Story</h1>
-      <form className="liquid-glass mt-10 grid gap-4 p-6">
-        <input placeholder="Story title" className="liquid-glass px-4 py-3 outline-none placeholder:text-cream/50" />
+      {user === null && <p className="mt-6 text-center text-cream/85">Login with Gmail first. <a className="text-glow underline" href="/login">Login</a></p>}
+      <form className="liquid-glass mt-10 grid gap-4 p-6" onSubmit={(e) => e.preventDefault()}>
+        <input placeholder="Story title" className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="grid gap-4 md:grid-cols-2">
-          <input placeholder="Village" className="liquid-glass px-4 py-3 outline-none placeholder:text-cream/50" />
-          <input placeholder="District" className="liquid-glass px-4 py-3 outline-none placeholder:text-cream/50" />
+          <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} />
+          <input placeholder="District" className={input} value={district} onChange={(e) => setDistrict(e.target.value)} />
         </div>
-        <select className="liquid-glass bg-black/60 px-4 py-3 outline-none">
+        <select className="liquid-glass bg-black/60 px-4 py-3 outline-none" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option>Festival</option><option>Food</option><option>Dress</option><option>Tradition</option>
         </select>
-        <textarea rows={6} placeholder="Tell your village story..." className="liquid-glass px-4 py-3 outline-none placeholder:text-cream/50" />
-        <label className="liquid-glass px-4 py-6 text-center text-sm text-cream/75">
-          Add a photo
-          <input type="file" accept="image/*" className="mt-3 block w-full text-xs" />
+        <textarea rows={6} placeholder="Tell your village story..." className={input} value={body} onChange={(e) => setBody(e.target.value)} />
+        <label className="liquid-glass cursor-pointer px-4 py-6 text-center text-sm text-cream/75">
+          {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo"}
+          <input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await compressPhoto(f)); }} />
         </label>
-        <button type="button" className="btn-outline">Publish Story</button>
+        <button type="button" disabled={busy} onClick={publish} className="btn-outline neon-login">{busy ? "Publishing..." : "Publish Story"}</button>
+        {msg && <p className="text-center text-sm text-glow">{msg}</p>}
       </form>
     </main>
   );
