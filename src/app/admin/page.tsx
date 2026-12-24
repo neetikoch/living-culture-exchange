@@ -29,7 +29,7 @@ export default function AdminPage() {
                 <span className="flex shrink-0 gap-2">
                   <button className="btn-outline" onClick={async () => { await updatePost(p.id, { hidden: !p.hidden }); load(); }}>{p.hidden ? "Show" : "Hide"}</button>
                   <button className="btn-outline" onClick={() => setConfirmId(p.id)}>Delete</button>
-                  {p.deleted && <button className="btn-outline neon-login" onClick={async () => { await updatePost(p.id, { deleted: false, hidden: false }); load(); }}>Restore</button>}
+                  {p.deleted && Date.now() - (p.deletedAt || 0) < 3600000 && <button className="btn-outline neon-login" onClick={async () => { await updatePost(p.id, { deleted: false, hidden: false, deletedAt: 0 }); load(); }}>Undo</button>}
                 </span>
               </div>
             ))}
@@ -39,7 +39,7 @@ export default function AdminPage() {
       {undoId && (
         <div className="fixed bottom-6 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-4 rounded-full border border-white/60 bg-white/[0.04] px-5 py-3 shadow-[0_0_40px_rgba(52,217,165,0.35)] backdrop-blur-sm">
           <span className="text-sm">Story deleted</span>
-          <button className="text-sm font-bold text-gold" onClick={async () => { await updatePost(undoId, { deleted: false, hidden: false }); setUndoId(null); load(); }}>Undo</button>
+          <button className="text-sm font-bold text-gold" onClick={async () => { await updatePost(undoId, { deleted: false, hidden: false, deletedAt: 0 }); setUndoId(null); load(); }}>Undo</button>
         </div>
       )}
       {confirmId && (
@@ -49,7 +49,7 @@ export default function AdminPage() {
             <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
             <div className="mt-6 flex justify-center gap-3">
               <button className="btn-outline" onClick={() => setConfirmId(null)}>Cancel</button>
-              <button className="btn-outline neon-login" onClick={async () => { await updatePost(confirmId, { deleted: true, hidden: true }); setUndoId(confirmId); setConfirmId(null); load(); setTimeout(() => setUndoId(null), 15000); }}>Delete</button>
+              <button className="btn-outline neon-login" onClick={async () => { await updatePost(confirmId, { deleted: true, hidden: true, deletedAt: Date.now() }); setUndoId(confirmId); setConfirmId(null); load(); setTimeout(() => setUndoId(null), 3600000); }}>Delete</button>
             </div>
           </div>
         </div>
