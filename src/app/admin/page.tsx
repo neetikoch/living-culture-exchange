@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchAllPosts, fetchReports, updatePost, ADMIN_UID, type Post } from "@/lib/posts";
+import { fetchAllPosts, fetchReports, updatePost, deletePost, ADMIN_UID, type Post } from "@/lib/posts";
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -24,7 +24,10 @@ export default function AdminPage() {
                   <p className="font-display text-xl">{p.title} {p.hidden && <span className="text-sm text-gold">(hidden)</span>}</p>
                   <p className="text-sm text-cream/70">by {p.author} · {p.village}, {p.district}{reportedIds.has(p.id) ? " · reported" : ""}</p>
                 </div>
-                <button className="btn-outline shrink-0" onClick={async () => { await updatePost(p.id, { hidden: !p.hidden }); load(); }}>{p.hidden ? "Show" : "Hide"}</button>
+                <span className="flex shrink-0 gap-2">
+                  <button className="btn-outline" onClick={async () => { await updatePost(p.id, { hidden: !p.hidden }); load(); }}>{p.hidden ? "Show" : "Hide"}</button>
+                  <button className="btn-outline" onClick={async () => { if (confirm("Delete this story forever?")) { await deletePost(p.id); load(); } }}>Delete</button>
+                </span>
               </div>
             ))}
           </div>
