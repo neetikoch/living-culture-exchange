@@ -19,6 +19,7 @@ export default function ProfilePage() {
         <a href="/login" className="btn-outline neon-login mt-10 bg-black/40">Continue with Google</a>
       </>)}
       {user && (<>
+        <div className="liquid-glass flex w-full max-w-lg flex-col items-center bg-black/30 px-8 py-10 backdrop-blur-md backdrop-saturate-150">
         {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
         <h1 className="gold-text mt-6 font-display text-5xl">{saved.name || user.displayName || "Your Profile"}</h1>
         {saved.username && <p className="mt-2 text-sm text-glow">@{saved.username}</p>}
@@ -32,6 +33,7 @@ export default function ProfilePage() {
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
           <button className="btn-outline bg-black/40" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/people/${user.uid}`); setCopied(true); setTimeout(() => setCopied(false), 3000); }}>{copied ? "Link Copied" : "Share Profile"}</button>
+        </div>
         </div>
         {myStories.length > 0 && (
           <div id="stories" className="mt-12 grid w-full max-w-4xl gap-5 md:grid-cols-2">
