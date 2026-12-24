@@ -2,18 +2,18 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { loadProfile, saveProfile, compressAvatar } from "@/lib/profile";
+import { loadProfile, saveProfile, compressAvatar, compressCover } from "@/lib/profile";
 export default function EditProfilePage() {
   const [user, setUser] = useState<any>(null);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [bio, setBio] = useState("");
-  const [photo, setPhoto] = useState(""); const [msg, setMsg] = useState("");
+  const [photo, setPhoto] = useState(""); const [cover, setCover] = useState(""); const [username, setUsername] = useState(""); const [msg, setMsg] = useState("");
   useEffect(() => watchUser((u) => {
     setUser(u);
     if (u) {
       loadProfile(u.uid).then((saved) => {
         setName(saved.name || u.displayName || ""); setVillage(saved.village || "");
-        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || "");
+        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || ""); setCover(saved.cover || ""); setUsername(saved.username || "");
       });
     }
   }), []);
@@ -23,7 +23,7 @@ export default function EditProfilePage() {
   };
   const save = async () => {
     if (!user) return;
-    try { await saveProfile(user.uid, { name, village, district, bio, photo }); setMsg("Profile saved."); }
+    try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: username.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase(), joinedAt: Date.now() }); setMsg("Profile saved."); }
     catch { setMsg("Saved on this device only. Try again."); }
   };
   const input = "liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50";
@@ -40,7 +40,14 @@ export default function EditProfilePage() {
               <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
             </label>
           </div>
+          <div className="flex flex-col items-center gap-3">
+            {cover && <img src={cover} alt="" className="h-32 w-full rounded-3xl object-cover ring-1 ring-lantern" />}
+            <label className="btn-outline cursor-pointer bg-black/40">Upload Cover Photo
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) compressCover(f).then(setCover).catch(() => {}); }} />
+            </label>
+          </div>
           <input className={input} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className={input} placeholder="Username (like neetikoch)" value={username} onChange={(e) => setUsername(e.target.value)} />
           <input className={input} placeholder="Village" value={village} onChange={(e) => setVillage(e.target.value)} />
           <input className={input} placeholder="District" value={district} onChange={(e) => setDistrict(e.target.value)} />
           <textarea className={input} placeholder="About you" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />

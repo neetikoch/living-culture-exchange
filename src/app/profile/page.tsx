@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchPosts } from "@/lib/posts";
+import { fetchPosts, ADMIN_UID } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
@@ -19,14 +19,19 @@ export default function ProfilePage() {
         <a href="/login" className="btn-outline neon-login mt-10 bg-black/40">Continue with Gmail</a>
       </>)}
       {user && (<>
+        {saved.cover && <img src={saved.cover} alt="" className="mb-8 h-44 w-full max-w-4xl rounded-3xl object-cover ring-1 ring-lantern" />}
         {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
         <h1 className="gold-text mt-6 font-display text-5xl">{saved.name || user.displayName || "Your Profile"}</h1>
+        {saved.username && <p className="mt-2 text-sm text-glow">@{saved.username}</p>}
+        {user.uid === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-lantern">Admin</p>}
         <p className="mt-3 text-sm text-cream/70">{user.email}</p>
+        {saved.joinedAt && <p className="mt-1 text-xs text-cream/60">Joined {new Date(saved.joinedAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}
         {(saved.village || saved.district) && <p className="mt-2 text-sm text-glow">{[saved.village, saved.district].filter(Boolean).join(", ")}</p>}
         {saved.bio && <p className="mt-3 max-w-md text-cream/85">{saved.bio}</p>}
         <p className="mt-5 max-w-md text-cream/85">{myStories.length ? `${myStories.length} ${myStories.length === 1 ? "story" : "stories"}` : "Your profile is ready. Your stories will appear here."}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
+          <button className="btn-outline bg-black/40" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/people/${user.uid}`); alert("Profile link copied"); }}>Share Profile</button>
         </div>
         {myStories.length > 0 && (
           <div id="stories" className="mt-12 grid w-full max-w-4xl gap-5 md:grid-cols-2">

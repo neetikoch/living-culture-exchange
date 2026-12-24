@@ -1,6 +1,6 @@
 import { doc, getDoc, setDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase";
-export type Profile = { name?: string; village?: string; district?: string; bio?: string; photo?: string };
+export type Profile = { name?: string; village?: string; district?: string; bio?: string; photo?: string; cover?: string; username?: string; joinedAt?: number };
 export async function loadProfile(uid: string): Promise<Profile> {
   const local = typeof window !== "undefined" ? JSON.parse(localStorage.getItem(`profile-${uid}`) || "{}") : {};
   if (!db) return local;
@@ -31,6 +31,20 @@ export function compressAvatar(file: File): Promise<string> {
       const s = Math.min(img.width, img.height);
       c.getContext("2d")!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
       resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = reject; img.src = URL.createObjectURL(file);
+  });
+}
+
+export function compressCover(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = 1200, h = 400, c = document.createElement("canvas"); c.width = w; c.height = h;
+      const scale = Math.max(w / img.width, h / img.height);
+      const sw = w / scale, sh = h / scale;
+      c.getContext("2d")!.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h);
+      resolve(c.toDataURL("image/jpeg", 0.75));
     };
     img.onerror = reject; img.src = URL.createObjectURL(file);
   });
