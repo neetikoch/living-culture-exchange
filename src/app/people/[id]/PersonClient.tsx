@@ -11,7 +11,6 @@ export default function PersonClient({ id }: { id: string }) {
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
       <PageVideo name="profile" />
-      {prof.cover && <img src={prof.cover} alt="" className="mb-6 h-44 w-full rounded-3xl object-cover ring-1 ring-lantern" />}
       <div className="liquid-glass p-8 text-center">
         {(prof.photo || first?.authorPhoto) ? <img src={prof.photo || first?.authorPhoto} alt="" className="mx-auto h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" /> :
           <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-lantern font-display text-5xl text-lantern">{(prof.name || first?.author)?.[0] || "?"}</span>}

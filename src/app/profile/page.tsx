@@ -19,7 +19,6 @@ export default function ProfilePage() {
         <a href="/login" className="btn-outline neon-login mt-10 bg-black/40">Continue with Gmail</a>
       </>)}
       {user && (<>
-        {saved.cover && <img src={saved.cover} alt="" className="mb-8 h-44 w-full max-w-4xl rounded-3xl object-cover ring-1 ring-lantern" />}
         {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
         <h1 className="gold-text mt-6 font-display text-5xl">{saved.name || user.displayName || "Your Profile"}</h1>
         {saved.username && <p className="mt-2 text-sm text-glow">@{saved.username}</p>}

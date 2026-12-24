@@ -40,12 +40,6 @@ export default function EditProfilePage() {
               <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
             </label>
           </div>
-          <div className="flex flex-col items-center gap-3">
-            {cover && <img src={cover} alt="" className="h-32 w-full rounded-3xl object-cover ring-1 ring-lantern" />}
-            <label className="btn-outline cursor-pointer bg-black/40">Upload Cover Photo
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) compressCover(f).then(setCover).catch(() => {}); }} />
-            </label>
-          </div>
           <input className={input} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
           <input className={input} placeholder="Username (like neetikoch)" value={username} onChange={(e) => setUsername(e.target.value)} />
           <input className={input} placeholder="Village" value={village} onChange={(e) => setVillage(e.target.value)} />
