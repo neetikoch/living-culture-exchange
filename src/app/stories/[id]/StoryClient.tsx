@@ -73,7 +73,7 @@ export default function StoryClient({ id }: { id: string }) {
         </article>
       )}
       {story && story.authorId && (
-              <div className="liquid-glass relative mx-auto mt-8 max-w-3xl cursor-pointer p-6 md:p-10" onClick={() => setSheet(true)}>
+              <div className={`liquid-glass relative mx-auto mt-8 max-w-3xl cursor-pointer p-6 md:p-10 ${sheet ? "invisible" : ""}`} onClick={() => setSheet(true)}>
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
                   {(showAll ? comments : comments.slice(-3)).map((c) => (
@@ -91,7 +91,7 @@ export default function StoryClient({ id }: { id: string }) {
                 </div>
                 {user ? (
                   <div className="mt-6 flex flex-col gap-3">
-                    <textarea rows={3} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Write a comment..." className="liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
+                    <textarea onClick={(e)=>e.stopPropagation()} rows={3} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Write a comment..." className="liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
                     <button className="btn-outline neon-login self-start bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const cid = await addComment(story.id, user.uid, name, photo, ctext.trim()); setComments([...comments, { id: cid, postId: story.id, uid: user.uid, name, photo, text: ctext.trim() }]); setCtext(""); }}>Post Comment</button>
                   </div>
                 ) : <a href="/login" className="btn-outline mt-6 inline-block bg-black/40">Login to comment</a>}
@@ -99,8 +99,8 @@ export default function StoryClient({ id }: { id: string }) {
       )}
 
       {sheet && story && story.authorId && (
-        <div className="fixed inset-0 z-[70] bg-black/40" onClick={() => setSheet(false)}>
-          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 bg-[linear-gradient(160deg,rgba(70,150,120,0.55),rgba(25,80,60,0.65))] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  will-change-transform"
+        <div className="fixed inset-0 z-[70] bg-black/20" onClick={() => setSheet(false)}>
+          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 liquid-glass bg-white/[0.04] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  will-change-transform"
             style={{ transform: `translateY(${dragY}px)` }} onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-4 h-1.5 w-14 cursor-grab touch-none rounded-full bg-white/50"
               onTouchStart={(e) => { (e.target as any)._y = e.touches[0].clientY; }}
