@@ -40,7 +40,7 @@ export default function PeoplePage() {
           </a>
         ))}
       </div>
-      {loading && <div className="grid gap-4 md:grid-cols-3">{[1,2,3].map((i) => <div key={i} className="liquid-glass animate-pulse p-6 text-center"><span className="mx-auto block h-16 w-16 rounded-full border-2 border-lantern/50" /><span className="mt-4 block text-sm text-cream/70">Loading people...</span></div>)}</div>}
+      {loading && <div className="grid gap-4 md:grid-cols-3">{[1,2,3].map((i) => <div key={i} className="liquid-glass p-6 text-center"><span className="skeleton mx-auto block h-16 w-16 rounded-full" /><span className="skeleton mx-auto mt-4 block h-4 w-28 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-20 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-14 rounded-full" /></div>)}</div>}
       {!loading && shown.length === 0 && <p className="mt-10 text-center text-cream/70">No one found yet.</p>}
     </main>
   );
