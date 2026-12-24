@@ -7,7 +7,7 @@ export default function EditProfilePage() {
   const [user, setUser] = useState<any>(null);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [bio, setBio] = useState("");
-  const [photo, setPhoto] = useState(""); const [cover, setCover] = useState(""); const [username, setUsername] = useState(""); const [msg, setMsg] = useState("");
+  const [photo, setPhoto] = useState(""); const [cover, setCover] = useState(""); const [username, setUsername] = useState(""); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]);
   useEffect(() => watchUser((u) => {
     setUser(u);
     if (u) {
@@ -20,6 +20,14 @@ export default function EditProfilePage() {
   const pick = (f: File | undefined) => {
     if (!f) return;
     compressAvatar(f).then(setPhoto).catch(() => {});
+  };
+  const suggest = async () => {
+    const base = (name || "storyteller").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim().split(/\s+/).join("");
+    const vil = village.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const cands = [base, base + "_stories", (vil ? base + "_" + vil : base + "01"), base + Math.floor(10 + Math.random() * 89), "the" + base];
+    const free: string[] = [];
+    for (const c of [...new Set(cands)]) { if (!(await usernameTaken(c, user.uid).catch(() => false))) free.push(c); if (free.length >= 4) break; }
+    setSugs(free);
   };
   const save = async () => {
     if (!user) return;
@@ -44,6 +52,8 @@ export default function EditProfilePage() {
           </div>
           <input className={input} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
           <input className={input} placeholder="Username (like neetikoch)" value={username} onChange={(e) => setUsername(e.target.value)} />
+          <button type="button" className="btn-outline self-start bg-black/40" onClick={suggest}>Suggest Username</button>
+          {sugs.length > 0 && <div className="flex flex-wrap gap-2">{sugs.map((x) => <button key={x} type="button" onClick={() => setUsername(x)} className="liquid-glass rounded-full px-4 py-2 text-xs normal-case tracking-normal text-glow">@{x}</button>)}</div>}
           <input className={input} placeholder="Village" value={village} onChange={(e) => setVillage(e.target.value)} />
           <input className={input} placeholder="District" value={district} onChange={(e) => setDistrict(e.target.value)} />
           <textarea className={input} placeholder="About you" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
