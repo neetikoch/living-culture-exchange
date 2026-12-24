@@ -17,7 +17,7 @@ export default function LoginPage() {
       <button className="btn-outline mt-10 bg-black/40" onClick={async () => {
         try { const r = await loginWithGoogle(); if (r) setMsg(`Welcome, ${r.user.displayName ?? "friend"}`); }
         catch { setMsg(firebaseReady ? "Login did not finish. Try again." : "Firebase connection is the next setup."); }
-      }}>Continue with Gmail</button>
+      }}>Continue with Google</button>
       {msg && <p className="mt-5 text-sm text-glow">{msg}</p>}
     </main>
   );

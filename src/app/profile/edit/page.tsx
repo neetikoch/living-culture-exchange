@@ -41,7 +41,7 @@ export default function EditProfilePage() {
     <main className="flex min-h-screen flex-col items-center px-6 py-24 text-center">
       <PageVideo name="profile" />
       <h1 className="gold-text font-display text-5xl">Edit Profile</h1>
-      {!user && <><p className="mt-5 text-cream/85">Login first.</p><a href="/login" className="btn-outline neon-login mt-8 bg-black/40">Continue with Gmail</a></>}
+      {!user && <><p className="mt-5 text-cream/85">Login first.</p><a href="/login" className="btn-outline neon-login mt-8 bg-black/40">Continue with Google</a></>}
       {user && (
         <div className="mt-10 flex w-full max-w-md flex-col gap-4">
           <div id="photo" className="flex flex-col items-center gap-3">

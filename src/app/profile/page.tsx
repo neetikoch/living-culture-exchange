@@ -16,7 +16,7 @@ export default function ProfilePage() {
       {user === null && (<>
         <h1 className="gold-text font-display text-5xl">Profile</h1>
         <p className="mt-5 max-w-md text-cream/85">Login with Gmail first. Your profile is made automatically from your Google account.</p>
-        <a href="/login" className="btn-outline neon-login mt-10 bg-black/40">Continue with Gmail</a>
+        <a href="/login" className="btn-outline neon-login mt-10 bg-black/40">Continue with Google</a>
       </>)}
       {user && (<>
         {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
