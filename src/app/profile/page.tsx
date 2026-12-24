@@ -2,13 +2,13 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchPosts, fetchSaves, ADMIN_UID } from "@/lib/posts";
+import { fetchPosts, fetchSaves, fetchFollows, totalLoves, ADMIN_UID } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
-  const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false); const [savedStories, setSavedStories] = useState<any[]>([]);
-  useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then(async (posts) => { setMyStories(posts.filter((x) => x.authorId === u.uid)); const ids = await fetchSaves(u.uid).catch(() => [] as string[]); setSavedStories(posts.filter((x) => ids.includes(x.id))); }).catch(() => {}); } }), []);
+  const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false); const [savedStories, setSavedStories] = useState<any[]>([]); const [stats, setStats] = useState({followers:0, following:0, loves:0});
+  useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then(async (posts) => { const mine = posts.filter((x) => x.authorId === u.uid); setMyStories(mine); const fl = await fetchFollows().catch(()=>[] as any[]); setStats({ followers: fl.filter((f:any)=>f.following===u.uid).length, following: fl.filter((f:any)=>f.follower===u.uid).length, loves: await totalLoves(mine.map((x:any)=>x.id)).catch(()=>0) }); const ids = await fetchSaves(u.uid).catch(() => [] as string[]); setSavedStories(posts.filter((x) => ids.includes(x.id))); }).catch(() => {}); } }), []);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
       <PageVideo name="profile" />
@@ -27,6 +27,7 @@ export default function ProfilePage() {
         {saved.joinedAt && <p className="mt-1 text-xs text-cream/60">Joined {new Date(saved.joinedAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}
         {(saved.village || saved.district) && <p className="mt-2 text-sm text-glow">{[saved.village, saved.district].filter(Boolean).join(", ")}</p>}
         {saved.bio && <p className="mt-3 max-w-md text-cream/85">{saved.bio}</p>}
+        <p className="mt-3 text-sm text-glow">{stats.followers} followers · {stats.following} following · ❤️ {stats.loves}</p>
         <p className="mt-5 max-w-md text-cream/85">{myStories.length ? `${myStories.length} ${myStories.length === 1 ? "story" : "stories"}` : "Your profile is ready. Your stories will appear here."}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>

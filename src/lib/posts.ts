@@ -77,3 +77,18 @@ export async function toggleSave(postId: string, uid: string, saved: boolean) {
   const ref = doc(db, "saves", `${postId}_${uid}`);
   if (saved) await deleteDoc(ref); else await setDoc(ref, { postId, uid, createdAt: serverTimestamp() });
 }
+export async function fetchFollows(): Promise<{follower:string;following:string}[]> {
+  if (!db) return [];
+  const snap = await getDocs(collection(db, "follows"));
+  return snap.docs.map((d) => d.data() as any);
+}
+export async function toggleFollow(follower: string, following: string, on: boolean) {
+  if (!db) throw new Error("x");
+  const ref = doc(db, "follows", `${follower}_${following}`);
+  if (on) await deleteDoc(ref); else await setDoc(ref, { follower, following, createdAt: serverTimestamp() });
+}
+export async function totalLoves(postIds: string[]): Promise<number> {
+  if (!db || postIds.length === 0) return 0;
+  const snap = await getDocs(collection(db, "loves"));
+  return snap.docs.filter((d) => postIds.includes((d.data() as any).postId)).length;
+}
