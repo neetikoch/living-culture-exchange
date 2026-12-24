@@ -1,20 +1,42 @@
 "use client";
-import { useEffect, useState } from "react";
-import { watchUser } from "@/lib/firebase";
+import { useEffect, useRef, useState } from "react";
+import { watchUser, logout } from "@/lib/firebase";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(null);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => watchUser(setUser), []);
+  useEffect(() => {
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, []);
   if (!user) return (
     <span className="login-box shrink-0">
       <a href="/login" className="btn-outline neon-login whitespace-nowrap px-2.5 py-1">Login</a>
     </span>
   );
+  const item = "block w-full px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 hover:bg-white/10 rounded-xl";
   return (
-    <span className="login-box shrink-0">
-      <a href="/profile" className="btn-outline neon-login flex items-center gap-2 whitespace-nowrap px-2.5 py-1">
+    <span ref={ref} className="login-box relative shrink-0">
+      <button onClick={() => setOpen(!open)} className="btn-outline neon-login flex items-center gap-2 whitespace-nowrap px-2.5 py-1">
         {user.photoURL && <img src={user.photoURL} alt="" className="h-5 w-5 rounded-full ring-1 ring-lantern" />}
-        {(user.displayName || "Profile").split(" ")[0]}
-      </a>
+        {(user.displayName || "Profile").split(" ")[0]} ▾
+      </button>
+      {open && (
+        <span className="liquid-glass absolute right-0 top-[calc(100%+10px)] z-50 block w-56 rounded-2xl bg-black/70 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)]">
+          <span className="block px-4 pb-2 pt-2">
+            <span className="block font-display text-base normal-case tracking-normal text-lantern">{user.displayName}</span>
+            <span className="block truncate text-[10px] normal-case tracking-normal text-cream/60">{user.email}</span>
+          </span>
+          <a className={item} href="/profile">My Profile</a>
+          <a className={item} href="/profile/edit">Edit Profile</a>
+          <a className={item} href="/profile/edit#photo">Upload Profile Picture</a>
+          <a className={item} href="/write">Write Your Story</a>
+          <a className={item} href="/profile#stories">My Stories</a>
+          <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>Logout</button>
+        </span>
+      )}
     </span>
   );
 }
