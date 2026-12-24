@@ -1,10 +1,12 @@
 "use client";
-import { use, useEffect, useState } from "react";
+export const instant = false;
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { sampleStories } from "@/lib/stories";
 import { fetchPosts } from "@/lib/posts";
 import PageVideo from "@/components/PageVideo";
-export default function StoryPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function StoryPage() {
+  const { id } = useParams<{ id: string }>();
   const [story, setStory] = useState<any>(sampleStories.find((s) => s.id === id) || null);
   const [loading, setLoading] = useState(!story);
   useEffect(() => {
