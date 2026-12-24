@@ -9,6 +9,7 @@ export default function StoryClient({ id }: { id: string }) {
   const [loading, setLoading] = useState(!story);
   const [user, setUser] = useState<any>(null);
   const [msg, setMsg] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   useEffect(() => watchUser(setUser), []);
   useEffect(() => {
     if (story) return;
@@ -35,13 +36,25 @@ export default function StoryClient({ id }: { id: string }) {
               <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
               {user && story.authorId === user.uid && <>
                 <a href={`/stories/${story.id}/edit`} className="btn-outline inline-block">Edit</a>
-                <button className="btn-outline" onClick={async () => { if (confirm("Delete this story?")) { await deletePost(story.id); location.href = "/profile"; } }}>Delete</button>
+                <button className="btn-outline" onClick={() => setConfirmDelete(true)}>Delete</button>
               </>}
               {user && story.authorId && story.authorId !== user.uid && (
                 <button className="btn-outline" onClick={async () => { await reportPost(story.id, user.uid); setMsg("Reported. Thank you."); }}>Report</button>
               )}
             </div>
             {msg && <p className="mt-4 text-sm text-glow">{msg}</p>}
+            {confirmDelete && (
+              <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-6 backdrop-blur-sm">
+                <div className="w-full max-w-sm rounded-3xl border border-white/40 bg-white/10 p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-md">
+                  <h2 className="gold-text font-display text-3xl">Delete this story?</h2>
+                  <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
+                  <div className="mt-6 flex justify-center gap-3">
+                    <button className="btn-outline" onClick={() => setConfirmDelete(false)}>Cancel</button>
+                    <button className="btn-outline neon-login" onClick={async () => { await deletePost(story.id); location.href = "/profile"; }}>Delete</button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </article>
       )}
