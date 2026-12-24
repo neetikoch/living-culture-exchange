@@ -14,9 +14,9 @@ export default function BottomNav() {
       {path !== "/" && (
         <button onClick={() => history.back()} aria-label="Back" className="liquid-glass fixed left-4 top-20 z-50 flex h-11 w-11 items-center justify-center rounded-full text-lg text-lantern">←</button>
       )}
-      <nav className="fixed inset-x-3 bottom-3 z-50 flex justify-around rounded-full border border-white/25 bg-black/45 px-2 py-2 shadow-[0_0_25px_rgba(52,217,165,0.25)] backdrop-blur-md">
+      <nav className="liquid-glass fixed inset-x-3 bottom-3 z-50 flex justify-around !rounded-full px-2 py-2 backdrop-blur-md backdrop-saturate-150">
         {items.map((i) => (
-          <a key={i.label} href={i.href} className={`flex flex-col items-center px-3 py-1 text-[10px] uppercase tracking-wider ${path === i.href ? "text-glow" : "text-cream/80"}`}>
+          <a key={i.label} href={i.href} className={`flex flex-col items-center rounded-full px-3 py-1 text-[10px] uppercase tracking-wider [text-shadow:0_1px_6px_rgba(0,0,0,0.8)] ${path === i.href ? "bg-white/10 text-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_0_18px_rgba(52,217,165,0.35)]" : "text-cream"}`}>
             <span className="text-base leading-none">{i.icon}</span>{i.label}
           </a>
         ))}
