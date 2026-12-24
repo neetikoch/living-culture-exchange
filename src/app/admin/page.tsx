@@ -25,7 +25,7 @@ export default function AdminPage() {
         <>
           <p className="mt-4 text-center text-sm text-glow">{reports.length} reports · {posts.length} stories</p>
           <button className="btn-outline neon-login mt-10" onClick={() => setShowUsers(!showUsers)}>Users · {users.length} {showUsers ? "▲" : "▼"}</button>
-          {showUsers && <div className="mt-4 grid gap-4">
+          {showUsers && <div data-lenis-prevent className="mt-4 grid max-h-[60vh] gap-4 overflow-y-auto overscroll-contain pr-1">
             {users.map((u) => (
               <div key={u.uid} className="liquid-glass flex items-center justify-between gap-4 p-5">
                 <div><p className="font-display text-xl text-gold">{u.name || "User"}</p><p className="text-sm text-cream/70">{u.username ? "@" + u.username + " · " : ""}{[u.village, u.district].filter(Boolean).join(", ")}{blocked.includes(u.uid) ? " · blocked" : ""}</p></div>
