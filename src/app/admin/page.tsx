@@ -7,14 +7,14 @@ import { loadAllProfiles } from "@/lib/profile";
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [posts, setPosts] = useState<Post[]>([]);
-  const [reports, setReports] = useState<any[]>([]); const [users, setUsers] = useState<any[]>([]); const [blocked, setBlockedList] = useState<string[]>([]);
+  const [reports, setReports] = useState<any[]>([]); const [users, setUsers] = useState<any[]>([]); const [blocked, setBlockedList] = useState<string[]>([]); const [showUsers, setShowUsers] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [undoId, setUndoId] = useState<string | null>(null);
   const load = () => { fetchAllPosts().then(async (all) => {
     const old = all.filter((x) => x.deleted && Date.now() - (x.deletedAt || 0) >= 3600000);
     await Promise.all(old.map((x) => deletePost(x.id).catch(() => {})));
     setPosts(all.filter((x) => !old.includes(x)));
-  }).catch(() => {}); fetchReports().then(setReports).catch(() => {}); fetchBlocked().then(setBlockedList).catch(() => {}); loadAllProfiles().then((m) => setUsers(Object.entries(m).map(([uid, pr]: any) => ({ uid, ...pr })))).catch(() => {}); };
+  }).catch(() => {}); fetchReports().then(setReports).catch(() => {}); fetchBlocked().then(setBlockedList).catch(() => {}); loadAllProfiles().then((m) => { const list = Object.entries(m).map(([uid, pr]: any) => ({ uid, ...pr })); fetchAllPosts().then((all) => { all.forEach((x) => { if (x.authorId && !list.some((u:any)=>u.uid===x.authorId)) list.push({ uid: x.authorId, name: x.author, village: x.village, district: x.district, photo: x.authorPhoto }); }); setUsers(list); }).catch(() => setUsers(list)); }).catch(() => {}); };
   useEffect(() => watchUser((u) => { setUser(u); if (u?.uid === ADMIN_UID) load(); }), []);
   const reportedIds = new Set(reports.map((r) => r.postId));
   return (
@@ -24,16 +24,16 @@ export default function AdminPage() {
       {user?.uid !== ADMIN_UID ? <p className="mt-10 text-center text-cream/75">Only the admin can open this page.</p> : (
         <>
           <p className="mt-4 text-center text-sm text-glow">{reports.length} reports · {posts.length} stories</p>
-          <h2 className="gold-text mt-10 font-display text-3xl">Users</h2>
-          <div className="mt-4 grid gap-4">
-            {users.filter((u) => u.uid !== ADMIN_UID).map((u) => (
+          <button className="btn-outline neon-login mt-10" onClick={() => setShowUsers(!showUsers)}>Users · {users.length} {showUsers ? "▲" : "▼"}</button>
+          {showUsers && <div className="mt-4 grid gap-4">
+            {users.map((u) => (
               <div key={u.uid} className="liquid-glass flex items-center justify-between gap-4 p-5">
                 <div><p className="font-display text-xl text-gold">{u.name || "User"}</p><p className="text-sm text-cream/70">{u.username ? "@" + u.username + " · " : ""}{[u.village, u.district].filter(Boolean).join(", ")}{blocked.includes(u.uid) ? " · blocked" : ""}</p></div>
-                <button className="btn-outline shrink-0" onClick={async () => { const b = blocked.includes(u.uid); await setBlocked(u.uid, !b); setBlockedList(b ? blocked.filter((x) => x !== u.uid) : [...blocked, u.uid]); }}>{blocked.includes(u.uid) ? "Unblock" : "Block"}</button>
+                {u.uid === ADMIN_UID ? <span className="shrink-0 text-xs uppercase tracking-[0.3em] text-lantern">Admin</span> : <button className="btn-outline shrink-0" onClick={async () => { const b = blocked.includes(u.uid); await setBlocked(u.uid, !b); setBlockedList(b ? blocked.filter((x) => x !== u.uid) : [...blocked, u.uid]); }}>{blocked.includes(u.uid) ? "Unblock" : "Block"}</button>}
               </div>
             ))}
-            {users.filter((u) => u.uid !== ADMIN_UID).length === 0 && <p className="text-sm text-cream/60">No other users yet.</p>}
-          </div>
+            {users.length === 0 && <p className="text-sm text-cream/60">No users yet.</p>}
+          </div>}
           <h2 className="gold-text mt-10 font-display text-3xl">Stories</h2>
           <div className="mt-4 grid gap-4">
             {posts.map((p) => (
