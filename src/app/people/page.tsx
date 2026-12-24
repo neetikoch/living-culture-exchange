@@ -1,15 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchPosts } from "@/lib/posts";
 import PageVideo from "@/components/PageVideo";
 
-const people = [
-  { name: "Neeti Koch", village: "Rangtia", district: "Sherpur", stories: 2 },
-  { name: "A Village Weaver", village: "Tangail", district: "Tangail", stories: 1 },
-  { name: "A Farmer", village: "Jhenaigati", district: "Sherpur", stories: 1 },
-];
+type Person = { id: string; name: string; village: string; district: string; stories: number; photo: string };
 
 export default function PeoplePage() {
   const [query, setQuery] = useState("");
+  const [people, setPeople] = useState<Person[]>([]);
+  useEffect(() => { fetchPosts().then((posts) => {
+    const map = new Map<string, Person>();
+    posts.forEach((post) => { const cur = map.get(post.authorId); if (cur) cur.stories++; else map.set(post.authorId, { id: post.authorId, name: post.author, village: post.village, district: post.district, stories: 1, photo: post.authorPhoto }); });
+    setPeople([...map.values()]);
+  }).catch(() => {}); }, []);
   const shown = people.filter((p) =>
     `${p.name} ${p.village} ${p.district}`.toLowerCase().includes(query.toLowerCase())
   );
@@ -26,10 +29,9 @@ export default function PeoplePage() {
       <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">Suggested People</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {shown.map((p) => (
-          <a key={p.name} href="/profile" className="liquid-glass p-6 text-center">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-lantern font-display text-2xl text-lantern">
-              {p.name[0]}
-            </span>
+          <a key={p.id} href={`/people/${p.id}`} className="liquid-glass p-6 text-center">
+            {p.photo ? <img src={p.photo} alt="" className="mx-auto h-16 w-16 rounded-full object-cover ring-2 ring-lantern" /> :
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-lantern font-display text-2xl text-lantern">{p.name[0]}</span>}
             <span className="mt-4 block font-display text-xl">{p.name}</span>
             <span className="mt-1 block text-sm text-cream/70">{p.village}, {p.district}</span>
             <span className="mt-2 block text-xs text-glow">{p.stories} stories</span>

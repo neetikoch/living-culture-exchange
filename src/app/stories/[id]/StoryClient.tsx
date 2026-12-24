@@ -30,7 +30,7 @@ export default function StoryClient({ id }: { id: string }) {
           <div className="p-6 md:p-10">
             <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
             <h1 className="gold-text neon-heading mt-3 font-display text-4xl leading-tight md:text-5xl">{story.title}</h1>
-            <p className="mt-3 text-sm text-lantern">by {story.author}</p>
+            {story.authorId ? <a href={`/people/${story.authorId}`} className="mt-3 block text-sm text-lantern">by {story.author}</a> : <p className="mt-3 text-sm text-lantern">by {story.author}</p>}
             <p className="mt-6 whitespace-pre-wrap text-lg leading-relaxed text-cream/85">{story.excerpt}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
