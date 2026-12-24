@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { watchUser, logout } from "@/lib/firebase";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(null);
+  const [saved, setSaved] = useState<any>({});
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => watchUser(setUser), []);
+  useEffect(() => watchUser((u) => { setUser(u); if (u) setSaved(JSON.parse(localStorage.getItem(`profile-${u.uid}`) || "{}")); }), []);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("click", close);
@@ -20,13 +21,13 @@ export default function HeaderLogin() {
   return (
     <span ref={ref} className="login-box relative shrink-0">
       <button onClick={() => setOpen(!open)} className="btn-outline neon-login flex items-center gap-2 whitespace-nowrap px-2.5 py-1">
-        {user.photoURL && <img src={user.photoURL} alt="" className="h-5 w-5 rounded-full ring-1 ring-lantern" />}
-        {(user.displayName || "Profile").split(" ")[0]} ▾
+        {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-5 w-5 rounded-full object-cover ring-1 ring-lantern" />}
+        {(saved.name || user.displayName || "Profile").split(" ")[0]} ▾
       </button>
       {open && (
         <span className="absolute right-0 top-[calc(100%+10px)] z-50 block w-56 rounded-2xl border border-white/50 bg-white/10 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-md backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
           <span className="block px-4 pb-2 pt-2">
-            <span className="block font-display text-base normal-case tracking-normal text-lantern">{user.displayName}</span>
+            <span className="block font-display text-base normal-case tracking-normal text-lantern">{saved.name || user.displayName}</span>
             <span className="block truncate text-[10px] normal-case tracking-normal text-cream/60">{user.email}</span>
           </span>
           <a className={item} href="/profile">My Profile</a>
