@@ -10,7 +10,7 @@ export default function StoryCards({ category = "All", district = "", limit = 0 
   if (limit) shown = shown.slice(0, limit);
   if (!shown.length) return <p className="mt-12 text-center text-cream/75">No stories here yet. Be the first to write one.</p>;
   return (
-    <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:gap-5 md:grid-cols-4">
       {shown.map((s: any) => (
         <a key={s.id} href={`/stories/${s.id}`} className="liquid-glass neon-card block overflow-hidden">
           <img src={s.image} alt={s.title} className="h-28 w-full object-cover sm:h-40 lg:h-44" />
