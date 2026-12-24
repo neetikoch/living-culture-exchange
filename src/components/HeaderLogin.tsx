@@ -4,7 +4,7 @@ import { watchUser, logout } from "@/lib/firebase";
 import { ADMIN_UID } from "@/lib/posts";
 import { loadProfile, ensureProfile } from "@/lib/profile";
 export default function HeaderLogin() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -14,6 +14,11 @@ export default function HeaderLogin() {
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
+  if (user === undefined) return (
+    <span className="login-box shrink-0">
+      <span className="btn-outline neon-login whitespace-nowrap px-2.5 py-1 opacity-70">···</span>
+    </span>
+  );
   if (!user) return (
     <span className="login-box shrink-0">
       <a href="/login" className="btn-outline neon-login whitespace-nowrap px-2.5 py-1">Login</a>

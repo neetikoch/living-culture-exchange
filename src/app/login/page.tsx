@@ -4,7 +4,7 @@ import PageVideo from "@/components/PageVideo";
 import { firebaseReady, loginWithGoogle, finishRedirectLogin, watchUser } from "@/lib/firebase";
 
 export default function LoginPage() {
-  const [msg, setMsg] = useState(""); const [user, setUser] = useState<any>(null);
+  const [msg, setMsg] = useState(""); const [user, setUser] = useState<any>(undefined);
   useEffect(() => {
     finishRedirectLogin().then((r:any) => { if (r?.user) setUser(r.user); }).catch(() => setMsg("Login did not finish. Try again."));
     return watchUser((u) => { setUser(u); });
@@ -12,9 +12,9 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
       <PageVideo name="login" />
-      {!user && <><h1 className="gold-text font-display text-6xl">Login</h1>
+      {user === null && <><h1 className="gold-text font-display text-6xl">Login</h1>
       <p className="mt-5 max-w-md text-cream/85">Sign in with Gmail to share your story. Reading is always free.</p></>}
-      {user ? <>
+      {user === undefined ? <p className="mt-10 text-cream/70">Loading...</p> : user ? <>
         <div className="liquid-glass neon-login welcome-anim bg-black/25 px-8 py-8 backdrop-blur-sm md:px-14"><p className="gold-text neon-heading font-display text-4xl leading-tight md:text-5xl">Welcome to Our Culture</p>
         <p className="name-anim mt-4 text-xl text-cream">{user.displayName ?? "friend"}</p></div>
         <a href="/profile" className="btn-outline neon-login mt-8 bg-black/40">Go to My Profile</a>

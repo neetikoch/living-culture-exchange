@@ -4,7 +4,7 @@ import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { loadProfile, saveProfile, compressAvatar, compressCover, usernameTaken } from "@/lib/profile";
 export default function EditProfilePage() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<any>(undefined);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [bio, setBio] = useState("");
   const [photo, setPhoto] = useState(""); const [cover, setCover] = useState(""); const [username, setUsername] = useState(""); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]);
@@ -41,7 +41,8 @@ export default function EditProfilePage() {
     <main className="flex min-h-screen flex-col items-center px-6 py-24 text-center">
       <PageVideo name="profile" />
       <h1 className="gold-text font-display text-5xl">Edit Profile</h1>
-      {!user && <><p className="mt-5 text-cream/85">Login first.</p><a href="/login" className="btn-outline neon-login mt-8 bg-black/40">Continue with Google</a></>}
+      {user === undefined && <p className="mt-5 text-cream/70">Loading...</p>}
+      {user === null && <><p className="mt-5 text-cream/85">Login first.</p><a href="/login" className="btn-outline neon-login mt-8 bg-black/40">Continue with Google</a></>}
       {user && (
         <div className="mt-10 flex w-full max-w-md flex-col gap-4">
           <div id="photo" className="flex flex-col items-center gap-3">
