@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { fetchPosts } from "@/lib/posts";
+import { fetchPosts, fetchFollows, toggleFollow } from "@/lib/posts";
 import { loadAllProfiles } from "@/lib/profile";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
@@ -9,8 +9,9 @@ type Person = { id: string; name: string; village: string; district: string; sto
 
 export default function PeoplePage() {
   const [query, setQuery] = useState("");
-  const [people, setPeople] = useState<Person[]>([]); const [loading, setLoading] = useState(true); const [me, setMe] = useState("");
+  const [people, setPeople] = useState<Person[]>([]); const [loading, setLoading] = useState(true); const [me, setMe] = useState(""); const [follows, setFollows] = useState<any[]>([]);
   useEffect(() => watchUser((u) => setMe(u?.uid || "")), []);
+  useEffect(() => { fetchFollows().then(setFollows).catch(() => {}); }, []);
   useEffect(() => { Promise.allSettled([fetchPosts(), loadAllProfiles()]).then(([a, b]) => { const posts = a.status === "fulfilled" ? a.value : []; const profiles = b.status === "fulfilled" ? b.value : {};
     const map = new Map<string, Person>();
     posts.forEach((post) => { const cur = map.get(post.authorId); if (cur) cur.stories++; else map.set(post.authorId, { id: post.authorId, name: post.author, village: post.village, district: post.district, stories: 1, photo: post.authorPhoto }); });
@@ -32,15 +33,19 @@ export default function PeoplePage() {
       />
       <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">Suggested People</h2>
       <div className="grid gap-4 md:grid-cols-3">
-        {shown.map((p) => (
-          <a key={p.id} href={`/people/${p.id}`} className="liquid-glass p-6 text-center">
+        {shown.map((p) => { const on = follows.some((f) => f.follower === me && f.following === p.id); return (
+          <div key={p.id} className="liquid-glass p-6 text-center">
+          <a href={`/people/${p.id}`} className="block">
             {p.photo ? <img src={p.photo} alt="" className="mx-auto h-16 w-16 rounded-full object-cover ring-2 ring-lantern" /> :
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-lantern font-display text-2xl text-lantern">{p.name[0]}</span>}
             <span className="mt-4 block font-display text-xl">{p.name}</span>
             {[p.village, p.district].filter(Boolean).length > 0 && <span className="mt-1 block text-sm text-cream/70">{[p.village, p.district].filter(Boolean).join(", ")}</span>}
             <span className="mt-2 block text-xs text-glow">{p.stories} {p.stories === 1 ? "story" : "stories"}</span>
           </a>
-        ))}
+          {me ? <button className={`btn-outline neon-login mt-4 bg-black/40 px-5 py-1.5 text-[10px] ${on ? "nav-active" : ""}`} onClick={async () => { setFollows(on ? follows.filter((f) => !(f.follower === me && f.following === p.id)) : [...follows, { follower: me, following: p.id }]); try { await toggleFollow(me, p.id, on); } catch {} }}>{on ? "Following" : "Follow"}</button>
+          : <a href="/login" className="btn-outline neon-login mt-4 inline-block bg-black/40 px-5 py-1.5 text-[10px]">Follow</a>}
+          </div>
+        ); })}
       </div>
       {loading && <div className="grid gap-4 md:grid-cols-3">{[1,2,3].map((i) => <div key={i} className="liquid-glass p-6 text-center"><span className="skeleton mx-auto block h-16 w-16 rounded-full" /><span className="skeleton mx-auto mt-4 block h-4 w-28 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-20 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-14 rounded-full" /></div>)}</div>}
       {!loading && shown.length === 0 && <p className="mt-10 text-center text-cream/70">No one found yet.</p>}
