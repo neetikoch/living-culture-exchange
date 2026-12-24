@@ -9,7 +9,11 @@ export default function AdminPage() {
   const [reports, setReports] = useState<any[]>([]);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [undoId, setUndoId] = useState<string | null>(null);
-  const load = () => { fetchAllPosts().then(setPosts).catch(() => {}); fetchReports().then(setReports).catch(() => {}); };
+  const load = () => { fetchAllPosts().then(async (all) => {
+    const old = all.filter((x) => x.deleted && Date.now() - (x.deletedAt || 0) >= 3600000);
+    await Promise.all(old.map((x) => deletePost(x.id).catch(() => {})));
+    setPosts(all.filter((x) => !old.includes(x)));
+  }).catch(() => {}); fetchReports().then(setReports).catch(() => {}); };
   useEffect(() => watchUser((u) => { setUser(u); if (u?.uid === ADMIN_UID) load(); }), []);
   const reportedIds = new Set(reports.map((r) => r.postId));
   return (
