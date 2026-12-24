@@ -21,7 +21,7 @@ export default function AdminPage() {
             {posts.map((p) => (
               <div key={p.id} className="liquid-glass flex items-center justify-between gap-4 p-5">
                 <div>
-                  <p className="font-display text-xl">{p.title} {p.hidden && <span className="text-sm text-gold">(hidden)</span>}</p>
+                  <a href={`/stories/${p.id}`} className="font-display text-xl text-gold">{p.title}</a>{p.hidden && <span className="text-sm text-gold">(hidden)</span>}
                   <p className="text-sm text-cream/70">by {p.author} · {p.village}, {p.district}{reportedIds.has(p.id) ? " · reported" : ""}</p>
                 </div>
                 <span className="flex shrink-0 gap-2">
