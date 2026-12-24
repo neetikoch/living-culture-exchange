@@ -21,7 +21,7 @@ export default function PersonClient({ id }: { id: string }) {
         {prof.username && <p className="mt-2 text-sm text-glow">@{prof.username}</p>}
         {id === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-lantern">Admin</p>}
         {prof.bio && <p className="mx-auto mt-3 max-w-md text-sm text-cream/80">{prof.bio}</p>}
-        <p className="mt-3 text-sm text-glow">{posts ? `${posts.length} ${posts.length === 1 ? "story" : "stories"}` : "Loading..."} · {follows.filter((f)=>f.following===id).length} followers · {follows.filter((f)=>f.follower===id).length} following · ❤️ {loves}</p>
+        <p className="mt-3 text-sm text-glow">{posts ? `${posts.length} ${posts.length === 1 ? "story" : "stories"}` : "Loading..."} · {follows.filter((f)=>f.following===id).length} followers · {follows.filter((f)=>f.follower===id).length} following</p>
         {me && me.uid !== id && <button className="btn-outline neon-login mt-5 bg-black/40" onClick={async () => { const on = follows.some((f)=>f.follower===me.uid && f.following===id); setFollows(on ? follows.filter((f)=>!(f.follower===me.uid && f.following===id)) : [...follows, {follower: me.uid, following: id}]); try { await toggleFollow(me.uid, id, on); } catch {} }}>{follows.some((f)=>f.follower===me.uid && f.following===id) ? "Following" : "Follow"}</button>}
         {!me && <a href="/login" className="btn-outline neon-login mt-5 inline-block bg-black/40">Follow</a>}
       </div>

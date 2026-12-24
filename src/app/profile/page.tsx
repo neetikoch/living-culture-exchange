@@ -27,7 +27,7 @@ export default function ProfilePage() {
         {saved.joinedAt && <p className="mt-1 text-xs text-cream/60">Joined {new Date(saved.joinedAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}
         {(saved.village || saved.district) && <p className="mt-2 text-sm text-glow">{[saved.village, saved.district].filter(Boolean).join(", ")}</p>}
         {saved.bio && <p className="mt-3 max-w-md text-cream/85">{saved.bio}</p>}
-        <p className="mt-3 text-sm text-glow">{stats.followers} followers · {stats.following} following · ❤️ {stats.loves}</p>
+        <p className="mt-3 text-sm text-glow">{stats.followers} followers · {stats.following} following</p>
         <p className="mt-5 max-w-md text-cream/85">{myStories.length ? `${myStories.length} ${myStories.length === 1 ? "story" : "stories"}` : "Your profile is ready. Your stories will appear here."}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
