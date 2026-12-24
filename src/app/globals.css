@@ -33,7 +33,7 @@ body {
   transform: translateY(-1px);
 }
 
-.gold-text{background:linear-gradient(100deg,#f3dfae,#d4af5f 45%,#fff3d6 55%,#b98a3e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gold-text{padding-bottom:.12em;line-height:1.25;background:linear-gradient(100deg,#f3dfae,#d4af5f 45%,#fff3d6 55%,#b98a3e);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* Liquid Glass (Apple style, reel DLjnoidKiQm) */
 .liquid-glass{
