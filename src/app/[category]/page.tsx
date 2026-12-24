@@ -22,7 +22,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   const page = pages[category];
   if (!page) notFound();
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-6 pb-24 pt-32 text-center">
+    <main className="mx-auto min-h-screen max-w-7xl px-6 pb-24 pt-32 text-center">
       <PageVideo name={page.video} />
       <h1 className="gold-text font-display text-6xl">{page.title}</h1>
       <p className="mt-5 max-w-md text-cream/85">{page.line}</p>

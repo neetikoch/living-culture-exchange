@@ -8,7 +8,7 @@ export default function StoriesPage() {
   const [category, setCategory] = useState("All");
   const [district, setDistrict] = useState("");
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-6 pb-24 pt-32">
+    <main className="mx-auto min-h-screen max-w-7xl px-6 pb-24 pt-32">
       <PageVideo name="stories" />
       <h1 className="gold-text text-center font-display text-6xl">Stories</h1>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">

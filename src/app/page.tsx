@@ -20,7 +20,7 @@ export default function Home() {
         <a href="#categories" className="btn-outline neon-login mt-10">Explore Stories</a>
       </section>
 
-      <section id="categories" className="mx-auto grid max-w-6xl gap-5 px-6 pb-28 md:grid-cols-4">
+      <section id="categories" className="mx-auto grid max-w-7xl gap-5 px-6 pb-28 md:grid-cols-4">
         {[
           ["Festival", "festival"], ["Food", "food"], ["Dress", "dress"], ["Tradition", "tradition"],
         ].map(([title, slug]) => (
@@ -31,7 +31,7 @@ export default function Home() {
         ))}
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-28">
+      <section className="mx-auto max-w-7xl px-6 pb-28">
         <h2 className="gold-text neon-heading mb-8 font-display text-4xl">Latest Stories</h2>
         <StoryCards limit={4} />
       </section>
