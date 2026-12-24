@@ -30,7 +30,7 @@ export default function StoryClient({ id }: { id: string }) {
       {loading && <p className="text-center text-cream/80">Loading story...</p>}
       {!loading && !story && <p className="text-center text-cream/80">Story not found. <a className="text-glow underline" href="/stories">Back to Stories</a></p>}
       {story && (
-        <article className="liquid-glass bg-black/30 backdrop-blur-md backdrop-saturate-150 relative mx-auto max-w-3xl overflow-hidden">
+        <article className="liquid-glass bg-black/40 backdrop-blur-xl backdrop-saturate-150 relative mx-auto max-w-3xl overflow-hidden">
           <img src={story.image} alt={story.title} className="h-72 w-full object-cover" />
           {story.authorId && (
                 <div className="absolute right-4 top-4 z-20">
