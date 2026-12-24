@@ -3,6 +3,7 @@ import { db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">) {
   if (!db) throw new Error("not connected");
+  if (await isBlocked(p.authorId)) throw new Error("blocked");
   const ref = await addDoc(collection(db, "posts"), { ...p, createdAt: serverTimestamp() });
   return ref.id;
 }
@@ -63,6 +64,7 @@ export async function fetchComments(postId: string): Promise<Comment[]> {
 }
 export async function addComment(postId: string, uid: string, name: string, photo: string, text: string) {
   if (!db) throw new Error("x");
+  if (await isBlocked(uid)) throw new Error("blocked");
   const ref = await addDoc(collection(db, "comments"), { postId, uid, name, photo, text, createdAt: serverTimestamp() });
   return ref.id;
 }
@@ -91,4 +93,19 @@ export async function totalLoves(postIds: string[]): Promise<number> {
   if (!db || postIds.length === 0) return 0;
   const snap = await getDocs(collection(db, "loves"));
   return snap.docs.filter((d) => postIds.includes((d.data() as any).postId)).length;
+}
+export async function fetchBlocked(): Promise<string[]> {
+  if (!db) return [];
+  const snap = await getDocs(collection(db, "blocked"));
+  return snap.docs.map((d) => d.id);
+}
+export async function isBlocked(uid: string): Promise<boolean> {
+  if (!db) return false;
+  const snap = await getDoc(doc(db, "blocked", uid));
+  return snap.exists();
+}
+export async function setBlocked(uid: string, block: boolean) {
+  if (!db) throw new Error("x");
+  const ref = doc(db, "blocked", uid);
+  if (block) await setDoc(ref, { uid, createdAt: serverTimestamp() }); else await deleteDoc(ref);
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { publishPost, compressPhoto } from "@/lib/posts";
+import { publishPost, compressPhoto, isBlocked } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 import CategoryPicker from "@/components/CategoryPicker";
 export default function WritePage() {
@@ -15,6 +15,7 @@ export default function WritePage() {
   const publish = async () => {
     if (!user) { setMsg("Login first to publish."); return; }
     if (!title.trim() || !body.trim()) { setMsg("Write a title and your story first."); return; }
+    if (await isBlocked(user.uid).catch(() => false)) { setMsg("You are blocked from posting."); return; }
     setBusy(true); setMsg("Publishing...");
     try {
       const saved = await loadProfile(user.uid);
