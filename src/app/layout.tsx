@@ -3,6 +3,7 @@ import "./globals.css";
 import { text } from "@/lib/text";
 import SmoothScroll from "@/components/SmoothScroll";
 import HeaderLogin from "@/components/HeaderLogin";
+import TopNav from "@/components/TopNav";
 import BottomNav from "@/components/BottomNav";
 import HideOnComment from "@/components/HideOnComment";
 
@@ -20,15 +21,7 @@ export default function RootLayout({
         <SmoothScroll />
         <HideOnComment><header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-2 px-3 py-3 text-[9px] uppercase tracking-[0.08em]">
           <a href="/" className="shrink-0 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">{text.siteName}</a>
-          <nav className="nav-scroll hidden min-w-0 flex-1 gap-2 overflow-x-auto md:flex">
-            <a href="/" className="btn-outline whitespace-nowrap px-2.5 py-1">Home</a>
-            <a href="/stories" className="btn-outline whitespace-nowrap px-2.5 py-1">Feed</a>
-            {text.nav.map((item) => (
-              <a key={item} href={item === "Find People" ? "/people" : `/${item.toLowerCase()}`} className="btn-outline whitespace-nowrap px-2.5 py-1">
-                {item}
-              </a>
-            ))}
-          </nav>
+          <TopNav />
           <HeaderLogin />
         </header></HideOnComment>
         {children}
