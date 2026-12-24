@@ -3,6 +3,7 @@ import "./globals.css";
 import { text } from "@/lib/text";
 import SmoothScroll from "@/components/SmoothScroll";
 import HeaderLogin from "@/components/HeaderLogin";
+import BottomNav from "@/components/BottomNav";
 
 export const metadata: Metadata = {
   title: text.siteName,
@@ -17,10 +18,10 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-forest text-cream">
         <SmoothScroll />
         <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-2 px-3 py-3 text-[9px] uppercase tracking-[0.08em]">
-          <span className="shrink-0 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">
-            {text.siteName}
-          </span>
+          <a href="/" className="shrink-0 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">{text.siteName}</a>
           <nav className="nav-scroll hidden min-w-0 flex-1 gap-2 overflow-x-auto md:flex">
+            <a href="/" className="btn-outline whitespace-nowrap px-2.5 py-1">Home</a>
+            <a href="/stories" className="btn-outline whitespace-nowrap px-2.5 py-1">Feed</a>
             {text.nav.map((item) => (
               <a key={item} href={item === "Find People" ? "/people" : `/${item.toLowerCase()}`} className="btn-outline whitespace-nowrap px-2.5 py-1">
                 {item}
@@ -30,7 +31,7 @@ export default function RootLayout({
           <HeaderLogin />
         </header>
         {children}
-        <footer className="relative mt-auto border-t border-glow/15 px-6 py-10 text-center">
+        <footer className="relative mt-auto pb-28 md:pb-10 border-t border-glow/15 px-6 pt-10 text-center">
           <p className="font-display text-lg text-lantern">{text.siteName}</p>
           <p className="mt-2 text-xs text-cream/60">Every village has a story.</p>
           <nav className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em]">
@@ -42,6 +43,7 @@ export default function RootLayout({
             <a href="/privacy" className="btn-outline px-3 py-1.5">Privacy</a>
           </nav>
         </footer>
+        <BottomNav />
       </body>
     </html>
   );
