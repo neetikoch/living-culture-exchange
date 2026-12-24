@@ -31,6 +31,18 @@ export default function StoryClient({ id }: { id: string }) {
       {story && (
         <article className="liquid-glass relative mx-auto max-w-3xl overflow-hidden">
           <img src={story.image} alt={story.title} className="h-72 w-full object-cover" />
+          {story.authorId && (
+                <div className="absolute right-4 top-4 z-20">
+                  <button aria-label="More options" className="btn-outline bg-black/40 px-4" onClick={() => setMenu(!menu)}>⋮</button>
+                  {menu && (
+                    <div className="absolute right-0 top-full z-20 mt-2 w-44 overflow-hidden rounded-2xl border border-white/50 bg-white/10 p-2 shadow-[0_0_30px_rgba(52,217,165,0.25),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md backdrop-saturate-150">
+                      {user && story.authorId === user.uid && <a href={`/stories/${story.id}/edit`} className="block rounded-xl px-4 py-2.5 text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15">Edit</a>}
+                      {user && story.authorId === user.uid && <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={() => { setMenu(false); setConfirmDelete(true); }}>Delete</button>}
+                      <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={async () => { setMenu(false); if (!user) { location.href = "/login"; return; } const isSaved = savedIds.includes(story.id); setSavedIds(isSaved ? savedIds.filter((x) => x !== story.id) : [...savedIds, story.id]); try { await toggleSave(story.id, user.uid, isSaved); } catch { setSavedIds(savedIds); } }}>{savedIds.includes(story.id) ? "Saved" : "Save"}</button>
+                    </div>
+                  )}
+                </div>
+              )}
           <div className="p-6 md:p-10">
             <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
             <h1 className="gold-text neon-heading mt-3 font-display text-4xl leading-tight md:text-5xl">{story.title}</h1>
@@ -40,19 +52,7 @@ export default function StoryClient({ id }: { id: string }) {
               <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
               {story.authorId && <button className="btn-outline" onClick={async () => { if (!user) { location.href = "/login"; return; } const loved = loves.includes(user.uid); setLoves(loved ? loves.filter((x) => x !== user.uid) : [...loves, user.uid]); try { await toggleLove(story.id, user.uid, loved); } catch { setLoves(loves); } }}>{user && loves.includes(user.uid) ? "❤️" : "🤍"} Love · {loves.length}</button>}
                             {story.authorId && <button className="btn-outline" onClick={async () => { const url = location.href; if (navigator.share) { try { await navigator.share({ title: story.title, url }); } catch {} } else { await navigator.clipboard?.writeText(url); setShared(true); setTimeout(() => setShared(false), 3000); } }}>{shared ? "Link Copied" : "Share"}</button>}
-                            {story.authorId && (
-                <div className="relative">
-                  <button aria-label="More options" className="btn-outline px-4" onClick={() => setMenu(!menu)}>⋮</button>
-                  {menu && (
-                    <div className="absolute bottom-full left-0 z-20 mb-2 w-44 overflow-hidden rounded-2xl border border-white/50 bg-white/10 p-2 shadow-[0_0_30px_rgba(52,217,165,0.25),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md backdrop-saturate-150">
-                      {user && story.authorId === user.uid && <a href={`/stories/${story.id}/edit`} className="block rounded-xl px-4 py-2.5 text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15">Edit</a>}
-                      {user && story.authorId === user.uid && <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={() => { setMenu(false); setConfirmDelete(true); }}>Delete</button>}
-                      <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={async () => { setMenu(false); if (!user) { location.href = "/login"; return; } const isSaved = savedIds.includes(story.id); setSavedIds(isSaved ? savedIds.filter((x) => x !== story.id) : [...savedIds, story.id]); try { await toggleSave(story.id, user.uid, isSaved); } catch { setSavedIds(savedIds); } }}>{savedIds.includes(story.id) ? "Saved" : "Save"}</button>
-                    </div>
-                  )}
-                </div>
-              )}
-              {user && story.authorId && story.authorId !== user.uid && (
+                            {user && story.authorId && story.authorId !== user.uid && (
                 <button className="btn-outline" onClick={async () => { await reportPost(story.id, user.uid); setMsg("Reported. Thank you."); }}>Report</button>
               )}
             </div>
