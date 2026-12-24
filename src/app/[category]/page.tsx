@@ -1,4 +1,5 @@
 import PageVideo from "@/components/PageVideo";
+import StoryCards from "@/components/StoryCards";
 import { notFound } from "next/navigation";
 
 const pages: Record<string, { title: string; video: string; line: string }> = {
@@ -21,11 +22,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   const page = pages[category];
   if (!page) notFound();
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+    <main className="mx-auto min-h-screen max-w-5xl px-6 pb-24 pt-32 text-center">
       <PageVideo name={page.video} />
       <h1 className="gold-text font-display text-6xl">{page.title}</h1>
       <p className="mt-5 max-w-md text-cream/85">{page.line}</p>
-      <a href="/" className="btn-outline mt-10 bg-black/30">Back Home</a>
+      <div className="mt-14 text-left"><StoryCards category={page.title} /></div>
+      <a href="/" className="btn-outline mt-10 inline-block bg-black/30">Back Home</a>
     </main>
   );
 }
