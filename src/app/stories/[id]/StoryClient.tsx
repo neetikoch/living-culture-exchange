@@ -100,7 +100,7 @@ export default function StoryClient({ id }: { id: string }) {
 
       {sheet && story && story.authorId && (
         <div className="fixed inset-0 z-[70] bg-black/40" onClick={() => setSheet(false)}>
-          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 bg-white/[0.07] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  transition-transform duration-300"
+          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 bg-[linear-gradient(160deg,rgba(20,60,45,0.94),rgba(4,16,11,0.96))] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  will-change-transform"
             style={{ transform: `translateY(${dragY}px)` }} onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-4 h-1.5 w-14 cursor-grab touch-none rounded-full bg-white/50"
               onTouchStart={(e) => { (e.target as any)._y = e.touches[0].clientY; }}
