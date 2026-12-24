@@ -7,7 +7,7 @@ export default function TopNav() {
   return (
     <nav className="nav-scroll hidden min-w-0 flex-1 gap-2 overflow-x-auto md:flex">
       {links.map((l) => { const active = l.href === "/" ? path === "/" : path === l.href || path.startsWith(l.href + "/"); return (
-        <a key={l.label} href={l.href} className={`btn-outline whitespace-nowrap px-2.5 py-1 ${active ? "border-lantern bg-glow/30 font-bold text-white shadow-[0_0_18px_rgba(52,217,165,0.9),0_0_30px_rgba(212,175,95,0.5)]" : ""}`}>{l.label}</a>
+        <a key={l.label} href={l.href} className={`btn-outline whitespace-nowrap px-2.5 py-1 ${active ? "nav-active" : ""}`}>{l.label}</a>
       ); })}
     </nav>
   );
