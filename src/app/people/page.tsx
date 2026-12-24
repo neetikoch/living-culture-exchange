@@ -25,7 +25,7 @@ export default function PeoplePage() {
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search by name, village or district"
+        placeholder="Search people..."
         className="liquid-glass mt-10 w-full px-5 py-4 text-cream outline-none placeholder:text-cream/50 focus:border-glow"
       />
       <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">Suggested People</h2>
