@@ -1,5 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 const items = [
   { label: "Home", href: "/", icon: "⌂" },
   { label: "Feed", href: "/stories", icon: "▦" },
@@ -9,6 +10,9 @@ const items = [
 ];
 export default function BottomNav() {
   const path = usePathname();
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => { const h = (e: Event) => setHidden(!!(e as CustomEvent).detail); window.addEventListener("comment-sheet", h); return () => window.removeEventListener("comment-sheet", h); }, []);
+  if (hidden) return null;
   return (
     <>
       {path !== "/" && (

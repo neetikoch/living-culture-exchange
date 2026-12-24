@@ -13,6 +13,7 @@ export default function StoryClient({ id }: { id: string }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
   const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [showAll, setShowAll] = useState(false); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0);
+  useEffect(() => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: sheet })); return () => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: false })); }; }, [sheet]);
   useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
