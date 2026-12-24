@@ -7,7 +7,7 @@ import { loadProfile } from "@/lib/profile";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
-  const [myStories, setMyStories] = useState<any[]>([]);
+  const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false);
   useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then((posts) => setMyStories(posts.filter((x) => x.authorId === u.uid))).catch(() => {}); } }), []);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
@@ -31,7 +31,7 @@ export default function ProfilePage() {
         <p className="mt-5 max-w-md text-cream/85">{myStories.length ? `${myStories.length} ${myStories.length === 1 ? "story" : "stories"}` : "Your profile is ready. Your stories will appear here."}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
-          <button className="btn-outline bg-black/40" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/people/${user.uid}`); alert("Profile link copied"); }}>Share Profile</button>
+          <button className="btn-outline bg-black/40" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/people/${user.uid}`); setCopied(true); setTimeout(() => setCopied(false), 3000); }}>{copied ? "Link Copied" : "Share Profile"}</button>
         </div>
         {myStories.length > 0 && (
           <div id="stories" className="mt-12 grid w-full max-w-4xl gap-5 md:grid-cols-2">
