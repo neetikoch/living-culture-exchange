@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { sampleStories } from "@/lib/stories";
-import { fetchPosts, deletePost, reportPost } from "@/lib/posts";
+import { fetchPosts, deletePost, reportPost, fetchLoves, toggleLove } from "@/lib/posts";
 import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
 export default function StoryClient({ id }: { id: string }) {
@@ -10,7 +10,9 @@ export default function StoryClient({ id }: { id: string }) {
   const [user, setUser] = useState<any>(null);
   const [msg, setMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [loves, setLoves] = useState<string[]>([]);
   useEffect(() => watchUser(setUser), []);
+  useEffect(() => { fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
     if (story) return;
     fetchPosts().then((posts) => {
@@ -34,6 +36,7 @@ export default function StoryClient({ id }: { id: string }) {
             <p className="mt-6 whitespace-pre-wrap text-lg leading-relaxed text-cream/85">{story.excerpt}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
+              {story.authorId && <button className="btn-outline" onClick={async () => { if (!user) { location.href = "/login"; return; } const loved = loves.includes(user.uid); setLoves(loved ? loves.filter((x) => x !== user.uid) : [...loves, user.uid]); try { await toggleLove(story.id, user.uid, loved); } catch { setLoves(loves); } }}>{user && loves.includes(user.uid) ? "❤️" : "🤍"} Love · {loves.length}</button>}
               {user && story.authorId === user.uid && <>
                 <a href={`/stories/${story.id}/edit`} className="btn-outline inline-block">Edit</a>
                 <button className="btn-outline" onClick={() => setConfirmDelete(true)}>Delete</button>
