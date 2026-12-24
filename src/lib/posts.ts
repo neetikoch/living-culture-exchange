@@ -53,7 +53,7 @@ export async function fetchReports(): Promise<any[]> {
   const snap = await getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc")));
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
 }
-import { setDoc, getDoc, where } from "firebase/firestore";
+import { setDoc, where } from "firebase/firestore";
 export async function fetchLoves(postId: string): Promise<string[]> {
   if (!db) return [];
   const snap = await getDocs(query(collection(db, "loves"), where("postId", "==", postId)));
