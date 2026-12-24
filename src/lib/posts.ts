@@ -1,4 +1,4 @@
-import { collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">) {
@@ -12,6 +12,13 @@ export async function fetchPosts(): Promise<Post[]> {
   if (!db) return [];
   const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden);
+}
+export async function fetchPost(id: string): Promise<Post | null> {
+  if (!db) return null;
+  const snap = await getDoc(fsDoc(db, "posts", id));
+  if (!snap.exists()) return null;
+  const p: any = { id: snap.id, ...snap.data() };
+  return p.hidden ? null : p;
 }
 export function compressPhoto(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

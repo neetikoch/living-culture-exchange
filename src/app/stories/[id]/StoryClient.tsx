@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { sampleStories } from "@/lib/stories";
-import { fetchPosts, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave } from "@/lib/posts";
+import { fetchPost, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
@@ -18,8 +18,7 @@ export default function StoryClient({ id }: { id: string }) {
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
     if (story) return;
-    fetchPosts().then((posts) => {
-      const p = posts.find((x) => x.id === id);
+    fetchPost(id).then((p) => {
       if (p) setStory({ ...p, excerpt: p.body, image: p.image || "/posters/stories.jpg" });
       setLoading(false);
     }).catch(() => setLoading(false));
