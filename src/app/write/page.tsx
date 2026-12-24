@@ -33,8 +33,8 @@ export default function WritePage() {
     <main className="mx-auto min-h-screen max-w-2xl px-6 pb-24 pt-32">
       <PageVideo name="write" />
       <h1 className="gold-text text-center font-display text-5xl">Write Your Story</h1>
-      {user === null && <p className="mt-6 text-center text-cream/85">Login with Gmail first. <a className="text-glow underline" href="/login">Login</a></p>}
-      <form className="liquid-glass mt-10 grid gap-4 p-6" onSubmit={(e) => e.preventDefault()}>
+      {user === null && <div className="liquid-glass mx-auto mt-10 max-w-md bg-black/30 p-8 text-center backdrop-blur-md"><p className="font-display text-2xl">Login to write your story</p><p className="mt-2 text-cream/80">Your village story is waiting to be told.</p><a href="/login" className="btn-outline neon-login mt-6 inline-block bg-black/40">Continue with Google</a></div>}
+      {user && <form className="liquid-glass mt-10 grid gap-4 p-6" onSubmit={(e) => e.preventDefault()}>
         <input placeholder="Story title" className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
         <div className="grid gap-4 md:grid-cols-2">
           <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} />
@@ -48,7 +48,7 @@ export default function WritePage() {
         </label>
         <button type="button" disabled={busy} onClick={publish} className="btn-outline neon-login">{busy ? "Publishing..." : "Publish Story"}</button>
         {msg && <p className="text-center text-sm text-glow">{msg}</p>}
-      </form>
+      </form>}
     </main>
   );
 }
