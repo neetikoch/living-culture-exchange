@@ -24,7 +24,6 @@ export default function ProfilePage() {
         <h1 className="gold-text mt-6 font-display text-5xl">{saved.name || user.displayName || "Your Profile"}</h1>
         {saved.username && <p className="mt-2 text-sm text-glow">@{saved.username}</p>}
         {user.uid === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-lantern">Admin</p>}
-        <p className="mt-3 text-sm text-cream/70">{user.email}</p>
         {saved.joinedAt && <p className="mt-1 text-xs text-cream/60">Joined {new Date(saved.joinedAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}
         {(saved.village || saved.district) && <p className="mt-2 text-sm text-glow">{[saved.village, saved.district].filter(Boolean).join(", ")}</p>}
         {saved.bio && <p className="mt-3 max-w-md text-cream/85">{saved.bio}</p>}

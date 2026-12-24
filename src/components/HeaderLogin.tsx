@@ -35,7 +35,6 @@ export default function HeaderLogin() {
         <span className="absolute right-0 top-[calc(100%+10px)] z-50 block w-56 rounded-2xl border border-white/50 bg-black/30 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
           <span className="block px-4 pb-2 pt-2">
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{saved.name || user.displayName}</span>
-            <span className="block truncate text-[10px] normal-case tracking-normal text-cream/60">{user.email}</span>
           </span>
           <a className={item} href="/profile">My Profile</a>
           <a className={item} href="/profile/edit">Edit Profile</a>
