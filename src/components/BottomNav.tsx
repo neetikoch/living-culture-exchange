@@ -11,8 +11,18 @@ const items = [
 export default function BottomNav() {
   const path = usePathname();
   const [hidden, setHidden] = useState(false);
+  const [tapped, setTapped] = useState(false);
+  useEffect(() => {
+    const onTap = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("a,button,input,textarea,select,label,[role=button]")) return;
+      setTapped((v) => !v);
+    };
+    document.addEventListener("click", onTap);
+    return () => document.removeEventListener("click", onTap);
+  }, []);
   useEffect(() => { const h = (e: Event) => setHidden(!!(e as CustomEvent).detail); window.addEventListener("comment-sheet", h); return () => window.removeEventListener("comment-sheet", h); }, []);
-  if (hidden) return null;
+  if (hidden || tapped) return null;
   return (
     <>
       {path !== "/" && (
