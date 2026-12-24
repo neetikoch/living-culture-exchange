@@ -25,3 +25,10 @@ export function compressPhoto(file: File): Promise<string> {
     img.src = URL.createObjectURL(file);
   });
 }
+import { doc, updateDoc, deleteDoc } from "firebase/firestore";
+export async function updatePost(id: string, data: any) { if (!db) throw new Error("x"); await updateDoc(doc(db, "posts", id), data); }
+export async function deletePost(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "posts", id)); }
+export async function reportPost(postId: string, reporterId: string) {
+  if (!db) throw new Error("x");
+  await addDoc(collection(db, "reports"), { postId, reporterId, createdAt: serverTimestamp() });
+}

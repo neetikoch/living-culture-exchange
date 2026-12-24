@@ -1,11 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import { sampleStories } from "@/lib/stories";
-import { fetchPosts } from "@/lib/posts";
+import { fetchPosts, deletePost, reportPost } from "@/lib/posts";
+import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
 export default function StoryClient({ id }: { id: string }) {
   const [story, setStory] = useState<any>(sampleStories.find((s) => s.id === id) || null);
   const [loading, setLoading] = useState(!story);
+  const [user, setUser] = useState<any>(null);
+  const [msg, setMsg] = useState("");
+  useEffect(() => watchUser(setUser), []);
   useEffect(() => {
     if (story) return;
     fetchPosts().then((posts) => {
@@ -27,7 +31,17 @@ export default function StoryClient({ id }: { id: string }) {
             <h1 className="gold-text neon-heading mt-3 font-display text-4xl leading-tight md:text-5xl">{story.title}</h1>
             <p className="mt-3 text-sm text-lantern">by {story.author}</p>
             <p className="mt-6 whitespace-pre-wrap text-lg leading-relaxed text-cream/85">{story.excerpt}</p>
-            <a href="/stories" className="btn-outline neon-login mt-10 inline-block">Back to Stories</a>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
+              {user && story.authorId === user.uid && <>
+                <a href={`/stories/${story.id}/edit`} className="btn-outline inline-block">Edit</a>
+                <button className="btn-outline" onClick={async () => { if (confirm("Delete this story?")) { await deletePost(story.id); location.href = "/profile"; } }}>Delete</button>
+              </>}
+              {user && story.authorId && story.authorId !== user.uid && (
+                <button className="btn-outline" onClick={async () => { await reportPost(story.id, user.uid); setMsg("Reported. Thank you."); }}>Report</button>
+              )}
+            </div>
+            {msg && <p className="mt-4 text-sm text-glow">{msg}</p>}
           </div>
         </article>
       )}
