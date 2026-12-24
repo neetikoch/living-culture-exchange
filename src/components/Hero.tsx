@@ -29,6 +29,7 @@ export default function Hero() {
         </div>
       )}
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+        <div className="liquid-glass neon-login bg-black/25 px-8 py-8 backdrop-blur-sm md:px-14">
         <h1 className="gold-text font-display text-5xl leading-tight drop-shadow md:text-7xl">
           {text.siteName}
         </h1>
@@ -36,6 +37,7 @@ export default function Hero() {
         <a href="#stories" className="btn-outline mt-10 bg-black/30 backdrop-blur-sm">
           {text.enter}
         </a>
+        </div>
         <p className="absolute bottom-8 text-[10px] uppercase tracking-[0.35em] text-cream/70">
           {text.scroll}
         </p>
