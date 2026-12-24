@@ -3,19 +3,21 @@ import { useEffect, useState } from "react";
 import { fetchPosts } from "@/lib/posts";
 import { loadAllProfiles } from "@/lib/profile";
 import PageVideo from "@/components/PageVideo";
+import { watchUser } from "@/lib/firebase";
 
 type Person = { id: string; name: string; village: string; district: string; stories: number; photo: string };
 
 export default function PeoplePage() {
   const [query, setQuery] = useState("");
-  const [people, setPeople] = useState<Person[]>([]); const [loading, setLoading] = useState(true);
+  const [people, setPeople] = useState<Person[]>([]); const [loading, setLoading] = useState(true); const [me, setMe] = useState("");
+  useEffect(() => watchUser((u) => setMe(u?.uid || "")), []);
   useEffect(() => { Promise.allSettled([fetchPosts(), loadAllProfiles()]).then(([a, b]) => { const posts = a.status === "fulfilled" ? a.value : []; const profiles = b.status === "fulfilled" ? b.value : {};
     const map = new Map<string, Person>();
     posts.forEach((post) => { const cur = map.get(post.authorId); if (cur) cur.stories++; else map.set(post.authorId, { id: post.authorId, name: post.author, village: post.village, district: post.district, stories: 1, photo: post.authorPhoto }); });
     Object.entries(profiles).forEach(([id, pr]) => { const cur = map.get(id); if (cur) { cur.name = pr.name || cur.name; cur.village = pr.village || cur.village; cur.district = pr.district || cur.district; cur.photo = pr.photo || cur.photo; } else if (pr.name) map.set(id, { id, name: pr.name, village: pr.village || "", district: pr.district || "", stories: 0, photo: pr.photo || "" }); });
     setPeople([...map.values()]); setLoading(false);
   }); }, []);
-  const shown = people.filter((p) =>
+  const shown = people.filter((p) => p.id !== me).filter((p) =>
     `${p.name} ${p.village} ${p.district}`.toLowerCase().includes(query.toLowerCase())
   );
   return (
