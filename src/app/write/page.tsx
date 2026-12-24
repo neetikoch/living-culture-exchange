@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { publishPost, compressPhoto } from "@/lib/posts";
+import CategoryPicker from "@/components/CategoryPicker";
 export default function WritePage() {
   const [user, setUser] = useState<any>(undefined);
   const [title, setTitle] = useState(""); const [village, setVillage] = useState("");
@@ -37,9 +38,7 @@ export default function WritePage() {
           <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} />
           <input placeholder="District" className={input} value={district} onChange={(e) => setDistrict(e.target.value)} />
         </div>
-        <select className="liquid-glass bg-black/60 px-4 py-3 outline-none" value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option>Festival</option><option>Food</option><option>Dress</option><option>Tradition</option>
-        </select>
+        <CategoryPicker value={category} onChange={setCategory} />
         <textarea rows={6} placeholder="Tell your village story..." className={input} value={body} onChange={(e) => setBody(e.target.value)} />
         <label className="liquid-glass cursor-pointer px-4 py-6 text-center text-sm text-cream/75">
           {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo"}
