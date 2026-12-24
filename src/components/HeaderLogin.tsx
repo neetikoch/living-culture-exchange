@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { watchUser, logout } from "@/lib/firebase";
+import { ADMIN_UID } from "@/lib/posts";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(null);
   const [saved, setSaved] = useState<any>({});
@@ -35,6 +36,7 @@ export default function HeaderLogin() {
           <a className={item} href="/profile/edit#photo">Upload Profile Picture</a>
           <a className={item} href="/write">Write Your Story</a>
           <a className={item} href="/profile#stories">My Stories</a>
+          {user.uid === ADMIN_UID && <a className={item} href="/admin">Admin</a>}
           <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>Logout</button>
         </span>
       )}
