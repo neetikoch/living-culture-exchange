@@ -12,7 +12,7 @@ export default function StoryClient({ id }: { id: string }) {
   const [msg, setMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [showAll, setShowAll] = useState(false); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false);
+  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [showAll, setShowAll] = useState(false); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0);
   useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
@@ -72,9 +72,8 @@ export default function StoryClient({ id }: { id: string }) {
           </div>
         </article>
       )}
-      {story && (
-            {story.authorId && (
-              <div className="liquid-glass relative mx-auto mt-8 max-w-3xl p-6 md:p-10">
+      {story && story.authorId && (
+              <div className="liquid-glass relative mx-auto mt-8 max-w-3xl cursor-pointer p-6 md:p-10" onClick={() => setSheet(true)}>
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
                   {(showAll ? comments : comments.slice(-3)).map((c) => (
@@ -97,7 +96,38 @@ export default function StoryClient({ id }: { id: string }) {
                   </div>
                 ) : <a href="/login" className="btn-outline mt-6 inline-block bg-black/40">Login to comment</a>}
               </div>
-            )}
+      )}
+
+      {sheet && story && story.authorId && (
+        <div className="fixed inset-0 z-[70] bg-black/40" onClick={() => setSheet(false)}>
+          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-white/50 bg-[#04100b]/85 p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.3)] backdrop-blur-xl transition-transform duration-300"
+            style={{ transform: `translateY(${dragY}px)` }} onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-4 h-1.5 w-14 cursor-grab touch-none rounded-full bg-white/50"
+              onTouchStart={(e) => { (e.target as any)._y = e.touches[0].clientY; }}
+              onTouchMove={(e) => setDragY(Math.max(0, e.touches[0].clientY - ((e.target as any)._y || e.touches[0].clientY)))}
+              onTouchEnd={() => { if (dragY > 90) setSheet(false); setDragY(0); }} />
+            <div className="flex items-center justify-between">
+              <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
+              <button aria-label="Close comments" className="btn-outline px-4" onClick={() => setSheet(false)}>✕</button>
+            </div>
+            <div className="mt-5 flex flex-col gap-4 overflow-y-auto pr-1">
+              {comments.map((c) => (
+                <div key={c.id} className="liquid-glass flex gap-3 p-4">
+                  {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
+                  <div className="min-w-0 flex-1"><p className="text-sm text-lantern">{c.name}</p><p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p></div>
+                  {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={async () => { await deleteComment(c.id); setComments(comments.filter((x) => x.id !== c.id)); }}>Delete</button>}
+                </div>
+              ))}
+              {comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
+            </div>
+            {user ? (
+              <div className="mt-5 flex gap-3">
+                <input value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Add a comment..." className="liquid-glass min-w-0 flex-1 rounded-full bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
+                <button className="btn-outline neon-login shrink-0 bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const cid = await addComment(story.id, user.uid, name, photo, ctext.trim()); setComments([...comments, { id: cid, postId: story.id, uid: user.uid, name, photo, text: ctext.trim() }]); setCtext(""); }}>Post</button>
+              </div>
+            ) : <a href="/login" className="btn-outline mt-5 inline-block self-start bg-black/40">Login to comment</a>}
+          </div>
+        </div>
       )}
     </main>
   );
