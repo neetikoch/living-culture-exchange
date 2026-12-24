@@ -2,13 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { watchUser, logout } from "@/lib/firebase";
 import { ADMIN_UID } from "@/lib/posts";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, ensureProfile } from "@/lib/profile";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(null);
   const [saved, setSaved] = useState<any>({});
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => watchUser((u) => { setUser(u); if (u) loadProfile(u.uid).then(setSaved); }), []);
+  useEffect(() => watchUser((u) => { setUser(u); if (u) { ensureProfile(u.uid, u.displayName, u.photoURL); loadProfile(u.uid).then(setSaved); } }), []);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("click", close);

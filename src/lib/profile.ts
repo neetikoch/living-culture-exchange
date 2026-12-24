@@ -14,6 +14,16 @@ export async function saveProfile(uid: string, p: Profile) {
   if (!db) throw new Error("not connected");
   await setDoc(doc(db, "profiles", uid), p, { merge: true });
 }
+export async function ensureProfile(uid: string, name?: string | null, photo?: string | null) {
+  if (!db) return;
+  try {
+    const ref = doc(db, "profiles", uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, { name: name || "New Member", photo: photo || "", joinedAt: Date.now() }, { merge: true });
+    }
+  } catch {}
+}
 export async function loadAllProfiles(): Promise<Record<string, Profile>> {
   if (!db) return {};
   try {
