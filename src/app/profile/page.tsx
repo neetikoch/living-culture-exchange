@@ -2,10 +2,12 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
+import { fetchPosts } from "@/lib/posts";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
-  useEffect(() => watchUser((u) => { setUser(u); if (u) setSaved(JSON.parse(localStorage.getItem(`profile-${u.uid}`) || "{}")); }), []);
+  const [myStories, setMyStories] = useState<any[]>([]);
+  useEffect(() => watchUser((u) => { setUser(u); if (u) { setSaved(JSON.parse(localStorage.getItem(`profile-${u.uid}`) || "{}")); fetchPosts().then((posts) => setMyStories(posts.filter((x) => x.authorId === u.uid))).catch(() => {}); } }), []);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
       <PageVideo name="profile" />
@@ -21,10 +23,24 @@ export default function ProfilePage() {
         <p className="mt-3 text-sm text-cream/70">{user.email}</p>
         {(saved.village || saved.district) && <p className="mt-2 text-sm text-glow">{[saved.village, saved.district].filter(Boolean).join(", ")}</p>}
         {saved.bio && <p className="mt-3 max-w-md text-cream/85">{saved.bio}</p>}
-        <p className="mt-5 max-w-md text-cream/85">Your profile is ready. Your stories will appear here.</p>
+        <p className="mt-5 max-w-md text-cream/85">{myStories.length ? `${myStories.length} ${myStories.length === 1 ? "story" : "stories"}` : "Your profile is ready. Your stories will appear here."}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
         </div>
+        {myStories.length > 0 && (
+          <div id="stories" className="mt-12 grid w-full max-w-4xl gap-5 md:grid-cols-2">
+            {myStories.map((story) => (
+              <a key={story.id} href={`/stories/${story.id}`} className="liquid-glass neon-card block overflow-hidden text-left">
+                <img src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
+                <div className="p-5">
+                  <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
+                  <h2 className="mt-2 font-display text-2xl">{story.title}</h2>
+                  <p className="mt-2 text-sm text-cream/75">{(story.body || "").slice(0, 100)}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
       </>)}
     </main>
   );
