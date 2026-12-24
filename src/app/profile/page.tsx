@@ -2,13 +2,13 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchPosts, ADMIN_UID } from "@/lib/posts";
+import { fetchPosts, fetchSaves, ADMIN_UID } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
-  const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false);
-  useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then((posts) => setMyStories(posts.filter((x) => x.authorId === u.uid))).catch(() => {}); } }), []);
+  const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false); const [savedStories, setSavedStories] = useState<any[]>([]);
+  useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then(async (posts) => { setMyStories(posts.filter((x) => x.authorId === u.uid)); const ids = await fetchSaves(u.uid).catch(() => [] as string[]); setSavedStories(posts.filter((x) => ids.includes(x.id))); }).catch(() => {}); } }), []);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
       <PageVideo name="profile" />
@@ -44,6 +44,19 @@ export default function ProfilePage() {
                 </div>
               </a>
             ))}
+          </div>
+        )}
+        {savedStories.length > 0 && (
+          <div className="mt-14 w-full max-w-4xl">
+            <h2 className="gold-text font-display text-3xl">Saved Stories</h2>
+            <div className="mt-6 grid gap-5 text-left md:grid-cols-2">
+              {savedStories.map((story) => (
+                <a key={story.id} href={`/stories/${story.id}`} className="liquid-glass neon-card block overflow-hidden">
+                  <img src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
+                  <div className="p-5"><h3 className="font-display text-2xl">{story.title}</h3><p className="mt-1 text-sm text-cream/70">{story.village}, {story.district}</p></div>
+                </a>
+              ))}
+            </div>
           </div>
         )}
       </>)}

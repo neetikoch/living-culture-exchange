@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { sampleStories } from "@/lib/stories";
-import { fetchPosts, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment } from "@/lib/posts";
+import { fetchPosts, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
@@ -12,8 +12,8 @@ export default function StoryClient({ id }: { id: string }) {
   const [msg, setMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [showAll, setShowAll] = useState(false);
-  useEffect(() => watchUser(setUser), []);
+  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [showAll, setShowAll] = useState(false); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false);
+  useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
     if (story) return;
@@ -43,6 +43,8 @@ export default function StoryClient({ id }: { id: string }) {
                 <a href={`/stories/${story.id}/edit`} className="btn-outline inline-block">Edit</a>
                 <button className="btn-outline" onClick={() => setConfirmDelete(true)}>Delete</button>
               </>}
+              {story.authorId && <button className="btn-outline" onClick={async () => { const url = location.href; if (navigator.share) { try { await navigator.share({ title: story.title, url }); } catch {} } else { await navigator.clipboard?.writeText(url); setShared(true); setTimeout(() => setShared(false), 3000); } }}>{shared ? "Link Copied" : "Share"}</button>}
+              {story.authorId && <button className="btn-outline" onClick={async () => { if (!user) { location.href = "/login"; return; } const isSaved = savedIds.includes(story.id); setSavedIds(isSaved ? savedIds.filter((x) => x !== story.id) : [...savedIds, story.id]); try { await toggleSave(story.id, user.uid, isSaved); } catch { setSavedIds(savedIds); } }}>{savedIds.includes(story.id) ? "Saved" : "Save"}</button>}
               {user && story.authorId && story.authorId !== user.uid && (
                 <button className="btn-outline" onClick={async () => { await reportPost(story.id, user.uid); setMsg("Reported. Thank you."); }}>Report</button>
               )}

@@ -67,3 +67,13 @@ export async function addComment(postId: string, uid: string, name: string, phot
   return ref.id;
 }
 export async function deleteComment(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "comments", id)); }
+export async function fetchSaves(uid: string): Promise<string[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "saves"), where("uid", "==", uid)));
+  return snap.docs.map((d) => (d.data() as any).postId as string);
+}
+export async function toggleSave(postId: string, uid: string, saved: boolean) {
+  if (!db) throw new Error("x");
+  const ref = doc(db, "saves", `${postId}_${uid}`);
+  if (saved) await deleteDoc(ref); else await setDoc(ref, { postId, uid, createdAt: serverTimestamp() });
+}
