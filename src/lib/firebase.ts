@@ -15,11 +15,11 @@ export const db = app ? getFirestore(app) : null;
 export async function loginWithGoogle() {
   if (!auth) throw new Error("Firebase is not connected yet.");
   const provider = new GoogleAuthProvider();
-  const isMobile = typeof navigator !== "undefined" && /Android|iPhone|iPad/i.test(navigator.userAgent);
-  if (isMobile) { await signInWithRedirect(auth, provider); return null; }
+  provider.setCustomParameters({ prompt: "select_account" });
   try { return await signInWithPopup(auth, provider); }
   catch (e:any) {
-    if (String(e?.code||"").includes("popup")) { await signInWithRedirect(auth, provider); return null; }
+    const code = String(e?.code || "");
+    if (code.includes("popup-blocked") || code.includes("operation-not-supported")) { await signInWithRedirect(auth, provider); return null; }
     throw e;
   }
 }
