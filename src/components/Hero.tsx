@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { text } from "@/lib/text";
 
 export default function Hero() {
   const [loaded, setLoaded] = useState(0);
+  useEffect(() => { const t = setTimeout(() => setLoaded(100), 4000); return () => clearTimeout(t); }, []);
   return (
     <section className="relative h-screen overflow-hidden">
       <video
@@ -16,6 +17,7 @@ export default function Hero() {
             setLoaded(Math.round((v.buffered.end(v.buffered.length - 1) / v.duration) * 100));
         }}
         onCanPlay={() => setLoaded(100)}
+        onPlaying={() => setLoaded(100)}
       >
         <source src="/videos/home-mobile.mp4" media="(max-width: 768px)" />
         <source src="/videos/home.mp4" />
