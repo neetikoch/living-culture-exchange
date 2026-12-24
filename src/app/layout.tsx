@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { text } from "@/lib/text";
 import SmoothScroll from "@/components/SmoothScroll";
+import HeaderLogin from "@/components/HeaderLogin";
 
 export const metadata: Metadata = {
   title: text.siteName,
@@ -26,11 +27,7 @@ export default function RootLayout({
               </a>
             ))}
           </nav>
-          <span className="login-box shrink-0">
-            <a href="/login" className="btn-outline neon-login whitespace-nowrap px-2.5 py-1">
-              {text.login}
-            </a>
-          </span>
+          <HeaderLogin />
         </header>
         {children}
         <footer className="relative mt-auto border-t border-glow/15 px-6 py-10 text-center">
