@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchPosts, updatePost, compressPhoto } from "@/lib/posts";
+import { fetchPosts, updatePost, uploadPhoto } from "@/lib/posts";
 import CategoryPicker from "@/components/CategoryPicker";
 export default function EditClient({ id }: { id: string }) {
   const [user, setUser] = useState<any>(undefined);
@@ -26,7 +26,7 @@ export default function EditClient({ id }: { id: string }) {
         <textarea rows={6} className={input} value={body} onChange={(e) => setBody(e.target.value)} />
         <label className="liquid-glass cursor-pointer px-4 py-6 text-center text-sm text-cream/75">
           {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo"}
-          <input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await compressPhoto(f)); }} />
+          <input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await uploadPhoto(f)); }} />
         </label>
         <button className="btn-outline neon-login" onClick={async () => {
           try { await updatePost(id, { title, village, district, category, body, image: photo }); setMsg("Saved!"); setTimeout(() => location.href = `/stories/${id}`, 700); }

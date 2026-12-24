@@ -124,3 +124,16 @@ export async function checkCommentLimit(uid: string): Promise<boolean> {
   const hourAgo = Date.now() - 3600000;
   return snap.docs.filter((d) => ((d.data() as any).createdAt?.seconds || 0) * 1000 > hourAgo).length < 30;
 }
+// Upload compressed photo to Vercel Blob; fall back to data URL if storage unavailable
+export async function uploadPhoto(file: File): Promise<string> {
+  const dataUrl = await compressPhoto(file);
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const form = new FormData();
+    form.append("file", blob, "photo.jpg");
+    const res = await fetch("/api/upload", { method: "POST", body: form });
+    if (!res.ok) return dataUrl;
+    const j = await res.json();
+    return j.url || dataUrl;
+  } catch { return dataUrl; }
+}

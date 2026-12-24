@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { publishPost, compressPhoto, isBlocked } from "@/lib/posts";
+import { publishPost, uploadPhoto, isBlocked } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 import CategoryPicker from "@/components/CategoryPicker";
 export default function WritePage() {
@@ -44,7 +44,7 @@ export default function WritePage() {
         <textarea rows={6} placeholder="Tell your village story..." className={input} value={body} onChange={(e) => setBody(e.target.value)} />
         <label className="liquid-glass cursor-pointer px-4 py-6 text-center text-sm text-cream/75">
           {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo"}
-          <input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await compressPhoto(f)); }} />
+          <input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await uploadPhoto(f)); }} />
         </label>
         <button type="button" disabled={busy} onClick={publish} className="btn-outline neon-login">{busy ? "Publishing..." : "Publish Story"}</button>
         {msg && <p className="text-center text-sm text-glow">{msg}</p>}
