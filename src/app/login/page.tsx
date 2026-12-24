@@ -12,8 +12,8 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
       <PageVideo name="login" />
-      <h1 className="gold-text font-display text-6xl">Login</h1>
-      <p className="mt-5 max-w-md text-cream/85">Sign in with Gmail to share your story. Reading is always free.</p>
+      {!user && <><h1 className="gold-text font-display text-6xl">Login</h1>
+      <p className="mt-5 max-w-md text-cream/85">Sign in with Gmail to share your story. Reading is always free.</p></>}
       {user ? <>
         <p className="gold-text neon-heading mt-10 font-display text-4xl leading-tight md:text-5xl">Welcome to Our Culture</p>
         <p className="mt-3 text-lg text-cream/90">{user.displayName ?? "friend"}</p>
