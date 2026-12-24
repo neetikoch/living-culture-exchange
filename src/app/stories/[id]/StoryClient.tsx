@@ -77,7 +77,7 @@ export default function StoryClient({ id }: { id: string }) {
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
                   {comments.slice(-3).map((c) => (
-                    <div key={c.id} className="liquid-glass flex gap-3 p-4">
+                    <div key={c.id} className="liquid-glass flex gap-3 bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
                       {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-lantern">{c.name}</p>
@@ -111,7 +111,7 @@ export default function StoryClient({ id }: { id: string }) {
             </div>
             <div data-lenis-prevent className="mt-5 flex flex-col gap-4 overflow-y-auto overscroll-contain pr-1">
               {comments.map((c) => (
-                <div key={c.id} className="liquid-glass flex gap-3 p-4">
+                <div key={c.id} className="liquid-glass flex gap-3 bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
                   {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
                   <div className="min-w-0 flex-1"><p className="text-sm text-lantern">{c.name}</p><p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p></div>
                   {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={async () => { await deleteComment(c.id); setComments(comments.filter((x) => x.id !== c.id)); }}>Delete</button>}
