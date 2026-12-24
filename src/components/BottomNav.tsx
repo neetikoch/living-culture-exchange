@@ -22,13 +22,13 @@ export default function BottomNav() {
     return () => document.removeEventListener("click", onTap);
   }, []);
   useEffect(() => { const h = (e: Event) => setHidden(!!(e as CustomEvent).detail); window.addEventListener("comment-sheet", h); return () => window.removeEventListener("comment-sheet", h); }, []);
-  if (hidden || tapped) return null;
+  const gone = hidden || tapped;
   return (
     <>
       {path !== "/" && (
-        <button onClick={() => history.back()} aria-label="Back" className="liquid-glass fixed left-4 top-20 z-50 flex h-11 w-11 items-center justify-center rounded-full text-lg text-glow shadow-[0_0_18px_rgba(52,217,165,0.65),inset_0_0_12px_rgba(52,217,165,0.35)]">←</button>
+        <button onClick={() => history.back()} aria-label="Back" className={`liquid-glass fixed left-4 top-20 z-50 flex h-11 w-11 items-center justify-center rounded-full text-lg text-glow shadow-[0_0_18px_rgba(52,217,165,0.65),inset_0_0_12px_rgba(52,217,165,0.35)] transition-all duration-500 ease-out ${gone ? "pointer-events-none -translate-y-3 opacity-0" : "translate-y-0 opacity-100"}`}>←</button>
       )}
-      <nav className="liquid-glass fixed inset-x-3 bottom-3 z-50 flex justify-around !rounded-full border-glow/70 px-2 py-2 shadow-[0_0_28px_rgba(52,217,165,0.55),inset_0_0_18px_rgba(52,217,165,0.25)] backdrop-blur-md backdrop-saturate-150">
+      <nav className={`liquid-glass fixed inset-x-3 bottom-3 z-50 flex justify-around !rounded-full border-glow/70 px-2 py-2 shadow-[0_0_28px_rgba(52,217,165,0.55),inset_0_0_18px_rgba(52,217,165,0.25)] backdrop-blur-md backdrop-saturate-150 transition-all duration-500 ease-out ${gone ? "pointer-events-none translate-y-6 opacity-0" : "translate-y-0 opacity-100"}`}>
         {items.map((i) => (
           <a key={i.label} href={i.href} className={`flex flex-col items-center rounded-full border border-glow/50 px-3 py-1 text-[10px] uppercase tracking-wider [text-shadow:0_1px_6px_rgba(0,0,0,0.8)] ${path === i.href ? "bg-white/10 text-glow shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_0_18px_rgba(52,217,165,0.35)]" : "text-cream shadow-[0_0_14px_rgba(52,217,165,0.45)]"}`}>
             <span className="text-base leading-none">{i.icon}</span>{i.label}
