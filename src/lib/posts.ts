@@ -1,6 +1,6 @@
 import { collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
-export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string };
+export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean };
 export async function publishPost(p: Omit<Post, "id">) {
   if (!db) throw new Error("not connected");
   const ref = await addDoc(collection(db, "posts"), { ...p, createdAt: serverTimestamp() });
@@ -9,7 +9,7 @@ export async function publishPost(p: Omit<Post, "id">) {
 export async function fetchPosts(): Promise<Post[]> {
   if (!db) return [];
   const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
-  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden);
 }
 export function compressPhoto(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -31,4 +31,16 @@ export async function deletePost(id: string) { if (!db) throw new Error("x"); aw
 export async function reportPost(postId: string, reporterId: string) {
   if (!db) throw new Error("x");
   await addDoc(collection(db, "reports"), { postId, reporterId, createdAt: serverTimestamp() });
+}
+
+export const ADMIN_UID = "p6t70KYMMcbJMZEbjTioEqHP0Aq1";
+export async function fetchAllPosts(): Promise<Post[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
+}
+export async function fetchReports(): Promise<any[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc")));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
 }
