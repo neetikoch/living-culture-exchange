@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { sampleStories } from "@/lib/stories";
-import { fetchPosts, deletePost, reportPost, fetchLoves, toggleLove } from "@/lib/posts";
+import { fetchPosts, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment } from "@/lib/posts";
+import { loadProfile } from "@/lib/profile";
 import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
 export default function StoryClient({ id }: { id: string }) {
@@ -11,8 +12,9 @@ export default function StoryClient({ id }: { id: string }) {
   const [msg, setMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
+  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState("");
   useEffect(() => watchUser(setUser), []);
-  useEffect(() => { fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
+  useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
     if (story) return;
     fetchPosts().then((posts) => {
@@ -46,6 +48,30 @@ export default function StoryClient({ id }: { id: string }) {
               )}
             </div>
             {msg && <p className="mt-4 text-sm text-glow">{msg}</p>}
+            {story.authorId && (
+              <div className="mt-12">
+                <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
+                <div className="mt-5 flex flex-col gap-4">
+                  {comments.map((c) => (
+                    <div key={c.id} className="liquid-glass flex gap-3 p-4">
+                      {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm text-lantern">{c.name}</p>
+                        <p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p>
+                      </div>
+                      {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={async () => { await deleteComment(c.id); setComments(comments.filter((x) => x.id !== c.id)); }}>Delete</button>}
+                    </div>
+                  ))}
+                  {comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
+                </div>
+                {user ? (
+                  <div className="mt-6 flex flex-col gap-3">
+                    <textarea rows={3} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Write a comment..." className="liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
+                    <button className="btn-outline neon-login self-start bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const cid = await addComment(story.id, user.uid, name, photo, ctext.trim()); setComments([...comments, { id: cid, postId: story.id, uid: user.uid, name, photo, text: ctext.trim() }]); setCtext(""); }}>Post Comment</button>
+                  </div>
+                ) : <a href="/login" className="btn-outline mt-6 inline-block bg-black/40">Login to comment</a>}
+              </div>
+            )}
             {confirmDelete && (
               <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/25 px-6">
                 <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-sm">

@@ -55,3 +55,15 @@ export async function toggleLove(postId: string, uid: string, loved: boolean) {
   const ref = doc(db, "loves", `${postId}_${uid}`);
   if (loved) await deleteDoc(ref); else await setDoc(ref, { postId, uid, createdAt: serverTimestamp() });
 }
+export type Comment = { id: string; postId: string; uid: string; name: string; photo: string; text: string; createdAt?: any };
+export async function fetchComments(postId: string): Promise<Comment[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "comments"), where("postId", "==", postId)));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).sort((a: any, b: any) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+}
+export async function addComment(postId: string, uid: string, name: string, photo: string, text: string) {
+  if (!db) throw new Error("x");
+  const ref = await addDoc(collection(db, "comments"), { postId, uid, name, photo, text, createdAt: serverTimestamp() });
+  return ref.id;
+}
+export async function deleteComment(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "comments", id)); }
