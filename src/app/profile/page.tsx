@@ -32,7 +32,7 @@ export default function ProfilePage() {
         <p className="mt-5 max-w-md text-cream/85">{myStories.length ? `${myStories.length} ${myStories.length === 1 ? "story" : "stories"}` : "Your profile is ready. Your stories will appear here."}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
-          <button className="btn-outline bg-black/40" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/people/${user.uid}`); setCopied(true); setTimeout(() => setCopied(false), 3000); }}>{copied ? "Link Copied" : "Share Profile"}</button>
+          <button className="btn-outline neon-login bg-black/40" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/people/${user.uid}`); setCopied(true); setTimeout(() => setCopied(false), 3000); }}>{copied ? "Link Copied" : "Share Profile"}</button>
         </div>
         </div>
         {myStories.length > 0 && (
