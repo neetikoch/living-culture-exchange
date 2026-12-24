@@ -12,9 +12,10 @@ export default function StoryClient({ id }: { id: string }) {
   const [msg, setMsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0);
+  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState("");
   useEffect(() => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: sheet })); return () => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: false })); }; }, [sheet]);
   useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
+  useEffect(() => { if (story?.authorId) loadProfile(story.authorId).then((pr) => setAuthorPhoto(pr.photo || story.authorPhoto || "")).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
     if (story) return;
@@ -46,7 +47,7 @@ export default function StoryClient({ id }: { id: string }) {
           <div className="p-6 md:p-10">
             <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
             <h1 className="gold-text neon-heading mt-3 font-display text-4xl leading-tight md:text-5xl">{story.title}</h1>
-            {story.authorId ? <a href={`/people/${story.authorId}`} className="mt-3 block text-sm text-lantern">by {story.author}</a> : <p className="mt-3 text-sm text-lantern">by {story.author}</p>}
+            {story.authorId ? <a href={`/people/${story.authorId}`} className="mt-4 flex items-center gap-3 text-sm text-lantern">{authorPhoto ? <img src={authorPhoto} alt={story.author} className="h-11 w-11 rounded-full object-cover ring-2 ring-lantern/70" /> : <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 font-display text-lg ring-2 ring-lantern/70">{story.author?.[0] || "?"}</span>}<span>by {story.author}</span></a> : <p className="mt-3 text-sm text-lantern">by {story.author}</p>}
             <p className="mt-6 whitespace-pre-wrap text-lg leading-relaxed text-cream/85">{story.excerpt}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
