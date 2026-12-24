@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
-import { watchUser, logout } from "@/lib/firebase";
+import { watchUser } from "@/lib/firebase";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   useEffect(() => watchUser(setUser), []);
@@ -21,7 +21,6 @@ export default function ProfilePage() {
         <p className="mt-5 max-w-md text-cream/85">Your profile is ready. Your stories will appear here.</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
-          <button className="btn-outline bg-black/40" onClick={async () => { await logout(); location.href = "/"; }}>Logout</button>
         </div>
       </>)}
     </main>
