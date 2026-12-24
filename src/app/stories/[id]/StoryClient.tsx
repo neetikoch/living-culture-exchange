@@ -35,7 +35,7 @@ export default function StoryClient({ id }: { id: string }) {
                 <div className="absolute right-4 top-4 z-20">
                   <button aria-label="More options" className="btn-outline bg-black/40 px-4" onClick={() => setMenu(!menu)}>⋮</button>
                   {menu && (
-                    <div className="absolute right-0 top-full z-20 mt-2 w-44 overflow-hidden rounded-2xl border border-white/50 bg-white/10 p-2 shadow-[0_0_30px_rgba(52,217,165,0.25),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md backdrop-saturate-150">
+                    <div className="absolute right-0 top-full z-20 mt-2 w-44 overflow-hidden rounded-2xl border border-white/50 bg-white/10 p-2 shadow-[0_0_30px_rgba(52,217,165,0.25),inset_0_1px_0_rgba(255,255,255,0.5)] ">
                       {user && story.authorId === user.uid && <a href={`/stories/${story.id}/edit`} className="block rounded-xl px-4 py-2.5 text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15">Edit</a>}
                       {user && story.authorId === user.uid && <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={() => { setMenu(false); setConfirmDelete(true); }}>Delete</button>}
                       <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={async () => { setMenu(false); if (!user) { location.href = "/login"; return; } const isSaved = savedIds.includes(story.id); setSavedIds(isSaved ? savedIds.filter((x) => x !== story.id) : [...savedIds, story.id]); try { await toggleSave(story.id, user.uid, isSaved); } catch { setSavedIds(savedIds); } }}>{savedIds.includes(story.id) ? "Saved" : "Save"}</button>
@@ -100,7 +100,7 @@ export default function StoryClient({ id }: { id: string }) {
 
       {sheet && story && story.authorId && (
         <div className="fixed inset-0 z-[70] bg-black/40" onClick={() => setSheet(false)}>
-          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 bg-white/[0.07] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-md backdrop-saturate-150 transition-transform duration-300"
+          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 bg-white/[0.07] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  transition-transform duration-300"
             style={{ transform: `translateY(${dragY}px)` }} onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-4 h-1.5 w-14 cursor-grab touch-none rounded-full bg-white/50"
               onTouchStart={(e) => { (e.target as any)._y = e.touches[0].clientY; }}
@@ -110,7 +110,7 @@ export default function StoryClient({ id }: { id: string }) {
               <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
               <button aria-label="Close comments" className="btn-outline px-4" onClick={() => setSheet(false)}>✕</button>
             </div>
-            <div className="mt-5 flex flex-col gap-4 overflow-y-auto pr-1">
+            <div data-lenis-prevent className="mt-5 flex flex-col gap-4 overflow-y-auto overscroll-contain pr-1">
               {comments.map((c) => (
                 <div key={c.id} className="liquid-glass flex gap-3 p-4">
                   {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
