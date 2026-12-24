@@ -15,8 +15,8 @@ export default function LoginPage() {
       {!user && <><h1 className="gold-text font-display text-6xl">Login</h1>
       <p className="mt-5 max-w-md text-cream/85">Sign in with Gmail to share your story. Reading is always free.</p></>}
       {user ? <>
-        <p className="gold-text neon-heading mt-10 font-display text-4xl leading-tight md:text-5xl">Welcome to Our Culture</p>
-        <p className="mt-3 text-lg text-cream/90">{user.displayName ?? "friend"}</p>
+        <div className="liquid-glass neon-login welcome-anim bg-black/25 px-8 py-8 backdrop-blur-sm md:px-14"><p className="gold-text neon-heading font-display text-4xl leading-tight md:text-5xl">Welcome to Our Culture</p>
+        <p className="name-anim mt-4 text-xl text-cream">{user.displayName ?? "friend"}</p></div>
         <a href="/profile" className="btn-outline neon-login mt-8 bg-black/40">Go to My Profile</a>
       </> : <button className="btn-outline mt-10 bg-black/40" onClick={async () => {
         try { const r = await loginWithGoogle(); if (r) setUser(r.user); }
