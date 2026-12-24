@@ -28,7 +28,7 @@ export default function AdminPage() {
           {showUsers && <div data-lenis-prevent className="mt-4 grid max-h-[60vh] gap-4 overflow-y-auto overscroll-contain pr-1">
             {users.map((u) => (
               <div key={u.uid} className="liquid-glass flex items-center justify-between gap-4 p-5">
-                <div><p className="font-display text-xl text-gold">{u.name || "User"}</p><p className="text-sm text-cream/70">{u.username ? "@" + u.username + " · " : ""}{[u.village, u.district].filter(Boolean).join(", ")}{blocked.includes(u.uid) ? " · blocked" : ""}</p></div>
+                <div><a href={`/people/${u.uid}`} className="font-display text-xl text-gold underline decoration-gold/40 underline-offset-4">{u.name || "User"}</a><p className="text-sm text-cream/70">{u.username ? "@" + u.username + " · " : ""}{[u.village, u.district].filter(Boolean).join(", ")}{blocked.includes(u.uid) ? " · blocked" : ""}</p></div>
                 {u.uid === ADMIN_UID ? <span className="shrink-0 text-xs uppercase tracking-[0.3em] text-lantern">Admin</span> : <button className="btn-outline shrink-0" onClick={async () => { const b = blocked.includes(u.uid); await setBlocked(u.uid, !b); setBlockedList(b ? blocked.filter((x) => x !== u.uid) : [...blocked, u.uid]); }}>{blocked.includes(u.uid) ? "Unblock" : "Block"}</button>}
               </div>
             ))}
