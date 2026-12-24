@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc, collection, getDocs } from "firebase/firestore";
+import { doc, getDoc, setDoc, collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "./firebase";
 export type Profile = { name?: string; village?: string; district?: string; bio?: string; photo?: string; cover?: string; username?: string; joinedAt?: number };
 export async function loadProfile(uid: string): Promise<Profile> {
@@ -48,4 +48,10 @@ export function compressCover(file: File): Promise<string> {
     };
     img.onerror = reject; img.src = URL.createObjectURL(file);
   });
+}
+
+export async function usernameTaken(username: string, uid: string): Promise<boolean> {
+  if (!db || !username) return false;
+  const snap = await getDocs(query(collection(db, "profiles"), where("username", "==", username)));
+  return snap.docs.some((d) => d.id !== uid);
 }

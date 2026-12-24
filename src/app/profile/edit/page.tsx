@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { loadProfile, saveProfile, compressAvatar, compressCover } from "@/lib/profile";
+import { loadProfile, saveProfile, compressAvatar, compressCover, usernameTaken } from "@/lib/profile";
 export default function EditProfilePage() {
   const [user, setUser] = useState<any>(null);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
@@ -23,6 +23,8 @@ export default function EditProfilePage() {
   };
   const save = async () => {
     if (!user) return;
+    const clean = username.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
+    if (clean && await usernameTaken(clean, user.uid).catch(() => false)) { setMsg("This username is already taken. Try another one."); return; }
     try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: username.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase(), joinedAt: Date.now() }); setMsg("Profile saved."); }
     catch { setMsg("Saved on this device only. Try again."); }
   };
