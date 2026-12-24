@@ -15,7 +15,7 @@ export default function LoginPage() {
       <h1 className="gold-text font-display text-6xl">Login</h1>
       <p className="mt-5 max-w-md text-cream/85">Sign in with Gmail to share your story. Reading is always free.</p>
       {user ? <>
-        <p className="gold-text neon-heading mt-10 font-display text-4xl leading-tight md:text-5xl">Welcome to our site</p>
+        <p className="gold-text neon-heading mt-10 font-display text-4xl leading-tight md:text-5xl">Welcome to Our Culture</p>
         <p className="mt-3 text-lg text-cream/90">{user.displayName ?? "friend"}</p>
         <a href="/profile" className="btn-outline neon-login mt-8 bg-black/40">Go to My Profile</a>
       </> : <button className="btn-outline mt-10 bg-black/40" onClick={async () => {
