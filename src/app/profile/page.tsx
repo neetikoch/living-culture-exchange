@@ -49,6 +49,12 @@ export default function ProfilePage() {
             ))}
           </div>
         )}
+        {savedStories.length === 0 && (
+          <div className="liquid-glass mt-14 w-full max-w-4xl px-6 py-8">
+            <h2 className="gold-text font-display text-3xl">Saved Stories</h2>
+            <p className="mt-2 text-sm text-cream/75">No saved stories yet. Tap Save on a story you love and it will wait for you here.</p>
+          </div>
+        )}
         {savedStories.length > 0 && (
           <div className="mt-14 w-full max-w-4xl">
             <h2 className="gold-text font-display text-3xl">Saved Stories</h2>
