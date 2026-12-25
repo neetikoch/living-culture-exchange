@@ -43,7 +43,7 @@ export default function PeoplePage() {
             {[p.village, p.district].filter(Boolean).length > 0 && <span className="mt-1 block text-sm text-cream/70">{[p.village, p.district].filter(Boolean).join(", ")}</span>}
             <span className="mt-2 block text-xs text-glow">{p.stories} {p.stories === 1 ? "story" : "stories"}</span>
           </a>
-          {me ? <button className={`btn-outline neon-login mt-4 bg-black/40 px-5 py-1.5 text-[10px] ${on ? "nav-active" : ""}`} onClick={async () => { setFollows(on ? follows.filter((f) => !(f.follower === me && f.following === p.id)) : [...follows, { follower: me, following: p.id }]); try { await toggleFollow(me, p.id, on); } catch {} }}>{on ? "Following" : "Follow"}</button>
+          {me ? <button className={`btn-outline neon-login mt-4 bg-black/40 px-5 py-1.5 text-[10px] ${on ? "nav-active" : ""}`} onClick={async () => { setFollows(on ? follows.filter((f) => !(f.follower === me && f.following === p.id)) : [...follows, { follower: me, following: p.id }]); try { await toggleFollow(me, p.id, on); } catch { setFollows(follows); } }}>{on ? "Following" : "Follow"}</button>
           : <a href="/login" className="btn-outline neon-login mt-4 inline-block bg-black/40 px-5 py-1.5 text-[10px]">Follow</a>}
           </div>
         ); })}
