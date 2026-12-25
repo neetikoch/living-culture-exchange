@@ -22,7 +22,7 @@ export default function StoryCards({ category = "All", district = "", limit = 0 
     setLoadingMore(false);
   };
   const all = [...real.map((p) => ({ ...p, excerpt: (p.body || "").slice(0, 120), image: p.image || "/posters/stories.jpg" })), ...sampleStories];
-  let shown = all.filter((s: any) => (category === "All" || s.category === category) && (s.district || "").toLowerCase().includes(district.toLowerCase()));
+  let shown = all.filter((s: any) => (category === "All" || s.category === category) && `${s.title} ${s.village} ${s.district} ${s.author}`.toLowerCase().includes(district.toLowerCase()));
   if (limit) shown = shown.slice(0, limit);
   if (!shown.length) return <p className="mt-12 text-center text-cream/75">No stories here yet. Be the first to write one.</p>;
   return (

@@ -19,7 +19,7 @@ export default function StoriesPage() {
             {c}
           </button>
         ))}
-        <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District"
+        <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="Search stories, village or district..."
           className="liquid-glass px-4 py-2 outline-none placeholder:text-cream/50 focus:border-glow" />
       </div>
       <div className="mt-10"><StoryCards category={category} district={debounced} /></div>
