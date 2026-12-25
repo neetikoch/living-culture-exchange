@@ -14,7 +14,7 @@ export default function PersonClient({ id }: { id: string }) {
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
       <PageVideo name="profile" />
       <div className="liquid-glass p-8 text-center">
-        {(prof.photo || first?.authorPhoto) ? <img src={prof.photo || first?.authorPhoto} alt="" className="mx-auto h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" /> :
+        {(prof.photo || first?.authorPhoto) ? <img loading="lazy" decoding="async" src={prof.photo || first?.authorPhoto} alt="" className="mx-auto h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" /> :
           <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-lantern font-display text-5xl text-lantern">{(prof.name || first?.author)?.[0] || "?"}</span>}
         <h1 className="gold-text mt-5 font-display text-5xl">{prof.name || first?.author || "Profile"}</h1>
         {(prof.village || first) && <p className="mt-2 text-cream/75">{prof.village || first?.village}, {prof.district || first?.district}</p>}
@@ -29,7 +29,7 @@ export default function PersonClient({ id }: { id: string }) {
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         {(posts || []).map((p) => (
           <a key={p.id} href={`/stories/${p.id}`} className="liquid-glass overflow-hidden">
-            {p.image && <img src={p.image} alt="" className="h-44 w-full object-cover" />}
+            {p.image && <img loading="lazy" decoding="async" src={p.image} alt="" className="h-44 w-full object-cover" />}
             <span className="block p-5">
               <span className="text-[10px] uppercase tracking-[0.3em] text-glow">{p.category} · {p.village}, {p.district}</span>
               <span className="mt-2 block font-display text-2xl">{p.title}</span>

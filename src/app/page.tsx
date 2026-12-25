@@ -25,7 +25,7 @@ export default function Home() {
           ["Festival", "festival"], ["Food", "food"], ["Dress", "dress"], ["Tradition", "tradition"],
         ].map(([title, slug]) => (
           <a key={slug} href={`/${slug}`} className="liquid-glass neon-card group relative overflow-hidden">
-            <img src={`/posters/${slug}.jpg`} alt={title} className="h-64 w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
+            <img loading="lazy" decoding="async" src={`/posters/${slug}.jpg`} alt={title} className="h-64 w-full object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-5 font-display text-2xl text-cream">{title}</span>
           </a>
         ))}

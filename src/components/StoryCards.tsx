@@ -13,7 +13,7 @@ export default function StoryCards({ category = "All", district = "", limit = 0 
     <div className="grid grid-cols-2 gap-3 md:gap-5 md:grid-cols-4">
       {shown.map((s: any) => (
         <a key={s.id} href={`/stories/${s.id}`} className="liquid-glass neon-card block overflow-hidden">
-          <img src={s.image} alt={s.title} className="h-28 w-full object-cover sm:h-40 lg:h-44" />
+          <img loading="lazy" decoding="async" src={s.image} alt={s.title} className="h-28 w-full object-cover sm:h-40 lg:h-44" />
           <div className="p-3 md:p-5">
             <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{s.category} · {s.village}, {s.district}</p>
             <h2 className="mt-2 font-display text-base leading-snug md:text-2xl">{s.title}</h2>

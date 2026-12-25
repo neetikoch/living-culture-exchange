@@ -36,7 +36,7 @@ export default function PeoplePage() {
         {shown.map((p) => { const on = follows.some((f) => f.follower === me && f.following === p.id); return (
           <div key={p.id} className="liquid-glass p-6 text-center">
           <a href={`/people/${p.id}`} className="block">
-            {p.photo ? <img src={p.photo} alt="" className="mx-auto h-16 w-16 rounded-full object-cover ring-2 ring-lantern" /> :
+            {p.photo ? <img loading="lazy" decoding="async" src={p.photo} alt="" className="mx-auto h-16 w-16 rounded-full object-cover ring-2 ring-lantern" /> :
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-lantern font-display text-2xl text-lantern">{p.name[0]}</span>}
             <span className="mt-4 block font-display text-xl">{p.name}</span>
             {[p.village, p.district].filter(Boolean).length > 0 && <span className="mt-1 block text-sm text-cream/70">{[p.village, p.district].filter(Boolean).join(", ")}</span>}

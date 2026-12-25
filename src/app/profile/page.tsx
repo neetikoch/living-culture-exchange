@@ -20,7 +20,7 @@ export default function ProfilePage() {
       </>)}
       {user && (<>
         <div className="liquid-glass neon-login flex w-full max-w-lg flex-col items-center bg-black/30 px-8 py-10 backdrop-blur-md backdrop-saturate-150">
-        {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
+        {(saved.photo || user.photoURL) && <img loading="lazy" decoding="async" src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
         <h1 className="gold-text mt-6 font-display text-5xl">{saved.name || user.displayName || "Your Profile"}</h1>
         {saved.username && <p className="mt-2 text-sm text-glow">@{saved.username}</p>}
         {user.uid === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-lantern">Admin</p>}
@@ -38,7 +38,7 @@ export default function ProfilePage() {
           <div id="stories" className="mt-12 grid w-full max-w-4xl gap-5 md:grid-cols-2">
             {myStories.map((story) => (
               <a key={story.id} href={`/stories/${story.id}`} className="liquid-glass neon-card block overflow-hidden text-left">
-                <img src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
+                <img loading="lazy" decoding="async" src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
                 <div className="p-5">
                   <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
                   <h2 className="mt-2 font-display text-2xl">{story.title}</h2>
@@ -54,7 +54,7 @@ export default function ProfilePage() {
             <div className="mt-6 grid gap-5 text-left md:grid-cols-2">
               {savedStories.map((story) => (
                 <a key={story.id} href={`/stories/${story.id}`} className="liquid-glass neon-card block overflow-hidden">
-                  <img src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
+                  <img loading="lazy" decoding="async" src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
                   <div className="p-5"><h3 className="font-display text-2xl">{story.title}</h3><p className="mt-1 text-sm text-cream/70">{story.village}, {story.district}</p></div>
                 </a>
               ))}

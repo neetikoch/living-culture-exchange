@@ -34,7 +34,7 @@ export function compressPhoto(file: File): Promise<string> {
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      resolve(c.toDataURL("image/jpeg", 0.72));
+      const webp = c.toDataURL("image/webp", 0.72); resolve(webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", 0.72));
     };
     img.onerror = reject;
     img.src = URL.createObjectURL(file);
@@ -143,7 +143,7 @@ export async function uploadPhoto(file: File): Promise<string> {
   try {
     const blob = await (await fetch(dataUrl)).blob();
     const form = new FormData();
-    form.append("file", blob, "photo.jpg");
+    form.append("file", blob, blob.type === "image/webp" ? "photo.webp" : "photo.jpg");
     const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : "";
     const res = await fetch("/api/upload", { method: "POST", body: form, headers: idToken ? { Authorization: `Bearer ${idToken}` } : {} });
     if (!res.ok) return dataUrl;
