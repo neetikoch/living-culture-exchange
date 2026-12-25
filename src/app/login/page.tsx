@@ -9,6 +9,7 @@ export default function LoginPage() {
     finishRedirectLogin().then((r:any) => { if (r?.user) setUser(r.user); }).catch(() => setMsg("Login did not finish. Try again."));
     return watchUser((u) => { setUser(u); });
   }, []);
+  useEffect(() => { if (!user) return; const t = setTimeout(() => { location.href = "/profile"; }, 2500); return () => clearTimeout(t); }, [user]);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
       <PageVideo name="login" />
