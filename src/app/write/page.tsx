@@ -44,7 +44,7 @@ export default function WritePage() {
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Village</span><input placeholder="Village" className={`${input} w-full`} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">District</span><input placeholder="District" className={`${input} w-full`} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
         </div>
-        <CategoryPicker value={category} onChange={setCategory} />
+        <div><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Category</span><CategoryPicker value={category} onChange={setCategory} /></div>
         <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Story</span><textarea rows={6} placeholder="Tell your village story..." className={`${input} w-full`} value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <label className="liquid-glass cursor-pointer px-4 py-6 text-center text-sm text-cream/75">
           {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo"}
