@@ -7,13 +7,13 @@ export default function EditProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [bio, setBio] = useState("");
-  const [photo, setPhoto] = useState(""); const [cover, setCover] = useState(""); const [username, setUsername] = useState(""); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]);
+  const [photo, setPhoto] = useState(""); const [cover, setCover] = useState(""); const [username, setUsername] = useState(""); const [loaded, setLoaded] = useState(false); const [joinedAt, setJoinedAt] = useState<number | undefined>(undefined); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]);
   useEffect(() => watchUser((u) => {
     setUser(u);
     if (u) {
       loadProfile(u.uid).then((saved) => {
         setName(saved.name || u.displayName || ""); setVillage(saved.village || "");
-        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || ""); setCover(saved.cover || ""); setUsername(saved.username || "");
+        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || ""); setCover(saved.cover || ""); setUsername(saved.username || ""); setJoinedAt(saved.joinedAt); setLoaded(true);
       });
     }
   }), []);
@@ -33,7 +33,7 @@ export default function EditProfilePage() {
     if (!user) return;
     const clean = username.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
     if (clean && await usernameTaken(clean, user.uid).catch(() => false)) { setMsg("This username is already taken. Try another one."); return; }
-    try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: username.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase(), joinedAt: Date.now() }); setMsg("Profile saved."); }
+    try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: username.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase(), joinedAt: joinedAt || Date.now() }); setMsg("Profile saved."); }
     catch { setMsg("Saved on this device only. Try again."); }
   };
   const input = "liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50";
@@ -52,13 +52,13 @@ export default function EditProfilePage() {
             </label>
           </div>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Name</span><input className={`${input} w-full`} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Username</span><input className={`${input} w-full`} placeholder="Username (like neetikoch)" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Username</span><input className={`${input} w-full`} placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
           <button type="button" className="btn-outline self-start bg-black/40" onClick={suggest}>Suggest Username</button>
           {sugs.length > 0 && <div className="flex flex-wrap gap-2">{sugs.map((x) => <button key={x} type="button" onClick={() => setUsername(x)} className="liquid-glass rounded-full px-4 py-2 text-xs normal-case tracking-normal text-glow">@{x}</button>)}</div>}
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Village</span><input className={`${input} w-full`} placeholder="Village" value={village} onChange={(e) => setVillage(e.target.value)} /></label>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">District</span><input className={`${input} w-full`} placeholder="District" value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">About You</span><textarea className={`${input} w-full`} placeholder="About you" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} /></label>
-          <button className="btn-outline neon-login bg-black/40" onClick={save}>Save Profile</button>
+          <button className="btn-outline neon-login bg-black/40" onClick={save} disabled={!loaded}>{loaded ? "Save Profile" : "Loading..."}</button>
           {msg && <p className="text-sm text-glow">{msg}</p>}
         </div>
       )}

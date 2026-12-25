@@ -6,7 +6,9 @@ export async function loadProfile(uid: string): Promise<Profile> {
   if (!db) return local;
   try {
     const snap = await getDoc(doc(db, "profiles", uid));
-    return snap.exists() ? { ...local, ...(snap.data() as Profile) } : local;
+    if (!snap.exists()) return local;
+    const cloud = Object.fromEntries(Object.entries(snap.data() as Profile).filter(([, v]) => v !== "" && v != null));
+    return { ...local, ...cloud };
   } catch { return local; }
 }
 export async function saveProfile(uid: string, p: Profile) {
