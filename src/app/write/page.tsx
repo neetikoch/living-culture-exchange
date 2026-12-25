@@ -39,13 +39,13 @@ export default function WritePage() {
       <h1 className="gold-text text-center font-display text-5xl">Write Your Story</h1>
       {user === null && <div className="liquid-glass mx-auto mt-10 max-w-md bg-black/30 p-8 text-center backdrop-blur-md"><p className="font-display text-2xl">Login to write your story</p><p className="mt-2 text-cream/80">Your village story is waiting to be told.</p><a href="/login" className="btn-outline neon-login mt-6 inline-block bg-black/40">Continue with Google</a></div>}
       {user && <form className="liquid-glass mt-10 grid gap-4 p-6" onSubmit={(e) => e.preventDefault()}>
-        <input placeholder="Story title" className={input} value={title} onChange={(e) => setTitle(e.target.value)} />
+        <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Story Title</span><input placeholder="Story title" className={`${input} w-full`} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <div className="grid gap-4 md:grid-cols-2">
-          <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} />
-          <input placeholder="District" className={input} value={district} onChange={(e) => setDistrict(e.target.value)} />
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Village</span><input placeholder="Village" className={`${input} w-full`} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">District</span><input placeholder="District" className={`${input} w-full`} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
         </div>
         <CategoryPicker value={category} onChange={setCategory} />
-        <textarea rows={6} placeholder="Tell your village story..." className={input} value={body} onChange={(e) => setBody(e.target.value)} />
+        <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Story</span><textarea rows={6} placeholder="Tell your village story..." className={`${input} w-full`} value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <label className="liquid-glass cursor-pointer px-4 py-6 text-center text-sm text-cream/75">
           {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo"}
           <input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await uploadPhoto(f)); }} />

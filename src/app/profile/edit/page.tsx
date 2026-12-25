@@ -51,13 +51,13 @@ export default function EditProfilePage() {
               <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
             </label>
           </div>
-          <input className={input} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
-          <input className={input} placeholder="Username (like neetikoch)" value={username} onChange={(e) => setUsername(e.target.value)} />
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Name</span><input className={`${input} w-full`} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Username</span><input className={`${input} w-full`} placeholder="Username (like neetikoch)" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
           <button type="button" className="btn-outline self-start bg-black/40" onClick={suggest}>Suggest Username</button>
           {sugs.length > 0 && <div className="flex flex-wrap gap-2">{sugs.map((x) => <button key={x} type="button" onClick={() => setUsername(x)} className="liquid-glass rounded-full px-4 py-2 text-xs normal-case tracking-normal text-glow">@{x}</button>)}</div>}
-          <input className={input} placeholder="Village" value={village} onChange={(e) => setVillage(e.target.value)} />
-          <input className={input} placeholder="District" value={district} onChange={(e) => setDistrict(e.target.value)} />
-          <textarea className={input} placeholder="About you" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Village</span><input className={`${input} w-full`} placeholder="Village" value={village} onChange={(e) => setVillage(e.target.value)} /></label>
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">District</span><input className={`${input} w-full`} placeholder="District" value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">About You</span><textarea className={`${input} w-full`} placeholder="About you" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} /></label>
           <button className="btn-outline neon-login bg-black/40" onClick={save}>Save Profile</button>
           {msg && <p className="text-sm text-glow">{msg}</p>}
         </div>
