@@ -1,12 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import StoryCards from "@/components/StoryCards";
 
 const categories = ["All", "Festival", "Food", "Dress", "Tradition"];
 export default function StoriesPage() {
   const [category, setCategory] = useState("All");
-  const [district, setDistrict] = useState("");
+  const [district, setDistrict] = useState(""); const [debounced, setDebounced] = useState("");
+  useEffect(() => { const t = setTimeout(() => setDebounced(district), 300); return () => clearTimeout(t); }, [district]);
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-6 pb-24 pt-32">
       <PageVideo name="stories" />
@@ -21,7 +22,7 @@ export default function StoriesPage() {
         <input value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District"
           className="liquid-glass px-4 py-2 outline-none placeholder:text-cream/50 focus:border-glow" />
       </div>
-      <div className="mt-10"><StoryCards category={category} district={district} /></div>
+      <div className="mt-10"><StoryCards category={category} district={debounced} /></div>
     </main>
   );
 }

@@ -8,7 +8,8 @@ import { watchUser } from "@/lib/firebase";
 type Person = { id: string; name: string; village: string; district: string; stories: number; photo: string };
 
 export default function PeoplePage() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(""); const [debounced, setDebounced] = useState("");
+  useEffect(() => { const t = setTimeout(() => setDebounced(query), 300); return () => clearTimeout(t); }, [query]);
   const [people, setPeople] = useState<Person[]>([]); const [loading, setLoading] = useState(true); const [me, setMe] = useState(""); const [follows, setFollows] = useState<any[]>([]);
   useEffect(() => watchUser((u) => setMe(u?.uid || "")), []);
   useEffect(() => { fetchFollows().then(setFollows).catch(() => {}); }, []);
@@ -19,7 +20,7 @@ export default function PeoplePage() {
     setPeople([...map.values()]); setLoading(false);
   }); }, []);
   const shown = people.filter((p) => p.id !== me).filter((p) =>
-    `${p.name} ${p.village} ${p.district}`.toLowerCase().includes(query.toLowerCase())
+    `${p.name} ${p.village} ${p.district}`.toLowerCase().includes(debounced.toLowerCase())
   );
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
