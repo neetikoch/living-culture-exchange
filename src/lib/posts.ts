@@ -1,5 +1,5 @@
 import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, serverTimestamp } from "firebase/firestore";
-import { db } from "./firebase";
+import { auth, db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">) {
   if (!db) throw new Error("not connected");
@@ -138,7 +138,8 @@ export async function uploadPhoto(file: File): Promise<string> {
     const blob = await (await fetch(dataUrl)).blob();
     const form = new FormData();
     form.append("file", blob, "photo.jpg");
-    const res = await fetch("/api/upload", { method: "POST", body: form });
+    const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : "";
+    const res = await fetch("/api/upload", { method: "POST", body: form, headers: idToken ? { Authorization: `Bearer ${idToken}` } : {} });
     if (!res.ok) return dataUrl;
     const j = await res.json();
     return j.url || dataUrl;
