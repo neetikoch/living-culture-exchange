@@ -9,6 +9,7 @@ export default function ProfilePage() {
   const [saved, setSaved] = useState<any>({});
   const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false); const [savedStories, setSavedStories] = useState<any[]>([]); const [stats, setStats] = useState({followers:0, following:0, loves:0});
   useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then(async (posts) => { const mine = posts.filter((x) => x.authorId === u.uid); setMyStories(mine); const fl = await fetchFollows().catch(()=>[] as any[]); setStats({ followers: fl.filter((f:any)=>f.following===u.uid).length, following: fl.filter((f:any)=>f.follower===u.uid).length, loves: await totalLoves(mine.map((x:any)=>x.id)).catch(()=>0) }); const ids = await fetchSaves(u.uid).catch(() => [] as string[]); setSavedStories(posts.filter((x) => ids.includes(x.id))); }).catch(() => {}); } }), []);
+  useEffect(() => { if (myStories.length && location.hash === "#stories") document.getElementById("stories")?.scrollIntoView({ behavior: "smooth" }); }, [myStories]);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
       <PageVideo name="profile" />
