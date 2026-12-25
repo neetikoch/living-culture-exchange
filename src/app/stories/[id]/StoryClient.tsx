@@ -88,6 +88,7 @@ export default function StoryClient({ id }: { id: string }) {
                     </div>
                   ))}
                   {comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
+                  {comments.length > 3 && <p className="text-center text-sm text-glow">Show more · View all {comments.length} comments</p>}
                 </div>
                 {user ? (
                   <div className="mt-6 flex flex-col gap-3">
