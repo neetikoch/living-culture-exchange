@@ -27,8 +27,8 @@ export default function HeaderLogin() {
   const item = "block w-full px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 hover:bg-white/10 rounded-xl";
   return (
     <span ref={ref} className="login-box relative shrink-0">
-      <button onClick={() => setOpen(!open)} className="btn-outline neon-login flex items-center gap-2 whitespace-nowrap px-2.5 py-1">
-        {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-5 w-5 rounded-full object-cover ring-1 ring-lantern" />}
+      <button onClick={() => setOpen(!open)} className="btn-outline neon-login flex items-center gap-2.5 whitespace-nowrap px-4 py-2">
+        {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-lantern" />}
         {(saved.name || user.displayName || "Profile").split(" ")[0]} ▾
       </button>
       {open && (
