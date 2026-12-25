@@ -1,4 +1,4 @@
-import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, limit, startAfter, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
@@ -16,8 +16,19 @@ export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
 }
 export async function fetchPosts(): Promise<Post[]> {
   if (!db) return [];
-  const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc")));
+  const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(100)));
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden);
+}
+// Pagination for the story feed: fetch one page at a time instead of every
+// story at once. Pass the last doc of the previous page as the cursor.
+export async function fetchPostsPage(after?: any, pageSize = 12): Promise<{ posts: Post[]; cursor: any; hasMore: boolean }> {
+  if (!db) return { posts: [], cursor: null, hasMore: false };
+  const q = after
+    ? query(collection(db, "posts"), orderBy("createdAt", "desc"), startAfter(after), limit(pageSize))
+    : query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(pageSize));
+  const snap = await getDocs(q);
+  const posts = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden);
+  return { posts, cursor: snap.docs[snap.docs.length - 1] || null, hasMore: snap.docs.length === pageSize };
 }
 export async function fetchPost(id: string): Promise<Post | null> {
   if (!db) return null;
