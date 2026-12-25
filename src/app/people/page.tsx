@@ -49,7 +49,7 @@ export default function PeoplePage() {
         ); })}
       </div>
       {loading && <div className="grid gap-4 md:grid-cols-3">{[1,2,3].map((i) => <div key={i} className="liquid-glass p-6 text-center"><span className="skeleton mx-auto block h-16 w-16 rounded-full" /><span className="skeleton mx-auto mt-4 block h-4 w-28 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-20 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-14 rounded-full" /></div>)}</div>}
-      {!loading && shown.length === 0 && <p className="mt-10 text-center text-cream/70">No one found yet.</p>}
+      {!loading && shown.length === 0 && <div className="liquid-glass mx-auto mt-10 max-w-md p-8 text-center"><p className="font-display text-2xl">No one found</p><p className="mt-2 text-sm text-cream/75">Try a different name, village or district.</p></div>}
     </main>
   );
 }
