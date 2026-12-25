@@ -25,7 +25,7 @@ export default function RootLayout({
           <HeaderLogin />
         </header></HideOnComment>
         {children}
-        <HideOnComment><footer className="relative mt-auto pb-32 border-t border-glow/15 px-6 pt-10 text-center">
+        <HideOnComment><footer className="relative mt-auto pb-44 border-t border-glow/15 px-6 pt-10 text-center">
           <p className="font-display text-lg text-lantern">{text.siteName}</p>
           <p className="mt-2 text-xs text-cream/60">Every village has a story.</p>
           <nav className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em]">
