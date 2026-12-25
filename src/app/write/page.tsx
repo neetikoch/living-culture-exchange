@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { publishPost, uploadPhoto, isBlocked } from "@/lib/posts";
@@ -11,11 +11,15 @@ export default function WritePage() {
   const [district, setDistrict] = useState(""); const [category, setCategory] = useState("Festival");
   const [body, setBody] = useState(""); const [photo, setPhoto] = useState("");
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
+  const publishing = useRef(false); const requestId = useRef("");
   useEffect(() => watchUser(setUser), []);
   const publish = async () => {
+    if (publishing.current) return;
     if (!user) { setMsg("Login first to publish."); return; }
     if (!title.trim() || !body.trim()) { setMsg("Write a title and your story first."); return; }
     if (await isBlocked(user.uid).catch(() => false)) { setMsg("You are blocked from posting."); return; }
+    publishing.current = true;
+    if (!requestId.current) requestId.current = `${user.uid}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     setBusy(true); setMsg("Publishing...");
     try {
       const saved = await loadProfile(user.uid);
@@ -23,10 +27,10 @@ export default function WritePage() {
         title: title.trim(), village: village.trim(), district: district.trim(), category,
         body: body.trim(), image: photo, author: saved.name || user.displayName || "A Storyteller",
         authorId: user.uid, authorPhoto: saved.photo || user.photoURL || "",
-      });
+      }, requestId.current);
       setMsg("Published! Opening your story...");
       setTimeout(() => { location.href = `/stories/${id}`; }, 800);
-    } catch { setMsg("Could not publish. Daily limit is 5 stories. Try again later."); setBusy(false); }
+    } catch { setMsg("Could not publish. Daily limit is 5 stories. Try again later."); setBusy(false); publishing.current = false; }
   };
   const input = "liquid-glass px-4 py-3 outline-none placeholder:text-cream/50";
   return (

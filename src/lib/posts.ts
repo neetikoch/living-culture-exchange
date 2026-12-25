@@ -1,12 +1,18 @@
-import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, getDocs, getDoc, setDoc, doc as fsDoc, query, orderBy, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
-export async function publishPost(p: Omit<Post, "id">) {
+export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
   if (!db) throw new Error("not connected");
   if (await isBlocked(p.authorId)) throw new Error("blocked");
+  // Idempotency: one publish tap = one story. The write page makes one
+  // request id per story; a double tap or a retry writes the same document
+  // again instead of creating a duplicate post.
+  const id = requestId || `${p.authorId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const existing = await getDoc(fsDoc(db, "posts", id));
+  if (existing.exists()) return id;
   if (!(await checkPostLimit(p.authorId))) throw new Error("limit");
-  const ref = await addDoc(collection(db, "posts"), { ...p, createdAt: serverTimestamp() });
-  return ref.id;
+  await setDoc(fsDoc(db, "posts", id), { ...p, createdAt: serverTimestamp() });
+  return id;
 }
 export async function fetchPosts(): Promise<Post[]> {
   if (!db) return [];
