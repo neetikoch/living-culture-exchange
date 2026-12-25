@@ -47,7 +47,7 @@ export default function WritePage() {
         <div><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Category</span><CategoryPicker value={category} onChange={setCategory} /></div>
         <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Story</span><textarea rows={6} placeholder="Tell your village story..." className={`${input} w-full`} value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <label className="liquid-glass cursor-pointer px-4 py-6 text-center text-sm text-cream/75">
-          {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo"}
+          {photo ? <img src={photo} alt="" className="mx-auto max-h-56 rounded-2xl object-cover" /> : "Add a photo (optional)"}
           <input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await uploadPhoto(f)); }} />
         </label>
         <button type="button" disabled={busy} onClick={publish} className="btn-outline neon-login">{busy ? "Publishing..." : "Publish Story"}</button>
