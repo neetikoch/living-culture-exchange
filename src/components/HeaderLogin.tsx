@@ -24,7 +24,7 @@ export default function HeaderLogin() {
       <a href="/login" className="btn-outline neon-login whitespace-nowrap px-2.5 py-1">Login</a>
     </span>
   );
-  const item = "block w-full px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 hover:bg-white/10 rounded-xl";
+  const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/25 px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 backdrop-blur-md hover:bg-white/10";
   return (
     <span ref={ref} className="login-box relative shrink-0">
       <button onClick={() => setOpen(!open)} className="btn-outline neon-login !flex !flex-row items-center gap-2.5 whitespace-nowrap px-4 py-2">
@@ -36,13 +36,13 @@ export default function HeaderLogin() {
           <span className="block px-4 pb-2 pt-2">
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{saved.name || user.displayName}</span>
           </span>
-          <a className={item} href="/profile">👤 My Profile</a>
-          <a className={item} href="/profile/edit">✏️ Edit Profile</a>
-          <a className={item} href="/profile/edit#photo">📷 Upload Profile Picture</a>
-          <a className={item} href="/write">📖 Write Your Story</a>
-          <a className={item} href="/profile#stories">🌿 My Stories</a>
-          {user.uid === ADMIN_UID && <a className={item} href="/admin">🛡️ Admin</a>}
-          <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>🚪 Logout</button>
+          <a className={item} href="/profile">My Profile</a>
+          <a className={item} href="/profile/edit">Edit Profile</a>
+          <a className={item} href="/profile/edit#photo">Upload Profile Picture</a>
+          <a className={item} href="/write">Write Your Story</a>
+          <a className={item} href="/profile#stories">My Stories</a>
+          {user.uid === ADMIN_UID && <a className={item} href="/admin">Admin</a>}
+          <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>Logout</button>
         </span>
       )}
     </span>
