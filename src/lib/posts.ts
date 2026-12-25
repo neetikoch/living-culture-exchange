@@ -1,4 +1,4 @@
-import { collection, getDocs, getDoc, doc as fsDoc, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
