@@ -36,13 +36,13 @@ export default function HeaderLogin() {
           <span className="block px-4 pb-2 pt-2">
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{saved.name || user.displayName}</span>
           </span>
-          <a className={item} href="/profile">My Profile</a>
-          <a className={item} href="/profile/edit">Edit Profile</a>
-          <a className={item} href="/profile/edit#photo">Upload Profile Picture</a>
-          <a className={item} href="/write">Write Your Story</a>
-          <a className={item} href="/profile#stories">My Stories</a>
-          {user.uid === ADMIN_UID && <a className={item} href="/admin">Admin</a>}
-          <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>Logout</button>
+          <a className={item} href="/profile">👤 My Profile</a>
+          <a className={item} href="/profile/edit">✏️ Edit Profile</a>
+          <a className={item} href="/profile/edit#photo">📷 Upload Profile Picture</a>
+          <a className={item} href="/write">📖 Write Your Story</a>
+          <a className={item} href="/profile#stories">🌿 My Stories</a>
+          {user.uid === ADMIN_UID && <a className={item} href="/admin">🛡️ Admin</a>}
+          <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>🚪 Logout</button>
         </span>
       )}
     </span>
