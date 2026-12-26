@@ -82,10 +82,10 @@ function StoriesInner({ initialReal, initialUsernames }: { initialReal?: any[]; 
     <main className="mx-auto min-h-screen max-w-7xl px-6 pb-24 pt-32">
       <PageVideo name="stories" />
       <h1 className="gold-text text-center font-display text-6xl">Stories</h1>
-      <div className="mt-10 flex items-center gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center sm:overflow-visible">
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-2 px-1 py-2 sm:gap-3">
         {categories.map((c) => (
           <button key={c} onClick={() => pick({ category: c })}
-            className={`btn-outline shrink-0 whitespace-nowrap px-5 py-2 ${category === c ? "nav-active scale-105 font-bold text-white shadow-[0_0_22px_rgba(52,217,165,0.75)]" : "opacity-70"}`}>
+            className={`btn-outline shrink-0 whitespace-nowrap px-3 py-2 text-[11px] sm:px-5 sm:text-sm ${category === c ? "nav-active font-bold text-white shadow-[0_0_18px_rgba(52,217,165,0.75)]" : "opacity-70"}`}>
             {c}
           </button>
         ))}
