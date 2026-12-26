@@ -3,6 +3,8 @@ import { auth, db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
   if (!db) throw new Error("not connected");
+  const linkErr = await linkError(p.authorId, "story", `${p.title} ${p.body}`);
+  if (linkErr) throw new Error(linkErr);
   if (await isBlocked(p.authorId)) throw new Error("blocked");
   // Idempotency: one publish tap = one story. The write page makes one
   // request id per story; a double tap or a retry writes the same document
@@ -52,7 +54,17 @@ export function compressPhoto(file: File): Promise<string> {
   });
 }
 import { doc, updateDoc, deleteDoc } from "firebase/firestore";
-export async function updatePost(id: string, data: any) { if (!db) throw new Error("x"); await updateDoc(doc(db, "posts", id), data); }
+export async function updatePost(id: string, data: any) {
+  if (!db) throw new Error("x");
+  // Story edits follow the same link caps; admin flag updates (hide/delete)
+  // carry no title/body and skip the check.
+  if (data.title !== undefined || data.body !== undefined) {
+    const uid = auth?.currentUser?.uid || "";
+    const linkErr = await linkError(uid, "story", `${data.title || ""} ${data.body || ""}`);
+    if (linkErr) throw new Error(linkErr);
+  }
+  await updateDoc(doc(db, "posts", id), data);
+}
 export async function deletePost(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "posts", id)); }
 export async function reportPost(postId: string, reporterId: string) {
   if (!db) throw new Error("x");
@@ -89,6 +101,8 @@ export async function fetchComments(postId: string): Promise<Comment[]> {
 }
 export async function addComment(postId: string, uid: string, name: string, photo: string, text: string) {
   if (!db) throw new Error("x");
+  const linkErr = await linkError(uid, "comment", text);
+  if (linkErr) throw new Error(linkErr);
   if (await isBlocked(uid)) throw new Error("blocked");
   if (!(await checkCommentLimit(uid))) throw new Error("limit");
   const ref = await addDoc(collection(db, "comments"), { postId, uid, name, photo, text, createdAt: serverTimestamp() });
@@ -134,6 +148,46 @@ export async function setBlocked(uid: string, block: boolean) {
   if (!db) throw new Error("x");
   const ref = doc(db, "blocked", uid);
   if (block) await setDoc(ref, { uid, createdAt: serverTimestamp() }); else await deleteDoc(ref);
+}
+
+// Spam link protection (update item 3): stories max 3 links, comments max 1;
+// accounts younger than 1 day: story max 1 link, comments no links.
+// Link shorteners are blocked for everyone (admin exempt). The same
+// shortener block is enforced in Firestore rules; counts are client-side
+// because rules cannot count link occurrences.
+const LINK_RE = /(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|co|me|info|xyz|top|site|online|shop|app|dev|bd|in|uk|us|ly|gl|gy)(?:\/[^\s<>"']*)?/gi;
+const SHORTENER_RE = /\b(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|cutt\.ly|rb\.gy)\b/i;
+export function countLinks(text: string): number {
+  return (text.match(LINK_RE) || []).length;
+}
+async function isNewAccount(uid: string): Promise<boolean> {
+  let joined = 0;
+  try {
+    if (db) {
+      const snap = await getDoc(doc(db, "profiles", uid));
+      joined = Number((snap.data() as any)?.joinedAt) || 0;
+    }
+  } catch {}
+  if (!joined && auth?.currentUser?.uid === uid) {
+    joined = Date.parse(auth.currentUser.metadata.creationTime || "") || 0;
+  }
+  // Unknown join date: treat as new (stricter) until profile exists.
+  return !joined || Date.now() - joined < 86400000;
+}
+export async function linkError(uid: string, kind: "story" | "comment", text: string): Promise<string | null> {
+  if (!uid || uid === ADMIN_UID) return null;
+  if (SHORTENER_RE.test(text)) return "Shortened links are not allowed. Please use the full link.";
+  const links = countLinks(text);
+  if (links === 0) return null;
+  const fresh = await isNewAccount(uid);
+  if (kind === "comment") {
+    if (fresh) return "New accounts cannot post links yet. Please remove the link.";
+    if (links > 1) return "Too many links. Please remove some links and try again.";
+  } else {
+    if (fresh && links > 1) return "New accounts can add only one link. Please remove some links.";
+    if (links > 3) return "Too many links. Please remove some links and try again.";
+  }
+  return null;
 }
 // Spam limits: max 5 stories per day, max 30 comments per hour
 export async function checkPostLimit(uid: string): Promise<boolean> {

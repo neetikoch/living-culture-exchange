@@ -30,7 +30,7 @@ export default function WritePage() {
       }, requestId.current);
       setMsg("Published! Opening your story...");
       setTimeout(() => { location.href = `/stories/${id}`; }, 800);
-    } catch { setMsg("Could not publish. Daily limit is 5 stories. Try again later."); setBusy(false); publishing.current = false; }
+    } catch (e: any) { setMsg(/link/i.test(e?.message || "") ? e.message : "Could not publish. Daily limit is 5 stories. Try again later."); setBusy(false); publishing.current = false; }
   };
   const input = "liquid-glass px-4 py-3 outline-none placeholder:text-cream/50";
   return (

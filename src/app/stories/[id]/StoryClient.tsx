@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { sampleStories } from "@/lib/stories";
-import { fetchPost, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave } from "@/lib/posts";
+import { fetchPost, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave, linkError } from "@/lib/posts";
 import { loadProfile } from "@/lib/profile";
 import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
@@ -9,7 +9,7 @@ export default function StoryClient({ id }: { id: string }) {
   const [story, setStory] = useState<any>(sampleStories.find((s) => s.id === id) || null);
   const [loading, setLoading] = useState(!story);
   const [user, setUser] = useState<any>(null);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
   const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState("");
@@ -93,7 +93,8 @@ export default function StoryClient({ id }: { id: string }) {
                 {user ? (
                   <div className="mt-6 flex flex-col gap-3">
                     <textarea onClick={(e)=>e.stopPropagation()} rows={3} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Write a comment..." className="liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
-                    <button className="btn-outline neon-login self-start bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const tempId = `temp-${Date.now()}`; setComments([...comments, { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => prev.map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => prev.filter((c) => c.id !== tempId)); setCtext(text); } }}>Post Comment</button>
+                    {cmsg && <p className="text-sm text-glow">{cmsg}</p>}
+                    <button className="btn-outline neon-login self-start bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const lerr = await linkError(user.uid, "comment", text); if (lerr) { setCmsg(lerr); return; } setCmsg(""); const tempId = `temp-${Date.now()}`; setComments([...comments, { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => prev.map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => prev.filter((c) => c.id !== tempId)); setCtext(text); } }}>Post Comment</button>
                   </div>
                 ) : <a href="/login" className="btn-outline mt-6 inline-block bg-black/40">Login to comment</a>}
               </div>
@@ -122,10 +123,13 @@ export default function StoryClient({ id }: { id: string }) {
               {comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
             </div>
             {user ? (
+              <>
+              {cmsg && <p className="mt-4 text-sm text-glow">{cmsg}</p>}
               <div className="mt-5 flex gap-3">
                 <input value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Add a comment..." className="liquid-glass min-w-0 flex-1 rounded-full bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
-                <button className="btn-outline neon-login shrink-0 bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const tempId = `temp-${Date.now()}`; setComments([...comments, { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => prev.map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => prev.filter((c) => c.id !== tempId)); setCtext(text); } }}>Post</button>
+                <button className="btn-outline neon-login shrink-0 bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const lerr = await linkError(user.uid, "comment", text); if (lerr) { setCmsg(lerr); return; } setCmsg(""); const tempId = `temp-${Date.now()}`; setComments([...comments, { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => prev.map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => prev.filter((c) => c.id !== tempId)); setCtext(text); } }}>Post</button>
               </div>
+              </>
             ) : <a href="/login" className="btn-outline mt-5 inline-block self-start bg-black/40">Login to comment</a>}
           </div>
         </div>

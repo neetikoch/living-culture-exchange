@@ -30,7 +30,7 @@ export default function EditClient({ id }: { id: string }) {
         </label>
         <button className="btn-outline neon-login" onClick={async () => {
           try { await updatePost(id, { title, village, district, category, body, image: photo }); setMsg("Saved!"); setTimeout(() => location.href = `/stories/${id}`, 700); }
-          catch { setMsg("Could not save. Only your own story can be edited."); }
+          catch (e: any) { setMsg(/link/i.test(e?.message || "") ? e.message : "Could not save. Only your own story can be edited."); }
         }}>Save Changes</button>
         {msg && <p className="text-center text-sm text-glow">{msg}</p>}
       </form>
