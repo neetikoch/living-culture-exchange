@@ -1,4 +1,4 @@
-import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, limit, startAfter, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, limit, startAfter, serverTimestamp, onSnapshot } from "firebase/firestore";
 import { auth, db } from "./firebase";
 export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
@@ -82,6 +82,17 @@ export async function fetchReports(): Promise<any[]> {
   const snap = await getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc")));
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }));
 }
+// Live reports for the admin badge/toast (item 4). Rules only let the
+// admin read reports, so callers must only subscribe for the admin.
+export function watchReports(cb: (reports: any[]) => void): () => void {
+  if (!db) return () => {};
+  return onSnapshot(
+    query(collection(db, "reports"), orderBy("createdAt", "desc")),
+    (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }))),
+    () => {}
+  );
+}
+export async function dismissReport(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "reports", id)); }
 import { setDoc, where } from "firebase/firestore";
 export async function fetchLoves(postId: string): Promise<string[]> {
   if (!db) return [];

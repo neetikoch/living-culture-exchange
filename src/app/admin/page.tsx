@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchAllPosts, fetchReports, fetchBlocked, setBlocked, updatePost, deletePost, ADMIN_UID, type Post } from "@/lib/posts";
+import { fetchAllPosts, fetchReports, watchReports, dismissReport, fetchBlocked, setBlocked, updatePost, deletePost, ADMIN_UID, type Post } from "@/lib/posts";
 import { loadAllProfiles } from "@/lib/profile";
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
@@ -16,7 +16,23 @@ export default function AdminPage() {
     setPosts(all.filter((x) => !old.includes(x)));
   }).catch(() => {}); fetchReports().then(setReports).catch(() => {}); fetchBlocked().then(setBlockedList).catch(() => {}); loadAllProfiles().then((m) => { const list = Object.entries(m).map(([uid, pr]: any) => ({ uid, ...pr })); fetchAllPosts().then((all) => { all.forEach((x) => { if (x.authorId && !list.some((u:any)=>u.uid===x.authorId)) list.push({ uid: x.authorId, name: x.author, village: x.village, district: x.district, photo: x.authorPhoto }); }); setUsers(list); }).catch(() => setUsers(list)); }).catch(() => {}); };
   useEffect(() => watchUser((u) => { setUser(u); if (u?.uid === ADMIN_UID) load(); }), []);
+  // Live reports so a new one appears here without reloading.
+  useEffect(() => {
+    if (user?.uid !== ADMIN_UID) return;
+    return watchReports(setReports);
+  }, [user?.uid]);
   const reportedIds = new Set(reports.map((r) => r.postId));
+  const postById = new Map(posts.map((p) => [p.id, p]));
+  const nameById = new Map(users.map((u: any) => [u.uid, u.name]));
+  const when = (r: any) => {
+    const ms = (r.createdAt?.seconds || 0) * 1000;
+    if (!ms) return "";
+    const mins = Math.floor((Date.now() - ms) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return `${mins}m ago`;
+    if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
+    return new Date(ms).toLocaleDateString();
+  };
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
       <PageVideo name="profile" />
@@ -24,6 +40,25 @@ export default function AdminPage() {
       {user?.uid !== ADMIN_UID ? <p className="mt-10 text-center text-cream/75">Only the admin can open this page.</p> : (
         <>
           <p className="mt-4 text-center text-sm text-glow">{reports.length} reports · {posts.length} stories</p>
+          <h2 className="gold-text mt-10 flex items-center gap-3 font-display text-3xl">Reports{reports.length > 0 && <span className="rounded-full bg-lantern px-2.5 py-0.5 text-sm font-bold text-forest">{reports.length}</span>}</h2>
+          <div className="mt-4 grid gap-4">
+            {reports.map((r) => {
+              const p = postById.get(r.postId);
+              return (
+                <div key={r.id} className="liquid-glass flex items-center justify-between gap-4 p-5">
+                  <div>
+                    <a href={`/stories/${r.postId}`} className="font-display text-xl text-gold">{p ? p.title : "Reported story"}</a>
+                    <p className="text-sm text-cream/70">reported by {nameById.get(r.reporterId) || "a member"}{when(r) ? ` · ${when(r)}` : ""}{p ? ` · by ${p.author}` : ""}</p>
+                  </div>
+                  <span className="flex shrink-0 gap-2">
+                    {p && <button className="btn-outline" onClick={async () => { await updatePost(p.id, { hidden: !p.hidden }); load(); }}>{p.hidden ? "Show" : "Hide"}</button>}
+                    <button className="btn-outline neon-login" onClick={async () => { await dismissReport(r.id); setReports(reports.filter((x) => x.id !== r.id)); }}>Dismiss</button>
+                  </span>
+                </div>
+              );
+            })}
+            {reports.length === 0 && <p className="text-sm text-cream/60">No reports. All clear.</p>}
+          </div>
           <button className="btn-outline neon-login mt-10" onClick={() => setShowUsers(!showUsers)}>Users · {users.length} {showUsers ? "▲" : "▼"}</button>
           {showUsers && <div data-lenis-prevent className="mt-4 grid max-h-[60vh] gap-4 overflow-y-auto overscroll-contain pr-1">
             {users.map((u) => (
