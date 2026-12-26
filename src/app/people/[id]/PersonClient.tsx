@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
-import { fetchPosts, fetchFollows, toggleFollow, totalLoves, fetchBlocked, setBlocked, ADMIN_UID, type Post } from "@/lib/posts";
+import { fetchPosts, fetchFollows, toggleFollow, fetchBlocked, setBlocked, ADMIN_UID, type Post } from "@/lib/posts";
+import ProfileStats from "@/components/ProfileStats";
 import { watchUser } from "@/lib/firebase";
 import { loadProfile, type Profile } from "@/lib/profile";
 export default function PersonClient({ id }: { id: string }) {
   const [posts, setPosts] = useState<Post[] | null>(null);
-  const [prof, setProf] = useState<Profile>({}); const [me, setMe] = useState<any>(null); const [follows, setFollows] = useState<any[]>([]); const [loves, setLoves] = useState(0); const [isBlk, setIsBlk] = useState(false);
+  const [prof, setProf] = useState<Profile>({}); const [me, setMe] = useState<any>(null); const [follows, setFollows] = useState<any[]>([]); const [isBlk, setIsBlk] = useState(false);
   useEffect(() => watchUser(setMe), []);
-  useEffect(() => { loadProfile(id).then(setProf); fetchFollows().then(setFollows).catch(()=>{}); fetchBlocked().then((b)=>setIsBlk(b.includes(id))).catch(()=>{}); fetchPosts().then(async (all) => { const mine = all.filter((p) => p.authorId === id); setPosts(mine); setLoves(await totalLoves(mine.map((x)=>x.id)).catch(()=>0)); }).catch(() => setPosts([])); }, [id]);
+  useEffect(() => { loadProfile(id).then(setProf); fetchFollows().then(setFollows).catch(()=>{}); fetchBlocked().then((b)=>setIsBlk(b.includes(id))).catch(()=>{}); fetchPosts().then((all) => setPosts(all.filter((p) => p.authorId === id))).catch(() => setPosts([])); }, [id]);
   const first = posts?.[0];
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
@@ -21,12 +22,12 @@ export default function PersonClient({ id }: { id: string }) {
         {prof.username && <p className="mt-2 text-sm text-glow">@{prof.username}</p>}
         {id === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-lantern">Admin</p>}
         {prof.bio && <p className="mx-auto mt-3 max-w-md text-sm text-cream/80">{prof.bio}</p>}
-        <p className="mt-3 text-sm text-glow">{posts ? `${posts.length} ${posts.length === 1 ? "story" : "stories"}` : "Loading..."} · {follows.filter((f)=>f.following===id).length} followers · {follows.filter((f)=>f.follower===id).length} following</p>
+        <ProfileStats uid={id} stories={posts ? posts.length : null} follows={follows} />
         {me && me.uid !== id && <button className="btn-outline neon-login mt-5 bg-black/40" onClick={async () => { const on = follows.some((f)=>f.follower===me.uid && f.following===id); setFollows(on ? follows.filter((f)=>!(f.follower===me.uid && f.following===id)) : [...follows, {follower: me.uid, following: id}]); try { await toggleFollow(me.uid, id, on); } catch { setFollows(follows); } }}>{follows.some((f)=>f.follower===me.uid && f.following===id) ? "Following" : "Follow"}</button>}
         {me?.uid === ADMIN_UID && id !== ADMIN_UID && <button className="btn-outline mt-3 block mx-auto" onClick={async () => { await setBlocked(id, !isBlk); setIsBlk(!isBlk); }}>{isBlk ? "Unblock User" : "Block User"}</button>}
         {!me && <a href="/login" className="btn-outline neon-login mt-5 inline-block bg-black/40">Follow</a>}
       </div>
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
+      <div id="stories" className="mt-10 grid scroll-mt-28 gap-5 md:grid-cols-2">
         {(posts || []).map((p) => (
           <a key={p.id} href={`/stories/${p.id}`} className="liquid-glass overflow-hidden">
             {p.image && <img loading="lazy" decoding="async" src={p.image} alt="" className="h-44 w-full object-cover" />}
