@@ -22,6 +22,14 @@ service cloud.firestore {
     function nonEmptyStr(v, max) {
       return v is string && v.size() > 0 && v.size() <= max;
     }
+    // Username: lowercase letters, digits, underscore; reserved names blocked.
+    function validUsername(name) {
+      return name is string
+        && name.matches('^[a-z0-9_]{1,50}$')
+        && !(name in ['admin','administrator','support','help','official',
+                       'moderator','mod','system','root','culture',
+                       'livingcultureexchange','living_culture_exchange']);
+    }
 
     // ---- Stories -------------------------------------------------------
     match /posts/{postId} {
@@ -85,12 +93,32 @@ service cloud.firestore {
             || str(request.resource.data.photo, 900000))
         && (!('cover' in request.resource.data)
             || str(request.resource.data.cover, 900000))
+        // Username unique (item 2): a non-empty username is only allowed
+        // when its claim doc usernames/{username} belongs to this user
+        // after the write (claim created in the same transaction).
         && (!('username' in request.resource.data)
-            || str(request.resource.data.username, 50))
+            || request.resource.data.username == ''
+            || (validUsername(request.resource.data.username)
+                && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == request.auth.uid))
         && (!('joinedAt' in request.resource.data)
             || request.resource.data.joinedAt is number);
       allow delete: if isAdmin()
         || (signedIn() && request.auth.uid == uid);
+    }
+
+    // ---- Username claims (unique usernames, item 2) --------------------
+    // usernames/{lowercaseUsername} -> {uid, createdAt}. Public read for
+    // availability checks; only the owner can claim/release a name.
+    match /usernames/{name} {
+      allow read: if true;
+      allow create: if notBlocked()
+        && validUsername(name)
+        && request.resource.data.keys().hasOnly(['uid','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // ---- Comments ------------------------------------------------------
