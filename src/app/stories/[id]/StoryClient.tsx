@@ -10,7 +10,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
   const [loading, setLoading] = useState(!initialStory && !sampleStories.some((s) => s.id === id));
   const [user, setUser] = useState<any>(null);
   const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null);
   const [loves, setLoves] = useState<string[]>([]);
   const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState("");
   useEffect(() => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: sheet })); return () => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: false })); }; }, [sheet]);
@@ -73,6 +73,18 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
                 </div>
               </div>
             )}
+            {confirmComment && (
+              <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/25 px-6" onClick={(e) => e.stopPropagation()}>
+                <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-sm">
+                  <h2 className="gold-text font-display text-3xl">Delete this comment?</h2>
+                  <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
+                  <div className="mt-6 flex justify-center gap-3">
+                    <button className="btn-outline" onClick={() => setConfirmComment(null)}>Cancel</button>
+                    <button className="btn-outline neon-login" onClick={async () => { const cid = confirmComment; setConfirmComment(null); await deleteComment(cid); setComments((prev) => prev.filter((x) => x.id !== cid)); }}>Delete</button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </article>
       )}
@@ -87,7 +99,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
                         <p className="text-sm text-lantern">{c.name}</p>
                         <p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p>
                       </div>
-                      {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={async () => { await deleteComment(c.id); setComments(comments.filter((x) => x.id !== c.id)); }}>Delete</button>}
+                      {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); setConfirmComment(c.id); }}>Delete</button>}
                     </div>
                   ))}
                   {comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
@@ -120,7 +132,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
                 <div key={c.id} className="liquid-glass flex gap-3 bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
                   {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
                   <div className="min-w-0 flex-1"><p className="text-sm text-lantern">{c.name}</p><p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p></div>
-                  {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={async () => { await deleteComment(c.id); setComments(comments.filter((x) => x.id !== c.id)); }}>Delete</button>}
+                  {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); setConfirmComment(c.id); }}>Delete</button>}
                 </div>
               ))}
               {comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
