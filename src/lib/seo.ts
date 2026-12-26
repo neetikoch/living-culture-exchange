@@ -83,6 +83,6 @@ export async function fetchInitialStories(): Promise<{ posts: SeoPost[]; usernam
   const visible = posts
     .filter((x) => !x.hidden && !x.deleted && x.title)
     .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
-    .slice(0, 100);
+    .slice(0, 12); // first paint only; client refresh loads all 100 for filters
   return { posts: visible, usernames };
 }
