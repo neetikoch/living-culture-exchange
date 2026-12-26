@@ -61,10 +61,11 @@ function StoriesInner() {
 
   const filtering = Boolean(debounced.trim() || category !== "All" || village || district);
   const clearFilters = () => {
+    // Set debounced first via ref so the typing effect does not re-add old filters.
     lastWrittenQ.current = "";
     setQuery("");
     setDebounced("");
-    router.push(pathname, { scroll: false });
+    router.replace(pathname, { scroll: false });
   };
 
   const onOptions = useCallback((v: string[], d: string[]) => { setVillages(v); setDistricts(d); }, []);
