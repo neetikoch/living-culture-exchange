@@ -4,23 +4,25 @@ import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { fetchPosts, fetchSaves, fetchFollows, ADMIN_UID } from "@/lib/posts";
 import ProfileStats from "@/components/ProfileStats";
+import ProfileSkeleton from "@/components/ProfileSkeleton";
 import { loadProfile } from "@/lib/profile";
 export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
-  const [saved, setSaved] = useState<any>({});
+  const [saved, setSaved] = useState<any>(null); const [loaded, setLoaded] = useState(false);
   const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false); const [savedStories, setSavedStories] = useState<any[]>([]); const [follows, setFollows] = useState<any[]>([]);
-  useEffect(() => watchUser((u) => { setUser(u); if (u) { loadProfile(u.uid).then(setSaved); fetchPosts().then(async (posts) => { const mine = posts.filter((x) => x.authorId === u.uid); setMyStories(mine); setFollows(await fetchFollows().catch(()=>[] as any[])); const ids = await fetchSaves(u.uid).catch(() => [] as string[]); setSavedStories(posts.filter((x) => ids.includes(x.id))); }).catch(() => {}); } }), []);
+  useEffect(() => watchUser((u) => { setUser(u); if (u) { Promise.all([loadProfile(u.uid).then(setSaved), fetchPosts().then(async (posts) => { const mine = posts.filter((x) => x.authorId === u.uid); setMyStories(mine); setFollows(await fetchFollows().catch(()=>[] as any[])); const ids = await fetchSaves(u.uid).catch(() => [] as string[]); setSavedStories(posts.filter((x) => ids.includes(x.id))); }).catch(() => {})]).then(() => setLoaded(true)); } }), []);
   useEffect(() => { if (myStories.length && location.hash === "#stories") document.getElementById("stories")?.scrollIntoView({ behavior: "smooth" }); }, [myStories]);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
       <PageVideo name="profile" />
-      {user === undefined && <p className="text-cream/80">Loading...</p>}
+      {user === undefined && <ProfileSkeleton variant="own" />}
       {user === null && (<>
         <h1 className="gold-text font-display text-5xl">Profile</h1>
         <p className="mt-5 max-w-md text-cream/85">Login with Gmail first. Your profile is made automatically from your Google account.</p>
         <a href="/login" className="btn-outline neon-login mt-10 bg-black/40">Continue with Google</a>
       </>)}
-      {user && (<>
+      {user && !loaded && <ProfileSkeleton variant="own" />}
+      {user && loaded && (<>
         <div className="liquid-glass neon-login flex w-full max-w-lg flex-col items-center bg-black/30 px-8 py-10 backdrop-blur-md backdrop-saturate-150">
         {(saved.photo || user.photoURL) && <img loading="lazy" decoding="async" src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
         <h1 className="gold-text mt-6 font-display text-5xl">{saved.name || user.displayName || "Your Profile"}</h1>
