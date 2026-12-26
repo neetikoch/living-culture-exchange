@@ -8,8 +8,27 @@ import BottomNav from "@/components/BottomNav";
 import HideOnComment from "@/components/HideOnComment";
 
 export const metadata: Metadata = {
-  title: text.siteName,
-  description: "Stories of village culture, told by the people who live them.",
+  metadataBase: new URL("https://living-culture-exchange.vercel.app"),
+  title: { default: text.siteName, template: `%s · ${text.siteName}` },
+  description:
+    "Stories of village culture, told by the people who live them. Read and share festival, food, dress and tradition stories from villages everywhere.",
+  keywords: ["village culture", "culture stories", "festival", "traditional food", "traditional dress", "village traditions", "storytelling"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: text.siteName,
+    title: text.siteName,
+    description: "Every village has a story. Read and share village culture stories.",
+    url: "/",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: text.siteName }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: text.siteName,
+    description: "Every village has a story. Read and share village culture stories.",
+    images: ["/og.jpg"],
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({

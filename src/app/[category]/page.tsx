@@ -17,6 +17,21 @@ const pages: Record<string, { title: string; video: string; line: string }> = {
 
 export function generateStaticParams() { return Object.keys(pages).map((category) => ({ category })); }
 
+import type { Metadata } from "next";
+export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
+  const { category } = await params;
+  const page = pages[category];
+  if (!page) return { title: "Not Found", robots: { index: false, follow: false } };
+  const noindex = ["login", "write", "profile"].includes(category);
+  return {
+    title: `${page.title} Stories`,
+    description: `${page.line} Read and share ${page.title.toLowerCase()} stories from villages on Living Culture Exchange.`,
+    alternates: { canonical: `/${category}` },
+    openGraph: { title: `${page.title} Stories`, description: page.line, url: `/${category}`, images: [{ url: `/posters/${page.video}.jpg`, alt: page.title }] },
+    ...(noindex ? { robots: { index: false, follow: false } } : {}),
+  };
+}
+
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const page = pages[category];

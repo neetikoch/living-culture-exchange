@@ -1,4 +1,7 @@
 import PageVideo from "@/components/PageVideo";
+
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Privacy", description: "How Living Culture Exchange handles your account and stories.", alternates: { canonical: "/privacy" } };
 export default function PrivacyPage() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-6 pb-24 pt-36">

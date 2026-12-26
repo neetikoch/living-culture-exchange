@@ -1,4 +1,7 @@
 import PageVideo from "@/components/PageVideo";
+
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "About", description: "Living Culture Exchange is a living exchange of village culture — anyone can share the stories of their own village.", alternates: { canonical: "/about" } };
 export default function AboutPage() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-6 pb-24 pt-36 text-center">

@@ -1,0 +1,73 @@
+// Server-side SEO helpers (item 6): read public Firestore data over REST so
+// metadata/sitemap work without login. Everything fails soft to defaults.
+export const SITE_URL = "https://living-culture-exchange.vercel.app";
+export const SITE_NAME = "Living Culture Exchange";
+export const SITE_DESC =
+  "Stories of village culture, told by the people who live them. Read and share festival, food, dress and tradition stories from villages everywhere.";
+export const OG_IMAGE = "/og.jpg";
+
+const FS = "https://firestore.googleapis.com/v1/projects/living-culture-exchange/databases/(default)/documents";
+
+type FsValue = Record<string, any>;
+function parseFields(fields: Record<string, FsValue> | undefined): Record<string, any> {
+  const out: Record<string, any> = {};
+  if (!fields) return out;
+  for (const [k, v] of Object.entries(fields)) {
+    if ("stringValue" in v) out[k] = v.stringValue;
+    else if ("booleanValue" in v) out[k] = v.booleanValue;
+    else if ("integerValue" in v) out[k] = Number(v.integerValue);
+    else if ("doubleValue" in v) out[k] = v.doubleValue;
+    else if ("timestampValue" in v) out[k] = v.timestampValue;
+    else if ("nullValue" in v) out[k] = null;
+  }
+  return out;
+}
+
+export type SeoPost = {
+  id: string; title: string; body: string; image: string; author: string;
+  village: string; district: string; category: string;
+  hidden?: boolean; deleted?: boolean; createdAt?: string; updateTime?: string;
+};
+
+async function fsGet(path: string): Promise<any | null> {
+  try {
+    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 300 } });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchPostSeo(id: string): Promise<SeoPost | null> {
+  const doc = await fsGet(`posts/${encodeURIComponent(id)}`);
+  if (!doc?.fields) return null;
+  const p = parseFields(doc.fields);
+  return { id, updateTime: doc.updateTime, ...p } as SeoPost;
+}
+
+export async function fetchAllPostsSeo(): Promise<SeoPost[]> {
+  const data = await fsGet("posts?pageSize=300");
+  if (!data?.documents) return [];
+  return data.documents.map((d: any) => ({
+    id: String(d.name).split("/").pop(),
+    updateTime: d.updateTime,
+    ...parseFields(d.fields),
+  }));
+}
+
+export async function fetchAllProfilesSeo(): Promise<{ id: string; name?: string; username?: string; updateTime?: string }[]> {
+  const data = await fsGet("profiles?pageSize=300");
+  if (!data?.documents) return [];
+  return data.documents.map((d: any) => ({
+    id: String(d.name).split("/").pop(),
+    updateTime: d.updateTime,
+    ...parseFields(d.fields),
+  }));
+}
+
+export function excerpt(text: string, max = 160): string {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return clean.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}

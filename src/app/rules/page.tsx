@@ -1,4 +1,7 @@
 import PageVideo from "@/components/PageVideo";
+
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Rules", description: "Community rules for sharing village culture stories on Living Culture Exchange.", alternates: { canonical: "/rules" } };
 export default function RulesPage() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl px-6 pb-24 pt-36">
