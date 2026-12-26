@@ -7,6 +7,9 @@ export default function HideOnComment({ children }: { children: React.ReactNode 
     window.addEventListener("comment-sheet", on);
     return () => window.removeEventListener("comment-sheet", on);
   }, []);
-  if (hidden) return null;
-  return <>{children}</>;
+  return (
+    <div aria-hidden={hidden} className={`transition-all duration-300 ease-out ${hidden ? "pointer-events-none -translate-y-2 opacity-0" : "translate-y-0 opacity-100"}`}>
+      {children}
+    </div>
+  );
 }
