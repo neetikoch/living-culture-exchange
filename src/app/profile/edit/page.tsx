@@ -35,6 +35,7 @@ export default function EditProfilePage() {
     if (clean && await usernameTaken(clean, user.uid).catch(() => false)) { setMsg("This username is already taken. Try another one."); return; }
     try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: clean, joinedAt: joinedAt || Date.now() }); setMsg("Profile saved."); }
     catch (e: any) {
+      console.error("Profile save failed:", e);
       if (e?.message === "username-taken") setMsg("This username is already taken. Try another one.");
       else if (e?.message === "username-reserved") setMsg("This username cannot be used. Try another one.");
       else setMsg("Saved on this device only. Try again.");

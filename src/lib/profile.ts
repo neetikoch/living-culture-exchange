@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc, collection, getDocs, query, where, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 export type Profile = { name?: string; village?: string; district?: string; bio?: string; photo?: string; cover?: string; username?: string; joinedAt?: number };
 export const RESERVED_USERNAMES = ["admin","administrator","support","help","official","moderator","mod","system","root","culture","livingcultureexchange","living_culture_exchange"];
@@ -27,25 +27,48 @@ export async function saveProfile(uid: string, p: Profile) {
   const username = cleanUsername(p.username || "");
   if (username && RESERVED_USERNAMES.includes(username)) throw new Error("username-reserved");
   const data = { ...p, username };
-  // Claim/release the username and save the profile in one transaction,
-  // so two people can never end up with the same username (item 2).
-  await runTransaction(firestore, async (tx) => {
-    const profileRef = doc(firestore, "profiles", uid);
-    const profileSnap = await tx.get(profileRef);
-    const oldUsername = cleanUsername((profileSnap.data() as Profile | undefined)?.username || "");
-    if (username) {
-      const claimRef = doc(firestore, "usernames", username);
-      const claimSnap = await tx.get(claimRef);
-      if (claimSnap.exists() && claimSnap.data().uid !== uid) throw new Error("username-taken");
-      if (!claimSnap.exists()) tx.set(claimRef, { uid, createdAt: serverTimestamp() });
+  // Sequential claim -> profile -> release (item 2). The earlier
+  // transaction + getAfter() version silently failed to persist, so:
+  // 1) create the claim doc first (rules: update is denied, so a second
+  //    creator racing us fails instead of overwriting), 2) save profile
+  //    (rules check the claim already exists via get()), 3) release the
+  //    old claim only after the profile save succeeds.
+  const profileRef = doc(firestore, "profiles", uid);
+  const profileSnap = await getDoc(profileRef);
+  const oldUsername = cleanUsername((profileSnap.data() as Profile | undefined)?.username || "");
+  let newClaimRef = null as ReturnType<typeof doc> | null;
+  if (username) {
+    const claimRef = doc(firestore, "usernames", username);
+    const claimSnap = await getDoc(claimRef);
+    if (claimSnap.exists()) {
+      if (claimSnap.data().uid !== uid) throw new Error("username-taken");
+    } else {
+      // Legacy profile using this name without a claim doc yet.
+      const legacy = await getDocs(query(collection(firestore, "profiles"), where("username", "==", username)));
+      if (legacy.docs.some((d) => d.id !== uid)) throw new Error("username-taken");
+      try {
+        await setDoc(claimRef, { uid, createdAt: serverTimestamp() });
+        newClaimRef = claimRef;
+      } catch (e) {
+        // Lost a race: someone claimed it between our read and write.
+        const again = await getDoc(claimRef).catch(() => null);
+        if (again?.exists() && again.data().uid !== uid) throw new Error("username-taken");
+        throw e;
+      }
     }
-    if (oldUsername && oldUsername !== username) {
-      const oldRef = doc(firestore, "usernames", oldUsername);
-      const oldSnap = await tx.get(oldRef);
-      if (oldSnap.exists() && oldSnap.data().uid === uid) tx.delete(oldRef);
-    }
-    tx.set(profileRef, data, { merge: true });
-  });
+  }
+  try {
+    await setDoc(profileRef, data, { merge: true });
+  } catch (e) {
+    // Roll back the claim we just created so the name is not stranded.
+    if (newClaimRef) await deleteDoc(newClaimRef).catch(() => {});
+    throw e;
+  }
+  if (oldUsername && oldUsername !== username) {
+    const oldRef = doc(firestore, "usernames", oldUsername);
+    const oldSnap = await getDoc(oldRef).catch(() => null);
+    if (oldSnap?.exists() && oldSnap.data().uid === uid) await deleteDoc(oldRef).catch(() => {});
+  }
   localStorage.setItem(`profile-${uid}`, JSON.stringify(data));
 }
 export async function ensureProfile(uid: string, name?: string | null, photo?: string | null) {
