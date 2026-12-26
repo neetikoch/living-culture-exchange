@@ -128,7 +128,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
             </div>
             <div data-lenis-prevent className="mt-5 flex min-h-0 flex-1 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-contain pr-1 [-webkit-overflow-scrolling:touch]">
               {comments.map((c) => (
-                <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
+                <div key={c.id} className="relative flex shrink-0 gap-3 overflow-hidden rounded-2xl px-1 py-2">
                   {confirmComment === c.id && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
                           <p className="font-display text-lg text-cream">Delete this comment?</p>
