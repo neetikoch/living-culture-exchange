@@ -13,6 +13,7 @@ export default function WritePage() {
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const publishing = useRef(false); const requestId = useRef("");
   useEffect(() => watchUser(setUser), []);
+  useEffect(() => { if (msg === "Write a title and your story first." && title.trim() && body.trim()) setMsg(""); }, [title, body, msg]);
   const publish = async () => {
     if (publishing.current) return;
     if (!user) { setMsg("Login first to publish."); return; }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import {
@@ -45,6 +45,16 @@ export default function NotificationsPage() {
     if (!user?.uid) return;
     return watchNotifications(user.uid, setItems);
   }, [user?.uid]);
+  // Opening the notifications page marks everything read (bell badge
+  // clears), while this visit still shows which ones were new.
+  const markedFor = useRef("");
+  useEffect(() => {
+    if (!user?.uid || !items || markedFor.current === user.uid) return;
+    const unread = items.filter((n) => !n.read).map((n) => n.id);
+    if (!unread.length) return;
+    markedFor.current = user.uid;
+    markAllNotificationsRead(unread);
+  }, [user?.uid, items]);
 
   const unreadIds = (items || []).filter((n) => !n.read).map((n) => n.id);
 
@@ -100,7 +110,16 @@ export default function NotificationsPage() {
               <a
                 key={n.id}
                 href={n.type === "follow" || !n.postId ? `/people/${n.fromUid}` : `/stories/${n.postId}`}
-                onClick={() => { if (!n.read) markNotificationRead(n.id); }}
+                onClick={async (e) => {
+                  // Wait for the read update before navigating, otherwise
+                  // the page load can cancel it and the badge stays.
+                  if (!n.read) {
+                    e.preventDefault();
+                    setItems(items.map((x) => x.id === n.id ? { ...x, read: true } : x));
+                    await markNotificationRead(n.id);
+                    location.href = n.type === "follow" || !n.postId ? `/people/${n.fromUid}` : `/stories/${n.postId}`;
+                  }
+                }}
                 className={`liquid-glass flex items-center gap-4 p-5 ${n.read ? "opacity-75" : "border-lantern/70 shadow-[0_0_24px_rgba(212,175,95,0.25)]"}`}
               >
                 <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border ${n.read ? "border-white/30 text-cream/70" : "border-lantern text-lantern"}`}>

@@ -234,10 +234,12 @@ export async function markNotificationRead(id: string) {
 export async function markAllNotificationsRead(ids: string[]) {
   await Promise.all(ids.map((id) => markNotificationRead(id)));
 }
-export async function totalLoves(postIds: string[]): Promise<number> {
-  if (!db || postIds.length === 0) return 0;
-  const snap = await getDocs(collection(db, "loves"));
-  return snap.docs.filter((d) => postIds.includes((d.data() as any).postId)).length;
+export async function fetchPostsByAuthor(authorId: string): Promise<Post[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "posts"), where("authorId", "==", authorId)));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }))
+    .filter((x: any) => !x.hidden && !x.deleted)
+    .sort((a: any, b: any) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 export async function fetchBlocked(): Promise<string[]> {
   if (!db) return [];

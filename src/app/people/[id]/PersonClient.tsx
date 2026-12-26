@@ -1,21 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
-import { fetchPosts, fetchFollows, toggleFollow, fetchBlocked, setBlocked, ADMIN_UID, type Post } from "@/lib/posts";
+import { fetchPostsByAuthor, fetchFollows, toggleFollow, fetchBlocked, setBlocked, ADMIN_UID, type Post } from "@/lib/posts";
 import ProfileStats from "@/components/ProfileStats";
 import ProfileSkeleton from "@/components/ProfileSkeleton";
 import { watchUser } from "@/lib/firebase";
-import { loadProfile, type Profile } from "@/lib/profile";
+import { loadPublicProfile, type Profile } from "@/lib/profile";
 export default function PersonClient({ id }: { id: string }) {
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [prof, setProf] = useState<Profile | null>(null); const [me, setMe] = useState<any>(undefined); const [follows, setFollows] = useState<any[] | null>(null); const [isBlk, setIsBlk] = useState<boolean | null>(null);
   useEffect(() => watchUser(setMe), []);
-  useEffect(() => { loadProfile(id).then(setProf); fetchFollows().then(setFollows).catch(()=>setFollows([])); fetchBlocked().then((b)=>setIsBlk(b.includes(id))).catch(()=>setIsBlk(false)); fetchPosts().then((all) => setPosts(all.filter((p) => p.authorId === id))).catch(() => setPosts([])); }, [id]);
+  useEffect(() => { loadPublicProfile(id).then(setProf); fetchFollows().then(setFollows).catch(()=>setFollows([])); fetchPostsByAuthor(id).then(setPosts).catch(() => setPosts([])); }, [id]);
+  // Blocked list is admin-only in the rules: only ask for it as admin,
+  // so normal visitors get no permission-denied noise.
+  useEffect(() => {
+    if (me?.uid !== ADMIN_UID) { setIsBlk(false); return; }
+    fetchBlocked().then((b)=>setIsBlk(b.includes(id))).catch(()=>setIsBlk(false));
+  }, [me?.uid, id]);
   const first = posts?.[0];
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
       <PageVideo name="profile" />
-      {!(prof && posts && follows && me !== undefined && isBlk !== null) ? <ProfileSkeleton /> : (
+      {!(prof && posts && follows && me !== undefined) ? <ProfileSkeleton /> : (
       <div className="liquid-glass p-8 text-center">
         {(prof.photo || first?.authorPhoto) ? <img loading="lazy" decoding="async" src={prof.photo || first?.authorPhoto} alt="" className="mx-auto h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" /> :
           <span className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-lantern font-display text-5xl text-lantern">{(prof.name || first?.author)?.[0] || "?"}</span>}

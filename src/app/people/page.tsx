@@ -35,7 +35,7 @@ export default function PeoplePage() {
         placeholder="Search name, @username, village or district..."
         className="liquid-glass mt-10 w-full px-5 py-4 text-cream outline-none placeholder:text-cream/50 focus:border-glow"
       />
-      <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">Suggested People</h2>
+      <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">{debounced.trim() ? (shown.length ? "Search Results" : "No Results") : "Suggested People"}</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {shown.map((p) => { const on = follows.some((f) => f.follower === me && f.following === p.id); return (
           <div key={p.id} className="liquid-glass p-6 text-center">

@@ -2,27 +2,29 @@
 import { useEffect, useState } from "react";
 import { sampleStories } from "@/lib/stories";
 import { fetchPost, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave, linkError } from "@/lib/posts";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, loadPublicProfile } from "@/lib/profile";
 import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
-export default function StoryClient({ id }: { id: string }) {
-  const [story, setStory] = useState<any>(sampleStories.find((s) => s.id === id) || null);
-  const [loading, setLoading] = useState(!story);
+export default function StoryClient({ id, initialStory }: { id: string; initialStory?: any }) {
+  const [story, setStory] = useState<any>(initialStory || sampleStories.find((s) => s.id === id) || null);
+  const [loading, setLoading] = useState(!initialStory && !sampleStories.some((s) => s.id === id));
   const [user, setUser] = useState<any>(null);
   const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loves, setLoves] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState("");
+  const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState("");
   useEffect(() => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: sheet })); return () => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: false })); }; }, [sheet]);
   useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
-  useEffect(() => { if (story?.authorId) loadProfile(story.authorId).then((pr) => setAuthorPhoto(pr.photo || story.authorPhoto || "")).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
+  useEffect(() => { if (story?.authorId) loadPublicProfile(story.authorId).then((pr) => { setAuthorPhoto(pr.photo || story.authorPhoto || ""); setAuthorUsername(pr.username || ""); }).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
-    if (story) return;
+    if (sampleStories.some((s) => s.id === id)) { setLoading(false); return; }
     fetchPost(id).then((p) => {
       if (p) setStory({ ...p, excerpt: p.body, image: p.image || "/posters/stories.jpg" });
+      else if (!initialStory) setStory(null);
       setLoading(false);
     }).catch(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   return (
     <main className="relative min-h-screen px-6 pb-28 pt-28">
@@ -39,7 +41,7 @@ export default function StoryClient({ id }: { id: string }) {
                     <div className="absolute right-0 top-full z-20 mt-2 w-44 overflow-hidden rounded-2xl border border-white/50 bg-white/10 p-2 shadow-[0_0_30px_rgba(52,217,165,0.25),inset_0_1px_0_rgba(255,255,255,0.5)] ">
                       {user && story.authorId === user.uid && <a href={`/stories/${story.id}/edit`} className="block rounded-xl px-4 py-2.5 text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15">Edit</a>}
                       {user && story.authorId === user.uid && <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={() => { setMenu(false); setConfirmDelete(true); }}>Delete</button>}
-                      <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={async () => { setMenu(false); if (!user) { location.href = "/login"; return; } const isSaved = savedIds.includes(story.id); setSavedIds(isSaved ? savedIds.filter((x) => x !== story.id) : [...savedIds, story.id]); try { await toggleSave(story.id, user.uid, isSaved); } catch { setSavedIds(savedIds); } }}>{savedIds.includes(story.id) ? "Saved" : "Save"}</button>
+                      <button className="block w-full rounded-xl px-4 py-2.5 text-left text-sm normal-case tracking-normal text-cream [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/15" onClick={async () => { setMenu(false); if (!user) { location.href = "/login"; return; } const isSaved = savedIds.includes(story.id); setSavedIds(isSaved ? savedIds.filter((x) => x !== story.id) : [...savedIds, story.id]); try { await toggleSave(story.id, user.uid, isSaved); setSaveMsg(isSaved ? "Removed from saved stories" : "Saved to your stories"); setTimeout(() => setSaveMsg(""), 3000); } catch { setSavedIds(savedIds); setSaveMsg("Could not save. Try again."); setTimeout(() => setSaveMsg(""), 3000); } }}>{savedIds.includes(story.id) ? "Saved" : "Save"}</button>
                     </div>
                   )}
                 </div>
@@ -47,7 +49,7 @@ export default function StoryClient({ id }: { id: string }) {
           <div className="p-6 md:p-10">
             <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
             <h1 className="gold-text neon-heading mt-3 font-display text-4xl leading-tight md:text-5xl">{story.title}</h1>
-            {story.authorId ? <a href={`/people/${story.authorId}`} className="mt-4 flex items-center gap-3 text-sm text-lantern">{authorPhoto ? <img src={authorPhoto} alt={story.author} className="h-8 w-8 rounded-full object-cover ring-2 ring-lantern/70" /> : <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 font-display text-sm ring-2 ring-lantern/70">{story.author?.[0] || "?"}</span>}<span>by {story.author}</span></a> : <p className="mt-3 text-sm text-lantern">by {story.author}</p>}
+            {story.authorId ? <a href={`/people/${story.authorId}`} className="mt-4 flex items-center gap-3 text-sm text-lantern">{authorPhoto ? <img src={authorPhoto} alt={story.author} className="h-8 w-8 rounded-full object-cover ring-2 ring-lantern/70" /> : <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 font-display text-sm ring-2 ring-lantern/70">{story.author?.[0] || "?"}</span>}<span>by {story.author}{authorUsername ? <span className="text-glow"> · @{authorUsername}</span> : null}</span></a> : <p className="mt-3 text-sm text-lantern">by {story.author}</p>}
             <p className="mt-6 whitespace-pre-wrap text-lg leading-relaxed text-cream/85">{story.excerpt}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
@@ -58,6 +60,7 @@ export default function StoryClient({ id }: { id: string }) {
               )}
             </div>
             {msg && <p className="mt-4 text-sm text-glow">{msg}</p>}
+            {saveMsg && <p role="status" className="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 whitespace-nowrap rounded-full border border-lantern/70 bg-black/50 px-5 py-3 text-sm text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">{saveMsg}</p>}
             {confirmDelete && (
               <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/25 px-6">
                 <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-sm">

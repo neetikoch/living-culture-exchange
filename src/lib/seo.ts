@@ -25,13 +25,14 @@ function parseFields(fields: Record<string, FsValue> | undefined): Record<string
 
 export type SeoPost = {
   id: string; title: string; body: string; image: string; author: string;
+  authorId?: string; authorPhoto?: string;
   village: string; district: string; category: string;
   hidden?: boolean; deleted?: boolean; createdAt?: string; updateTime?: string;
 };
 
 async function fsGet(path: string): Promise<any | null> {
   try {
-    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 300 } });
+    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 60 } });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -70,4 +71,18 @@ export function excerpt(text: string, max = 160): string {
   const clean = (text || "").replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
   return clean.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}
+
+// Initial story list rendered on the server (full-check fix 2026-12-26):
+// cards show real stories immediately instead of skeletons, and the
+// author/category never flip-flops while Firestore loads in the browser.
+export async function fetchInitialStories(): Promise<{ posts: SeoPost[]; usernames: Record<string, string> }> {
+  const [posts, profiles] = await Promise.all([fetchAllPostsSeo(), fetchAllProfilesSeo()]);
+  const usernames: Record<string, string> = {};
+  profiles.forEach((pr) => { if (pr.username) usernames[pr.id] = pr.username; });
+  const visible = posts
+    .filter((x) => !x.hidden && !x.deleted && x.title)
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+    .slice(0, 100);
+  return { posts: visible, usernames };
 }

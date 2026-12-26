@@ -9,7 +9,7 @@ export default function Hero() {
     <section className="relative h-screen overflow-hidden">
       <video
         className="absolute inset-0 h-full w-full object-cover"
-        autoPlay muted loop playsInline preload="auto"
+        autoPlay muted loop playsInline preload="metadata"
         poster="/posters/home.jpg"
         onProgress={(e) => {
           const v = e.currentTarget;

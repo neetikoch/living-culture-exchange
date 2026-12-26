@@ -2,18 +2,19 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { loadProfile, saveProfile, compressAvatar, compressCover, usernameTaken } from "@/lib/profile";
+import { loadProfile, saveProfile, compressAvatar, usernameTaken } from "@/lib/profile";
 export default function EditProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [bio, setBio] = useState("");
-  const [photo, setPhoto] = useState(""); const [cover, setCover] = useState(""); const [username, setUsername] = useState(""); const [loaded, setLoaded] = useState(false); const [joinedAt, setJoinedAt] = useState<number | undefined>(undefined); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]);
+  const [photo, setPhoto] = useState(""); const [username, setUsername] = useState(""); const [loaded, setLoaded] = useState(false); const [joinedAt, setJoinedAt] = useState<number | undefined>(undefined); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]);
   useEffect(() => watchUser((u) => {
     setUser(u);
     if (u) {
       loadProfile(u.uid).then((saved) => {
         setName(saved.name || u.displayName || ""); setVillage(saved.village || "");
-        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || ""); setCover(saved.cover || ""); setUsername(saved.username || ""); setJoinedAt(saved.joinedAt); setLoaded(true);
+        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || ""); setUsername(saved.username || ""); setJoinedAt(saved.joinedAt); setLoaded(true);
+        if (!saved.username) suggest(saved.name || u.displayName || "", saved.village || "");
       });
     }
   }), []);
@@ -21,19 +22,22 @@ export default function EditProfilePage() {
     if (!f) return;
     compressAvatar(f).then(setPhoto).catch(() => {});
   };
-  const suggest = async () => {
-    const base = (name || "storyteller").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim().split(/\s+/).join("");
-    const vil = village.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const cands = [base, base + "_stories", (vil ? base + "_" + vil : base + "01"), base + Math.floor(10 + Math.random() * 89), "the" + base];
-    const free: string[] = [];
-    for (const c of [...new Set(cands)]) { if (!(await usernameTaken(c, user.uid).catch(() => false))) free.push(c); if (free.length >= 4) break; }
-    setSugs(free);
+  const suggest = async (forName?: string, forVillage?: string) => {
+    const base = ((forName ?? name) || "storyteller").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim().split(/\s+/).join("") || "storyteller";
+    const vil = (forVillage ?? village).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const cands = [...new Set([base, base + "_stories", (vil ? base + "_" + vil : base + "01"), base + Math.floor(10 + Math.random() * 89), "the" + base, base + "_village"])];
+    // Show suggestions instantly, then drop any that turn out taken.
+    setSugs(cands.slice(0, 4));
+    if (!user?.uid) return;
+    const checked = await Promise.all(cands.map(async (c) => ({ c, taken: await usernameTaken(c, user.uid).catch(() => false) })));
+    const free = checked.filter((x) => !x.taken).map((x) => x.c);
+    setSugs(free.length ? free.slice(0, 4) : [base + Math.floor(100 + Math.random() * 899)]);
   };
   const save = async () => {
     if (!user) return;
     const clean = username.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
     if (clean && await usernameTaken(clean, user.uid).catch(() => false)) { setMsg("This username is already taken. Try another one."); return; }
-    try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: clean, joinedAt: joinedAt || Date.now() }); setMsg("Profile saved."); }
+    try { await saveProfile(user.uid, { name, village, district, bio, photo, username: clean, joinedAt: joinedAt || Date.now() }); setMsg("Profile saved."); }
     catch (e: any) {
       console.error("Profile save failed:", e);
       if (e?.message === "username-taken") setMsg("This username is already taken. Try another one.");
@@ -58,7 +62,7 @@ export default function EditProfilePage() {
           </div>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Name</span><input className={`${input} w-full`} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Username</span><input className={`${input} w-full`} placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
-          <button type="button" className="btn-outline self-start bg-black/40" onClick={suggest}>Suggest Username</button>
+          <button type="button" className="btn-outline self-start bg-black/40" onClick={() => suggest()}>Suggest Username</button>
           {sugs.length > 0 && <div className="flex flex-wrap gap-2">{sugs.map((x) => <button key={x} type="button" onClick={() => setUsername(x)} className="liquid-glass rounded-full px-4 py-2 text-xs normal-case tracking-normal text-glow">@{x}</button>)}</div>}
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Village</span><input className={`${input} w-full`} placeholder="Village" value={village} onChange={(e) => setVillage(e.target.value)} /></label>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">District</span><input className={`${input} w-full`} placeholder="District" value={district} onChange={(e) => setDistrict(e.target.value)} /></label>

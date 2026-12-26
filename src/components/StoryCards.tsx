@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { fetchPostsPage } from "@/lib/posts";
+import { fetchPosts } from "@/lib/posts";
+import { loadAllProfiles } from "@/lib/profile";
 import { sampleStories } from "@/lib/stories";
 
 type Props = {
@@ -12,37 +13,39 @@ type Props = {
   filtering?: boolean;
   onClearFilters?: () => void;
   onOptions?: (villages: string[], districts: string[]) => void;
+  initialReal?: any[];
+  initialUsernames?: Record<string, string>;
 };
+export const cleanPlace = (v: string) => (v || "").trim().replace(/[,.;]+$/, "").replace(/\s+/g, " ").trim();
 
 const uniqueSorted = (values: string[]) => {
   const seen = new Map<string, string>();
   values.forEach((v) => {
-    const clean = (v || "").trim();
+    const clean = cleanPlace(v);
     if (clean && !seen.has(clean.toLowerCase())) seen.set(clean.toLowerCase(), clean);
   });
   return [...seen.values()].sort((a, b) => a.localeCompare(b));
 };
 
-export default function StoryCards({ category = "All", query = "", village = "", district = "", limit = 0, filtering = false, onClearFilters, onOptions }: Props) {
-  const [real, setReal] = useState<any[]>([]);
+export default function StoryCards({ category = "All", query = "", village = "", district = "", limit = 0, filtering = false, onClearFilters, onOptions, initialReal, initialUsernames }: Props) {
+  const [real, setReal] = useState<any[]>(initialReal || []);
+  const [usernames, setUsernames] = useState<Record<string, string>>(initialUsernames || {});
   const [hasMore, setHasMore] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false); const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false); const [loading, setLoading] = useState(!initialReal);
   const cursor = useRef<any>(null);
   useEffect(() => {
-    fetchPostsPage().then(({ posts, cursor: c, hasMore: more }) => {
-      setReal(posts); cursor.current = c; setHasMore(more); setLoading(false);
-    }).catch(() => setLoading(false));
+    // Refresh in the background; server-rendered stories stay on screen
+    // meanwhile, so nothing flips or blanks out. All 100 latest stories
+    // load at once so search/filter options include every village.
+    fetchPosts().then((posts) => { setReal(posts); setLoading(false); }).catch(() => setLoading(false));
+    loadAllProfiles().then((profiles) => {
+      const map: Record<string, string> = {};
+      Object.entries(profiles).forEach(([uid, pr]) => { if (pr.username) map[uid] = pr.username; });
+      if (Object.keys(map).length) setUsernames(map);
+    }).catch(() => {});
   }, []);
-  const loadMore = async () => {
-    if (loadingMore || !cursor.current) return;
-    setLoadingMore(true);
-    try {
-      const { posts, cursor: c, hasMore: more } = await fetchPostsPage(cursor.current);
-      setReal((prev) => [...prev, ...posts]); cursor.current = c; setHasMore(more);
-    } catch {}
-    setLoadingMore(false);
-  };
-  const all = [...real.map((p) => ({ ...p, excerpt: (p.body || "").slice(0, 120), image: p.image || "/posters/stories.jpg" })), ...sampleStories];
+  const loadMore = async () => {};
+  const all = [...real.map((p) => ({ ...p, excerpt: (p.body || "").length > 120 ? (p.body || "").slice(0, 117).replace(/\s+\S*$/, "") + "…" : (p.body || ""), image: p.image || "/posters/stories.jpg" })), ...sampleStories];
   const optionsKey = all.map((s: any) => `${s.village}|${s.district}`).join(";");
   const optionsRef = useRef("");
   useEffect(() => {
@@ -54,8 +57,8 @@ export default function StoryCards({ category = "All", query = "", village = "",
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let shown = all.filter((s: any) => {
     if (category !== "All" && s.category !== category) return false;
-    if (village && (s.village || "").trim().toLowerCase() !== village.trim().toLowerCase()) return false;
-    if (district && (s.district || "").trim().toLowerCase() !== district.trim().toLowerCase()) return false;
+    if (village && cleanPlace(s.village).toLowerCase() !== cleanPlace(village).toLowerCase()) return false;
+    if (district && cleanPlace(s.district).toLowerCase() !== cleanPlace(district).toLowerCase()) return false;
     if (!words.length) return true;
     const haystack = `${s.title} ${s.village} ${s.district} ${s.author} ${s.category} ${s.excerpt || ""} ${s.body || ""}`.toLowerCase();
     return words.every((w) => haystack.includes(w));
@@ -87,10 +90,10 @@ export default function StoryCards({ category = "All", query = "", village = "",
           <a key={s.id} href={`/stories/${s.id}`} className="liquid-glass neon-card block overflow-hidden">
             <img loading="lazy" decoding="async" src={s.image} alt={s.title} className="h-28 w-full object-cover sm:h-40 lg:h-44" />
             <div className="p-3 md:p-5">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{s.category} · {s.village}, {s.district}</p>
+              <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{s.category} · {cleanPlace(s.village)}, {cleanPlace(s.district)}</p>
               <h2 className="mt-2 font-display text-base leading-snug md:text-2xl">{s.title}</h2>
               <p className="mt-2 line-clamp-3 text-xs text-cream/75 md:text-sm">{s.excerpt}</p>
-              <p className="mt-4 text-xs text-lantern">by {s.author}</p>
+              <p className="mt-4 text-xs text-lantern">by {s.author}{s.authorId && usernames[s.authorId] ? <span className="text-glow"> · @{usernames[s.authorId]}</span> : null}</p>
             </div>
           </a>
         ))}

@@ -13,7 +13,7 @@ export function logSiteIssue(type: "error" | "slow", rawMessage: string) {
   try {
     if (!db || sent >= MAX_PER_SESSION) return;
     const message = String(rawMessage || "Unknown error").slice(0, 500);
-    if (!message || /ResizeObserver loop/i.test(message)) return;
+    if (!message || /ResizeObserver loop|permission-denied|Missing or insufficient permissions/i.test(message)) return;
     const key = `${type}:${message}`;
     if (seen.has(key)) return;
     seen.add(key);

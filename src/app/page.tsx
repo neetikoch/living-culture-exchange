@@ -1,7 +1,9 @@
 import Hero from "@/components/Hero";
 import StoryCards from "@/components/StoryCards";
+import { fetchInitialStories } from "@/lib/seo";
 
-export default function Home() {
+export default async function Home() {
+  const initial = await fetchInitialStories().catch(() => ({ posts: [], usernames: {} }));
   return (
     <main>
       <Hero />
@@ -33,7 +35,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-7xl px-6 pb-28">
         <h2 className="gold-text neon-heading mb-8 font-display text-4xl">Latest Stories</h2>
-        <StoryCards limit={4} />
+        <StoryCards limit={4} initialReal={initial.posts} initialUsernames={initial.usernames} />
       </section>
     </main>
   );

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchPosts, fetchSaves, fetchFollows, ADMIN_UID } from "@/lib/posts";
+import { fetchPost, fetchPostsByAuthor, fetchSaves, fetchFollows, ADMIN_UID } from "@/lib/posts";
 import ProfileStats from "@/components/ProfileStats";
 import ProfileSkeleton from "@/components/ProfileSkeleton";
 import { loadProfile } from "@/lib/profile";
@@ -10,7 +10,20 @@ export default function ProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>(null); const [loaded, setLoaded] = useState(false);
   const [myStories, setMyStories] = useState<any[]>([]); const [copied, setCopied] = useState(false); const [savedStories, setSavedStories] = useState<any[]>([]); const [follows, setFollows] = useState<any[]>([]);
-  useEffect(() => watchUser((u) => { setUser(u); if (u) { Promise.all([loadProfile(u.uid).then(setSaved), fetchPosts().then(async (posts) => { const mine = posts.filter((x) => x.authorId === u.uid); setMyStories(mine); setFollows(await fetchFollows().catch(()=>[] as any[])); const ids = await fetchSaves(u.uid).catch(() => [] as string[]); setSavedStories(posts.filter((x) => ids.includes(x.id))); }).catch(() => {})]).then(() => setLoaded(true)); } }), []);
+  useEffect(() => watchUser((u) => {
+    setUser(u);
+    if (!u) return;
+    // Everything in parallel (was sequential: posts -> follows -> saves).
+    Promise.allSettled([
+      loadProfile(u.uid).then(setSaved),
+      fetchPostsByAuthor(u.uid).then(setMyStories),
+      fetchFollows().then(setFollows),
+      fetchSaves(u.uid).then(async (ids) => {
+        const found = await Promise.all(ids.map((id) => fetchPost(id).catch(() => null)));
+        setSavedStories(found.filter(Boolean));
+      }),
+    ]).then(() => { setSaved((s: any) => s || {}); setLoaded(true); });
+  }), []);
   useEffect(() => { if (myStories.length && location.hash === "#stories") document.getElementById("stories")?.scrollIntoView({ behavior: "smooth" }); }, [myStories]);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
@@ -35,7 +48,15 @@ export default function ProfilePage() {
         {myStories.length === 0 && <p className="mt-5 max-w-md text-cream/85">Your profile is ready. Your stories will appear here.</p>}
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a href="/write" className="btn-outline neon-login bg-black/40">Write Your Story</a>
-          <button className="btn-outline neon-login bg-black/40" onClick={() => { navigator.clipboard?.writeText(`${location.origin}/people/${user.uid}`); setCopied(true); setTimeout(() => setCopied(false), 3000); }}>{copied ? "Link Copied" : "Share Profile"}</button>
+          <button className="btn-outline neon-login bg-black/40" onClick={async () => {
+            // Public profile link (not /profile, which only works for you).
+            const url = `${location.origin}/people/${user.uid}`;
+            try {
+              if (navigator.share) { await navigator.share({ title: saved.name || "My profile", url }); return; }
+              await navigator.clipboard.writeText(url);
+            } catch { return; }
+            setCopied(true); setTimeout(() => setCopied(false), 3000);
+          }}>{copied ? "Profile Link Copied" : "Share Profile"}</button>
         </div>
         </div>
         {myStories.length > 0 && (

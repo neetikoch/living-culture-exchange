@@ -15,6 +15,15 @@ export async function loadProfile(uid: string): Promise<Profile> {
     return { ...local, ...cloud };
   } catch { return local; }
 }
+// Cloud-only profile for viewing other people: never merge this device's
+// local copy (which could be stale or belong to a previous login).
+export async function loadPublicProfile(uid: string): Promise<Profile> {
+  if (!db) return {};
+  try {
+    const snap = await getDoc(doc(db, "profiles", uid));
+    return snap.exists() ? (snap.data() as Profile) : {};
+  } catch { return {}; }
+}
 export async function saveProfile(uid: string, p: Profile) {
   if (!db) throw new Error("not connected");
   const firestore = db;

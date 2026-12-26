@@ -17,7 +17,25 @@ export default function HeaderLogin() {
   const prevUnread = useRef<number | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
   const prevReports = useRef<number | null>(null);
-  useEffect(() => watchUser((u) => { setUser(u); if (u) { ensureProfile(u.uid, u.displayName, u.photoURL); loadProfile(u.uid).then(setSaved); } }), []);
+  useEffect(() => {
+    // Show the last signed-in name/bell instantly instead of "···" while
+    // Firebase Auth wakes up; the real auth state replaces it right after.
+    try {
+      const cached = JSON.parse(localStorage.getItem("lce-user") || "null");
+      if (cached?.uid) { setUser(cached); loadProfile(cached.uid).then(setSaved).catch(() => {}); }
+    } catch {}
+    return watchUser((u) => {
+      setUser(u);
+      if (u) {
+        try { localStorage.setItem("lce-user", JSON.stringify({ uid: u.uid, displayName: u.displayName, photoURL: u.photoURL })); } catch {}
+        ensureProfile(u.uid, u.displayName, u.photoURL);
+        loadProfile(u.uid).then(setSaved);
+      } else {
+        try { localStorage.removeItem("lce-user"); } catch {}
+        setSaved({});
+      }
+    });
+  }, []);
   // Admin only: live report count for the badge, toast on a new report.
   useEffect(() => {
     if (user?.uid !== ADMIN_UID) { setReportCount(0); prevReports.current = null; return; }
@@ -104,6 +122,7 @@ export default function HeaderLogin() {
         <span className="absolute right-0 top-[calc(100%+10px)] z-50 block w-56 rounded-2xl border border-white/50 bg-black/30 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
           <span className="block px-4 pb-2 pt-2">
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{saved.name || user.displayName}</span>
+            {saved.username && <span className="block text-[11px] normal-case tracking-normal text-glow">@{saved.username}</span>}
           </span>
           <a className={item} href="/profile">My Profile</a>
           <a className={item + " !flex items-center justify-between"} href="/notifications">Notifications{unread > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold tracking-normal text-forest">{unread}</span>}</a>

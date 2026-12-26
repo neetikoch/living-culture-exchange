@@ -60,7 +60,7 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       )}
-      <StoryClient id={id} />
+      <StoryClient id={id} initialStory={story && !story.hidden && !story.deleted ? { ...story, excerpt: story.body, image: story.image || "/posters/stories.jpg" } : null} />
     </>
   );
 }
