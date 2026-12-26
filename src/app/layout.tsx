@@ -42,13 +42,13 @@ export default function RootLayout({
         <SmoothScroll />
         <Monitoring />
         <HideOnComment><header className="fixed inset-x-2 top-2 z-50 flex items-center justify-between gap-2 rounded-full border border-white/25 bg-black/40 px-4 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl backdrop-saturate-150 text-[9px] uppercase tracking-[0.08em]">
-          <a href="/" className="shrink-0 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">{text.siteName}</a>
+          <a href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern"><span className="logo-anim"><img src="/logo.png" alt="" width={30} height={30} className="block h-[30px] w-[30px]" /></span>{text.siteName}</a>
           <TopNav />
           <HeaderLogin />
         </header></HideOnComment>
         {children}
         <HideOnComment><footer className="relative mt-auto pb-44 border-t border-glow/15 px-6 pt-10 text-center">
-          <p className="font-display text-lg text-lantern">{text.siteName}</p>
+          <p className="flex items-center justify-center gap-2 font-display text-lg text-lantern"><span className="logo-anim"><img src="/logo.png" alt="" width={36} height={36} className="block h-9 w-9" /></span>{text.siteName}</p>
           <p className="mt-2 text-xs text-cream/60">Every village has a story.</p>
           <nav className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em]">
             <a href="/stories" className="btn-outline px-3 py-1.5">Stories</a>
