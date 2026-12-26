@@ -22,6 +22,12 @@ service cloud.firestore {
     function nonEmptyStr(v, max) {
       return v is string && v.size() > 0 && v.size() <= max;
     }
+    // Spam links (item 3): link shorteners blocked for everyone except
+    // admin. Link counts/new-account caps are client-side (rules cannot
+    // count occurrences). Any-char class so it also matches across newlines.
+    function noShortener(text) {
+      return !text.lower().matches('[\\s\\S]*(bit\\.ly|tinyurl\\.com|t\\.co|goo\\.gl|cutt\\.ly|rb\\.gy)[\\s\\S]*');
+    }
     // Username: lowercase letters, digits, underscore; reserved names blocked.
     function validUsername(name) {
       return name is string
@@ -49,6 +55,8 @@ service cloud.firestore {
         && str(request.resource.data.image, 900000)
         && nonEmptyStr(request.resource.data.author, 100)
         && str(request.resource.data.authorPhoto, 900000)
+        && (isAdmin() || (noShortener(request.resource.data.title)
+            && noShortener(request.resource.data.body)))
         && request.resource.data.createdAt == request.time;
 
       // Author may edit own story, but may not change who wrote it or
@@ -68,6 +76,8 @@ service cloud.firestore {
           && request.resource.data.category in
                ['Festival','Food','Dress','Tradition']
           && nonEmptyStr(request.resource.data.body, 20000)
+          && noShortener(request.resource.data.title)
+          && noShortener(request.resource.data.body)
           && str(request.resource.data.image, 900000));
 
       allow delete: if isAdmin()
@@ -132,6 +142,7 @@ service cloud.firestore {
         && nonEmptyStr(request.resource.data.name, 100)
         && str(request.resource.data.photo, 900000)
         && nonEmptyStr(request.resource.data.text, 2000)
+        && (isAdmin() || noShortener(request.resource.data.text))
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isAdmin()
