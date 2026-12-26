@@ -94,5 +94,5 @@ export async function fetchCommentsSeo(postId: string) {
     .map((d: any) => ({ id: String(d.name).split("/").pop(), ...parseFields(d.fields) }))
     .filter((c: any) => c.postId === postId)
     .sort((a: any, b: any) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")))
-    .map((c: any) => ({ ...c, photo: typeof c.photo === "string" && c.photo.startsWith("http") ? c.photo : "" }));
+    .map((c: any) => ({ ...c, photo: typeof c.photo === "string" && (c.photo.startsWith("http") || c.photo.length < 30000) ? c.photo : "" }));
 }
