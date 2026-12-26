@@ -86,3 +86,13 @@ export async function fetchInitialStories(): Promise<{ posts: SeoPost[]; usernam
     .slice(0, 12); // first paint only; client refresh loads all 100 for filters
   return { posts: visible, usernames };
 }
+
+export async function fetchCommentsSeo(postId: string) {
+  const data = await fsGet("comments?pageSize=300");
+  if (!data?.documents) return null;
+  return data.documents
+    .map((d: any) => ({ id: String(d.name).split("/").pop(), ...parseFields(d.fields) }))
+    .filter((c: any) => c.postId === postId)
+    .sort((a: any, b: any) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")))
+    .map((c: any) => ({ ...c, photo: typeof c.photo === "string" && c.photo.startsWith("http") ? c.photo : "" }));
+}

@@ -5,14 +5,14 @@ import { fetchPost, deletePost, reportPost, fetchLoves, toggleLove, fetchComment
 import { loadProfile, loadPublicProfile } from "@/lib/profile";
 import { watchUser } from "@/lib/firebase";
 import PageVideo from "@/components/PageVideo";
-export default function StoryClient({ id, initialStory }: { id: string; initialStory?: any }) {
+export default function StoryClient({ id, initialStory, initialComments }: { id: string; initialStory?: any; initialComments?: Comment[] | null }) {
   const [story, setStory] = useState<any>(initialStory || sampleStories.find((s) => s.id === id) || null);
   const [loading, setLoading] = useState(!initialStory && !sampleStories.some((s) => s.id === id));
   const [user, setUser] = useState<any>(null);
   const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null);
   const [loves, setLoves] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[] | null>(null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState("");
+  const [comments, setComments] = useState<Comment[] | null>(initialComments ?? null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState("");
   useEffect(() => { document.body.style.overflow = sheet ? "hidden" : ""; window.dispatchEvent(new CustomEvent("comment-sheet", { detail: sheet })); return () => { document.body.style.overflow = ""; window.dispatchEvent(new CustomEvent("comment-sheet", { detail: false })); }; }, [sheet]);
   useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
   useEffect(() => { if (story?.authorId) loadPublicProfile(story.authorId).then((pr) => { setAuthorPhoto(pr.photo || story.authorPhoto || ""); setAuthorUsername(pr.username || ""); }).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
