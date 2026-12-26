@@ -33,8 +33,12 @@ export default function EditProfilePage() {
     if (!user) return;
     const clean = username.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase();
     if (clean && await usernameTaken(clean, user.uid).catch(() => false)) { setMsg("This username is already taken. Try another one."); return; }
-    try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: username.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase(), joinedAt: joinedAt || Date.now() }); setMsg("Profile saved."); }
-    catch { setMsg("Saved on this device only. Try again."); }
+    try { await saveProfile(user.uid, { name, village, district, bio, photo, cover, username: clean, joinedAt: joinedAt || Date.now() }); setMsg("Profile saved."); }
+    catch (e: any) {
+      if (e?.message === "username-taken") setMsg("This username is already taken. Try another one.");
+      else if (e?.message === "username-reserved") setMsg("This username cannot be used. Try another one.");
+      else setMsg("Saved on this device only. Try again.");
+    }
   };
   const input = "liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50";
   return (

@@ -1,6 +1,10 @@
-import { doc, getDoc, setDoc, collection, getDocs, query, where } from "firebase/firestore";
+import { doc, getDoc, setDoc, collection, getDocs, query, where, runTransaction, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 export type Profile = { name?: string; village?: string; district?: string; bio?: string; photo?: string; cover?: string; username?: string; joinedAt?: number };
+export const RESERVED_USERNAMES = ["admin","administrator","support","help","official","moderator","mod","system","root","culture","livingcultureexchange","living_culture_exchange"];
+export function cleanUsername(u: string): string {
+  return (u || "").replace(/[^a-zA-Z0-9_]/g, "").toLowerCase().slice(0, 50);
+}
 export async function loadProfile(uid: string): Promise<Profile> {
   const local = typeof window !== "undefined" ? JSON.parse(localStorage.getItem(`profile-${uid}`) || "{}") : {};
   if (!db) return local;
@@ -12,9 +16,37 @@ export async function loadProfile(uid: string): Promise<Profile> {
   } catch { return local; }
 }
 export async function saveProfile(uid: string, p: Profile) {
-  localStorage.setItem(`profile-${uid}`, JSON.stringify(p));
   if (!db) throw new Error("not connected");
-  await setDoc(doc(db, "profiles", uid), p, { merge: true });
+  const firestore = db;
+  // No username in this save: plain merge, nothing to claim.
+  if (!("username" in p)) {
+    await setDoc(doc(firestore, "profiles", uid), p, { merge: true });
+    localStorage.setItem(`profile-${uid}`, JSON.stringify(p));
+    return;
+  }
+  const username = cleanUsername(p.username || "");
+  if (username && RESERVED_USERNAMES.includes(username)) throw new Error("username-reserved");
+  const data = { ...p, username };
+  // Claim/release the username and save the profile in one transaction,
+  // so two people can never end up with the same username (item 2).
+  await runTransaction(firestore, async (tx) => {
+    const profileRef = doc(firestore, "profiles", uid);
+    const profileSnap = await tx.get(profileRef);
+    const oldUsername = cleanUsername((profileSnap.data() as Profile | undefined)?.username || "");
+    if (username) {
+      const claimRef = doc(firestore, "usernames", username);
+      const claimSnap = await tx.get(claimRef);
+      if (claimSnap.exists() && claimSnap.data().uid !== uid) throw new Error("username-taken");
+      if (!claimSnap.exists()) tx.set(claimRef, { uid, createdAt: serverTimestamp() });
+    }
+    if (oldUsername && oldUsername !== username) {
+      const oldRef = doc(firestore, "usernames", oldUsername);
+      const oldSnap = await tx.get(oldRef);
+      if (oldSnap.exists() && oldSnap.data().uid === uid) tx.delete(oldRef);
+    }
+    tx.set(profileRef, data, { merge: true });
+  });
+  localStorage.setItem(`profile-${uid}`, JSON.stringify(data));
 }
 export async function ensureProfile(uid: string, name?: string | null, photo?: string | null) {
   if (!db) return;
@@ -63,7 +95,12 @@ export function compressCover(file: File): Promise<string> {
 }
 
 export async function usernameTaken(username: string, uid: string): Promise<boolean> {
-  if (!db || !username) return false;
-  const snap = await getDocs(query(collection(db, "profiles"), where("username", "==", username)));
+  const clean = cleanUsername(username);
+  if (!db || !clean) return false;
+  if (RESERVED_USERNAMES.includes(clean)) return true;
+  const claim = await getDoc(doc(db, "usernames", clean));
+  if (claim.exists()) return claim.data().uid !== uid;
+  // Legacy profiles from before claims existed.
+  const snap = await getDocs(query(collection(db, "profiles"), where("username", "==", clean)));
   return snap.docs.some((d) => d.id !== uid);
 }
