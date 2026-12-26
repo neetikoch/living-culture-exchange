@@ -29,8 +29,9 @@ export default function Hero() {
         </div>
       )}
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
-        <div className="liquid-glass neon-login bg-black/25 px-8 py-8 backdrop-blur-sm md:px-14">
-        <h1 className="gold-text font-display text-5xl leading-tight drop-shadow md:text-7xl">
+        <div className="liquid-glass neon-login bg-black/25 px-5 py-8 backdrop-blur-sm md:px-14">
+        <span className="logo-anim mb-5"><img src="/logo.png" alt="Living Culture Exchange logo" width={88} height={88} className="block h-[88px] w-[88px]" /></span>
+        <h1 className="gold-text whitespace-nowrap font-display text-[clamp(1.55rem,6.8vw,4.5rem)] leading-tight drop-shadow">
           {text.siteName}
         </h1>
         <p className="mt-5 text-cream/85">{text.tagline}</p>
