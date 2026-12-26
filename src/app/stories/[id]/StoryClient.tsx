@@ -63,7 +63,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
             {saveMsg && <p role="status" className="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 whitespace-nowrap rounded-full border border-lantern/70 bg-black/50 px-5 py-3 text-sm text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">{saveMsg}</p>}
             {confirmDelete && (
               <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/25 px-6">
-                <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-sm">
+                <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
                   <h2 className="gold-text font-display text-3xl">Delete this story?</h2>
                   <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
                   <div className="mt-6 flex justify-center gap-3">
@@ -75,7 +75,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
             )}
             {confirmComment && (
               <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/25 px-6" onClick={(e) => e.stopPropagation()}>
-                <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-sm">
+                <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
                   <h2 className="gold-text font-display text-3xl">Delete this comment?</h2>
                   <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
                   <div className="mt-6 flex justify-center gap-3">
