@@ -2,7 +2,28 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchPostsPage } from "@/lib/posts";
 import { sampleStories } from "@/lib/stories";
-export default function StoryCards({ category = "All", district = "", limit = 0 }: { category?: string; district?: string; limit?: number }) {
+
+type Props = {
+  category?: string;
+  query?: string;
+  village?: string;
+  district?: string;
+  limit?: number;
+  filtering?: boolean;
+  onClearFilters?: () => void;
+  onOptions?: (villages: string[], districts: string[]) => void;
+};
+
+const uniqueSorted = (values: string[]) => {
+  const seen = new Map<string, string>();
+  values.forEach((v) => {
+    const clean = (v || "").trim();
+    if (clean && !seen.has(clean.toLowerCase())) seen.set(clean.toLowerCase(), clean);
+  });
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+};
+
+export default function StoryCards({ category = "All", query = "", village = "", district = "", limit = 0, filtering = false, onClearFilters, onOptions }: Props) {
   const [real, setReal] = useState<any[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false); const [loading, setLoading] = useState(true);
@@ -22,12 +43,45 @@ export default function StoryCards({ category = "All", district = "", limit = 0 
     setLoadingMore(false);
   };
   const all = [...real.map((p) => ({ ...p, excerpt: (p.body || "").slice(0, 120), image: p.image || "/posters/stories.jpg" })), ...sampleStories];
-  let shown = all.filter((s: any) => (category === "All" || s.category === category) && `${s.title} ${s.village} ${s.district} ${s.author}`.toLowerCase().includes(district.toLowerCase()));
+  const optionsKey = all.map((s: any) => `${s.village}|${s.district}`).join(";");
+  const optionsRef = useRef("");
+  useEffect(() => {
+    if (!onOptions || optionsRef.current === optionsKey) return;
+    optionsRef.current = optionsKey;
+    onOptions(uniqueSorted(all.map((s: any) => s.village)), uniqueSorted(all.map((s: any) => s.district)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [optionsKey, onOptions]);
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = all.filter((s: any) => {
+    if (category !== "All" && s.category !== category) return false;
+    if (village && (s.village || "").trim().toLowerCase() !== village.trim().toLowerCase()) return false;
+    if (district && (s.district || "").trim().toLowerCase() !== district.trim().toLowerCase()) return false;
+    if (!words.length) return true;
+    const haystack = `${s.title} ${s.village} ${s.district} ${s.author} ${s.category} ${s.excerpt || ""} ${s.body || ""}`.toLowerCase();
+    return words.every((w) => haystack.includes(w));
+  });
+  const total = shown.length;
   if (limit) shown = shown.slice(0, limit);
   if (loading && !real.length) return (<div className="grid grid-cols-2 gap-3 md:gap-5 md:grid-cols-4">{[1,2,3,4].map((i) => (<div key={i} className="liquid-glass overflow-hidden"><span className="skeleton block h-28 w-full sm:h-40 lg:h-44" /><div className="p-3 md:p-5"><span className="skeleton block h-3 w-20 rounded-full" /><span className="skeleton mt-3 block h-5 w-full rounded-full" /><span className="skeleton mt-2 block h-3 w-3/4 rounded-full" /></div></div>))}</div>);
-  if (!shown.length) return <div className="liquid-glass mx-auto mt-12 max-w-md p-8 text-center"><p className="font-display text-2xl">No stories here yet</p><p className="mt-2 text-sm text-cream/75">Be the first to share your village story.</p><a href="/write" className="btn-outline neon-login mt-5 inline-block bg-black/40">Write a Story</a></div>;
+  if (!shown.length) return (
+    <div className="liquid-glass mx-auto mt-12 max-w-md p-8 text-center">
+      <p className="font-display text-2xl">{filtering ? "No stories match your search" : "No stories here yet"}</p>
+      <p className="mt-2 text-sm text-cream/75">{filtering ? "Try a different word, village, district or category." : "Be the first to share your village story."}</p>
+      {filtering && onClearFilters
+        ? <button type="button" onClick={onClearFilters} className="btn-outline neon-login mt-5 inline-block bg-black/40">Clear filters</button>
+        : <a href="/write" className="btn-outline neon-login mt-5 inline-block bg-black/40">Write a Story</a>}
+      {hasMore && !limit && (
+        <div className="mt-4">
+          <button type="button" disabled={loadingMore} onClick={loadMore} className="btn-outline neon-login">
+            {loadingMore ? "Loading..." : "Show More Stories"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
   return (
     <>
+      {!limit && <p className="mb-5 text-center text-xs uppercase tracking-[0.3em] text-cream/70">{total} {total === 1 ? "story" : "stories"}{filtering ? " found" : ""}</p>}
       <div className="grid grid-cols-2 gap-3 md:gap-5 md:grid-cols-4">
         {shown.map((s: any) => (
           <a key={s.id} href={`/stories/${s.id}`} className="liquid-glass neon-card block overflow-hidden">
