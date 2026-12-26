@@ -41,7 +41,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-forest text-cream">
         <SmoothScroll />
         <Monitoring />
-        <HideOnComment><header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-2 px-3 py-3 text-[9px] uppercase tracking-[0.08em]">
+        <HideOnComment><header className="fixed inset-x-2 top-2 z-50 flex items-center justify-between gap-2 rounded-full border border-white/25 bg-black/40 px-4 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl backdrop-saturate-150 text-[9px] uppercase tracking-[0.08em]">
           <a href="/" className="shrink-0 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">{text.siteName}</a>
           <TopNav />
           <HeaderLogin />
