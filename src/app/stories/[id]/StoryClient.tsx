@@ -117,27 +117,13 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
         <div aria-hidden={!sheet} className={`fixed inset-0 z-[70] bg-black/40 transition-opacity duration-300 ${sheet ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setSheet(false)}>
           <div className={`absolute inset-x-0 bottom-0 mx-auto flex h-[82dvh] max-h-[82dvh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 liquid-glass bg-black/40 backdrop-blur-2xl backdrop-saturate-150 p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  transition-transform duration-300 ease-out will-change-transform ${sheet ? "translate-y-0" : "translate-y-full"}`}
             style={dragY ? { transform: `translateY(${dragY}px)` } : undefined} onClick={(e) => e.stopPropagation()}>
-            <div className="-mt-3 mb-1 cursor-grab touch-none py-3" data-lenis-prevent
-              onTouchStart={(e) => { (e.currentTarget as any)._y = e.touches[0].clientY; }}
-              onTouchMove={(e) => setDragY(Math.max(0, e.touches[0].clientY - ((e.currentTarget as any)._y || e.touches[0].clientY)))}
-              onTouchEnd={() => { if (dragY > 70) setSheet(false); setDragY(0); }}>
+            <div className="-mt-3 mb-1 cursor-grab touch-none select-none py-3 active:cursor-grabbing" data-lenis-prevent
+              onPointerDown={(e) => { (e.currentTarget as any)._y = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
+              onPointerMove={(e) => { const y = (e.currentTarget as any)._y; if (y != null) setDragY(Math.max(0, e.clientY - y)); }}
+              onPointerUp={(e) => { (e.currentTarget as any)._y = null; if (dragY > 70) setSheet(false); setDragY(0); }}
+              onPointerCancel={() => setDragY(0)}>
               <div className="mx-auto h-1.5 w-14 rounded-full bg-white/60" />
             </div>
-            <div className="flex items-center justify-between">
-              <h2 className="gold-text font-display text-3xl">Comments{comments ? ` · ${comments.length}` : ""}</h2>
-              <button aria-label="Close comments" className="btn-outline px-4" onClick={() => setSheet(false)}>✕</button>
-            </div>
-            <div data-lenis-prevent className="mt-5 flex min-h-0 flex-1 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-contain pr-1 [-webkit-overflow-scrolling:touch]">
-              {(comments ?? []).map((c) => (
-                <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
-                  {confirmComment === c.id && (
-                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
-                          <p className="font-display text-lg text-cream">Delete this comment?</p>
-                          <div className="flex justify-center gap-3">
-                            <button className="btn-outline px-4 py-1.5 text-xs" onClick={() => setConfirmComment(null)}>Cancel</button>
-                            <button className="btn-outline neon-login px-4 py-1.5 text-xs" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
-                          </div>
-                        </div>
                       )}
                       {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
                   <div className="min-w-0 flex-1"><p className="text-sm text-lantern">{c.name}</p><p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p></div>
