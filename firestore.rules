@@ -1,0 +1,186 @@
+rules_version = '2';
+
+// Living Culture Exchange — Firestore security rules (update list item 1, 2026-12-26)
+// Public reading where the site needs it; writes only as yourself;
+// admin (boss) only for hide/delete flags, reports and blocking.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.uid == 'p6t70KYMMcbJMZEbjTioEqHP0Aq1';
+    }
+    function notBlocked() {
+      return signedIn()
+        && !exists(/databases/$(database)/documents/blocked/$(request.auth.uid));
+    }
+    function str(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function nonEmptyStr(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+
+    // ---- Stories -------------------------------------------------------
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if notBlocked()
+        && request.resource.data.keys().hasOnly(
+             ['title','village','district','category','body','image',
+              'author','authorId','authorPhoto','createdAt'])
+        && request.resource.data.authorId == request.auth.uid
+        && nonEmptyStr(request.resource.data.title, 200)
+        && str(request.resource.data.village, 100)
+        && str(request.resource.data.district, 100)
+        && request.resource.data.category in
+             ['Festival','Food','Dress','Tradition']
+        && nonEmptyStr(request.resource.data.body, 20000)
+        && str(request.resource.data.image, 900000)
+        && nonEmptyStr(request.resource.data.author, 100)
+        && str(request.resource.data.authorPhoto, 900000)
+        && request.resource.data.createdAt == request.time;
+
+      // Author may edit own story, but may not change who wrote it or
+      // touch the admin hide/delete flags. Admin may update anything
+      // (hide/show, soft-delete, undo) without changing the author.
+      allow update: if isAdmin()
+          && request.resource.data.authorId == resource.data.authorId
+        || (notBlocked()
+          && resource.data.authorId == request.auth.uid
+          && request.resource.data.authorId == resource.data.authorId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['title','village','district','category','body','image'])
+          && nonEmptyStr(request.resource.data.title, 200)
+          && str(request.resource.data.village, 100)
+          && str(request.resource.data.district, 100)
+          && request.resource.data.category in
+               ['Festival','Food','Dress','Tradition']
+          && nonEmptyStr(request.resource.data.body, 20000)
+          && str(request.resource.data.image, 900000));
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
+    }
+
+    // ---- Profiles ------------------------------------------------------
+    match /profiles/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+             ['name','village','district','bio','photo','cover',
+              'username','joinedAt'])
+        && (!('name' in request.resource.data)
+            || str(request.resource.data.name, 100))
+        && (!('village' in request.resource.data)
+            || str(request.resource.data.village, 100))
+        && (!('district' in request.resource.data)
+            || str(request.resource.data.district, 100))
+        && (!('bio' in request.resource.data)
+            || str(request.resource.data.bio, 1000))
+        && (!('photo' in request.resource.data)
+            || str(request.resource.data.photo, 900000))
+        && (!('cover' in request.resource.data)
+            || str(request.resource.data.cover, 900000))
+        && (!('username' in request.resource.data)
+            || str(request.resource.data.username, 50))
+        && (!('joinedAt' in request.resource.data)
+            || request.resource.data.joinedAt is number);
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == uid);
+    }
+
+    // ---- Comments ------------------------------------------------------
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if notBlocked()
+        && request.resource.data.keys().hasOnly(
+             ['postId','uid','name','photo','text','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && nonEmptyStr(request.resource.data.postId, 200)
+        && nonEmptyStr(request.resource.data.name, 100)
+        && str(request.resource.data.photo, 900000)
+        && nonEmptyStr(request.resource.data.text, 2000)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ---- Loves (public counts) ----------------------------------------
+    match /loves/{loveId} {
+      allow read: if true;
+      allow create: if notBlocked()
+        && loveId == request.resource.data.postId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['postId','uid','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && nonEmptyStr(request.resource.data.postId, 200)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---- Saves (private to the saver) ----------------------------------
+    match /saves/{saveId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if notBlocked()
+        && saveId == request.resource.data.postId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['postId','uid','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && nonEmptyStr(request.resource.data.postId, 200)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---- Follows (public counts) ---------------------------------------
+    match /follows/{followId} {
+      allow read: if true;
+      allow create: if notBlocked()
+        && followId == request.auth.uid + '_' + request.resource.data.following
+        && request.resource.data.keys().hasOnly(
+             ['follower','following','createdAt'])
+        && request.resource.data.follower == request.auth.uid
+        && request.resource.data.following != request.auth.uid
+        && nonEmptyStr(request.resource.data.following, 200)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if signedIn()
+        && resource.data.follower == request.auth.uid;
+    }
+
+    // ---- Reports (admin reads them) ------------------------------------
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+      allow create: if notBlocked()
+        && request.resource.data.keys().hasOnly(
+             ['postId','reporterId','createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && nonEmptyStr(request.resource.data.postId, 200)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---- Blocked users (admin writes; you may check yourself) ----------
+    match /blocked/{uid} {
+      allow get: if isAdmin()
+        || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && uid != request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Everything else: closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
