@@ -85,7 +85,7 @@ function StoriesInner({ initialReal, initialUsernames }: { initialReal?: any[]; 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-2 px-1 py-2 sm:gap-3">
         {categories.map((c) => (
           <button key={c} onClick={() => pick({ category: c })}
-            className={`btn-outline shrink-0 whitespace-nowrap px-3 py-2 text-[11px] sm:px-5 sm:text-sm ${category === c ? "nav-active font-bold text-white shadow-[0_0_18px_rgba(52,217,165,0.75)]" : "opacity-70"}`}>
+            className={`btn-outline shrink-0 whitespace-nowrap px-3 py-2 text-[11px] sm:px-5 sm:text-sm ${category === c ? "category-active" : "opacity-70"}`}>
             {c}
           </button>
         ))}
