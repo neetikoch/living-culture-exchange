@@ -81,7 +81,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
                   {comments.slice(-3).map((c) => (
-                    <div key={c.id} className="liquid-glass relative flex gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
+                    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
                       {confirmComment === c.id && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
                           <p className="font-display text-lg text-cream">Delete this comment?</p>
@@ -114,19 +114,21 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
 
       {sheet && story && story.authorId && (
         <div className="backdrop-enter fixed inset-0 z-[70] bg-black/20" onClick={() => setSheet(false)}>
-          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 liquid-glass sheet-enter bg-white/[0.04] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  will-change-transform"
+          <div className="absolute inset-x-0 bottom-0 mx-auto flex h-[82dvh] max-h-[82dvh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 liquid-glass sheet-enter bg-black/40 backdrop-blur-2xl backdrop-saturate-150 p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  will-change-transform"
             style={{ transform: `translateY(${dragY}px)` }} onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto mb-4 h-1.5 w-14 cursor-grab touch-none rounded-full bg-white/50"
-              onTouchStart={(e) => { (e.target as any)._y = e.touches[0].clientY; }}
-              onTouchMove={(e) => setDragY(Math.max(0, e.touches[0].clientY - ((e.target as any)._y || e.touches[0].clientY)))}
-              onTouchEnd={() => { if (dragY > 90) setSheet(false); setDragY(0); }} />
+            <div className="-mt-3 mb-1 cursor-grab touch-none py-3" data-lenis-prevent
+              onTouchStart={(e) => { (e.currentTarget as any)._y = e.touches[0].clientY; }}
+              onTouchMove={(e) => setDragY(Math.max(0, e.touches[0].clientY - ((e.currentTarget as any)._y || e.touches[0].clientY)))}
+              onTouchEnd={() => { if (dragY > 70) setSheet(false); setDragY(0); }}>
+              <div className="mx-auto h-1.5 w-14 rounded-full bg-white/60" />
+            </div>
             <div className="flex items-center justify-between">
               <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
               <button aria-label="Close comments" className="btn-outline px-4" onClick={() => setSheet(false)}>✕</button>
             </div>
-            <div data-lenis-prevent className="mt-5 flex flex-col gap-4 overflow-y-auto overscroll-contain pr-1">
+            <div data-lenis-prevent className="mt-5 flex min-h-0 flex-1 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-contain pr-1 [-webkit-overflow-scrolling:touch]">
               {comments.map((c) => (
-                <div key={c.id} className="liquid-glass relative flex gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
+                <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
                   {confirmComment === c.id && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
                           <p className="font-display text-lg text-cream">Delete this comment?</p>
