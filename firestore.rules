@@ -94,12 +94,12 @@ service cloud.firestore {
         && (!('cover' in request.resource.data)
             || str(request.resource.data.cover, 900000))
         // Username unique (item 2): a non-empty username is only allowed
-        // when its claim doc usernames/{username} belongs to this user
-        // after the write (claim created in the same transaction).
+        // when its claim doc usernames/{username} already belongs to this
+        // user (client creates the claim first, then saves the profile).
         && (!('username' in request.resource.data)
             || request.resource.data.username == ''
             || (validUsername(request.resource.data.username)
-                && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == request.auth.uid))
+                && get(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == request.auth.uid))
         && (!('joinedAt' in request.resource.data)
             || request.resource.data.joinedAt is number);
       allow delete: if isAdmin()
