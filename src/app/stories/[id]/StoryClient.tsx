@@ -77,7 +77,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
         </article>
       )}
       {story && story.authorId && (
-              <div className={`liquid-glass relative mx-auto mt-8 max-w-3xl cursor-pointer p-6 md:p-10 `} onClick={() => setSheet(true)}>
+              <div className={`liquid-glass relative mx-auto mt-8 max-w-3xl cursor-pointer p-6 md:p-10 ${sheet ? "invisible" : ""}`} onClick={() => setSheet(true)}>
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
                   {comments.slice(-3).map((c) => (
