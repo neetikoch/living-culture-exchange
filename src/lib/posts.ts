@@ -93,6 +93,20 @@ export function watchReports(cb: (reports: any[]) => void): () => void {
   );
 }
 export async function dismissReport(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "reports", id)); }
+// Site errors/slow loads (item 10). Rules only let the admin read them.
+export function watchSiteErrors(cb: (items: any[]) => void): () => void {
+  if (!db) return () => {};
+  return onSnapshot(
+    query(collection(db, "siteErrors"), orderBy("createdAt", "desc"), limit(20)),
+    (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) }))),
+    () => {}
+  );
+}
+export async function deleteSiteError(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "siteErrors", id)); }
+export async function clearSiteErrors(items: any[]) {
+  if (!db) throw new Error("x");
+  await Promise.all(items.map((x) => deleteDoc(doc(db!, "siteErrors", x.id)).catch(() => {})));
+}
 import { setDoc, where } from "firebase/firestore";
 export async function fetchLoves(postId: string): Promise<string[]> {
   if (!db) return [];

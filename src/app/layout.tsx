@@ -6,6 +6,7 @@ import HeaderLogin from "@/components/HeaderLogin";
 import TopNav from "@/components/TopNav";
 import BottomNav from "@/components/BottomNav";
 import HideOnComment from "@/components/HideOnComment";
+import Monitoring from "@/components/Monitoring";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://living-culture-exchange.vercel.app"),
@@ -39,6 +40,7 @@ export default function RootLayout({
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-forest text-cream">
         <SmoothScroll />
+        <Monitoring />
         <HideOnComment><header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-2 px-3 py-3 text-[9px] uppercase tracking-[0.08em]">
           <a href="/" className="shrink-0 whitespace-nowrap font-display text-sm normal-case tracking-normal text-lantern">{text.siteName}</a>
           <TopNav />

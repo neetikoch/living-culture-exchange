@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { watchUser, logout } from "@/lib/firebase";
-import { ADMIN_UID, watchReports, watchNotifications } from "@/lib/posts";
+import { ADMIN_UID, watchReports, watchNotifications, watchSiteErrors } from "@/lib/posts";
 import { loadProfile, ensureProfile } from "@/lib/profile";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
   const [open, setOpen] = useState(false);
   const [reportCount, setReportCount] = useState(0);
+  const [errorCount, setErrorCount] = useState(0);
+  const [errorToast, setErrorToast] = useState(false);
+  const prevErrors = useRef<number | null>(null);
   const [toast, setToast] = useState(false);
   const [unread, setUnread] = useState(0);
   const [notifToast, setNotifToast] = useState("");
@@ -25,6 +28,18 @@ export default function HeaderLogin() {
         setTimeout(() => setToast(false), 8000);
       }
       prevReports.current = reports.length;
+    });
+  }, [user?.uid]);
+  // Admin only: live site-error count; toast when a new problem lands.
+  useEffect(() => {
+    if (user?.uid !== ADMIN_UID) { setErrorCount(0); prevErrors.current = null; return; }
+    return watchSiteErrors((items) => {
+      setErrorCount(items.length);
+      if (prevErrors.current !== null && items.length > prevErrors.current) {
+        setErrorToast(true);
+        setTimeout(() => setErrorToast(false), 8000);
+      }
+      prevErrors.current = items.length;
     });
   }, [user?.uid]);
   // Live unread notifications for the bell badge; toast on a new one.
@@ -66,11 +81,17 @@ export default function HeaderLogin() {
       <button onClick={() => setOpen(!open)} className="btn-outline neon-login relative !flex !flex-row items-center gap-2.5 whitespace-nowrap px-4 py-2">
         {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-lantern" />}
         {(saved.name || user.displayName || "Profile").split(" ")[0]} ▾
-        {user.uid === ADMIN_UID && reportCount > 0 && <span aria-label={`${reportCount} reports`} className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-lantern shadow-[0_0_10px_rgba(212,175,95,0.9)] ring-2 ring-forest" />}
+        {user.uid === ADMIN_UID && reportCount + errorCount > 0 && <span aria-label={`${reportCount} reports, ${errorCount} site problems`} className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-lantern shadow-[0_0_10px_rgba(212,175,95,0.9)] ring-2 ring-forest" />}
       </button>
       {notifToast && (
         <a href="/notifications" className="fixed bottom-24 left-1/2 z-[70] flex max-w-[92vw] -translate-x-1/2 items-center gap-3 truncate whitespace-nowrap rounded-full border border-lantern/70 bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">
           {notifToast}
+        </a>
+      )}
+      {errorToast && (
+        <a href="/admin" className="fixed bottom-40 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border border-lantern/70 bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">
+          Site problem detected
+          <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold text-forest">{errorCount}</span>
         </a>
       )}
       {toast && (
@@ -90,7 +111,7 @@ export default function HeaderLogin() {
           <a className={item} href="/profile/edit#photo">Upload Profile Picture</a>
           <a className={item} href="/write">Write Your Story</a>
           <a className={item} href="/profile#stories">My Stories</a>
-          {user.uid === ADMIN_UID && <a className={item + " !flex items-center justify-between"} href="/admin">Admin{reportCount > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold tracking-normal text-forest">{reportCount}</span>}</a>}
+          {user.uid === ADMIN_UID && <a className={item + " !flex items-center justify-between"} href="/admin">Admin{reportCount + errorCount > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold tracking-normal text-forest">{reportCount + errorCount}</span>}</a>}
           <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>Logout</button>
         </span>
       )}

@@ -250,6 +250,27 @@ service cloud.firestore {
         && resource.data.toUid == request.auth.uid;
     }
 
+    // ---- Site errors / slow loads (item 10; admin reads them) ----------
+    // Anyone may report a crash or slow load (even logged out), with strict
+    // field/size caps; blocked users may not. Only admin reads/deletes.
+    match /siteErrors/{errorId} {
+      allow read: if isAdmin();
+      allow create: if (isAdmin()
+          || (!signedIn() && request.resource.data.uid == null)
+          || (notBlocked() && request.resource.data.uid == request.auth.uid))
+        && request.resource.data.keys().hasOnly(
+             ['type','message','page','ua','uid','createdAt'])
+        && request.resource.data.keys().hasAll(
+             ['type','message','page','ua','uid','createdAt'])
+        && request.resource.data.type in ['error','slow']
+        && nonEmptyStr(request.resource.data.message, 500)
+        && str(request.resource.data.page, 200)
+        && str(request.resource.data.ua, 200)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
     // Everything else: closed.
     match /{document=**} {
       allow read, write: if false;

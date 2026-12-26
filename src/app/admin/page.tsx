@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchAllPosts, fetchReports, watchReports, dismissReport, fetchBlocked, setBlocked, updatePost, deletePost, ADMIN_UID, type Post } from "@/lib/posts";
+import { fetchAllPosts, fetchReports, watchReports, dismissReport, watchSiteErrors, deleteSiteError, clearSiteErrors, fetchBlocked, setBlocked, updatePost, deletePost, ADMIN_UID, type Post } from "@/lib/posts";
 import { loadAllProfiles } from "@/lib/profile";
 export default function AdminPage() {
   const [user, setUser] = useState<any>(null);
   const [posts, setPosts] = useState<Post[]>([]);
-  const [reports, setReports] = useState<any[]>([]); const [users, setUsers] = useState<any[]>([]); const [blocked, setBlockedList] = useState<string[]>([]); const [showUsers, setShowUsers] = useState(false);
+  const [reports, setReports] = useState<any[]>([]); const [siteErrors, setSiteErrors] = useState<any[]>([]); const [users, setUsers] = useState<any[]>([]); const [blocked, setBlockedList] = useState<string[]>([]); const [showUsers, setShowUsers] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [undoId, setUndoId] = useState<string | null>(null);
   const load = () => { fetchAllPosts().then(async (all) => {
@@ -19,7 +19,9 @@ export default function AdminPage() {
   // Live reports so a new one appears here without reloading.
   useEffect(() => {
     if (user?.uid !== ADMIN_UID) return;
-    return watchReports(setReports);
+    const offReports = watchReports(setReports);
+    const offErrors = watchSiteErrors(setSiteErrors);
+    return () => { offReports(); offErrors(); };
   }, [user?.uid]);
   const reportedIds = new Set(reports.map((r) => r.postId));
   const postById = new Map(posts.map((p) => [p.id, p]));
@@ -39,7 +41,7 @@ export default function AdminPage() {
       <h1 className="gold-text text-center font-display text-6xl">Admin</h1>
       {user?.uid !== ADMIN_UID ? <p className="mt-10 text-center text-cream/75">Only the admin can open this page.</p> : (
         <>
-          <p className="mt-4 text-center text-sm text-glow">{reports.length} reports · {posts.length} stories</p>
+          <p className="mt-4 text-center text-sm text-glow">{reports.length} reports · {siteErrors.length} site problems · {posts.length} stories</p>
           <h2 className="gold-text mt-10 flex items-center gap-3 font-display text-3xl">Reports{reports.length > 0 && <span className="rounded-full bg-lantern px-2.5 py-0.5 text-sm font-bold text-forest">{reports.length}</span>}</h2>
           <div className="mt-4 grid gap-4">
             {reports.map((r) => {
@@ -58,6 +60,21 @@ export default function AdminPage() {
               );
             })}
             {reports.length === 0 && <p className="text-sm text-cream/60">No reports. All clear.</p>}
+          </div>
+          <h2 className="gold-text mt-10 flex items-center gap-3 font-display text-3xl">Site Problems{siteErrors.length > 0 && <span className="rounded-full bg-lantern px-2.5 py-0.5 text-sm font-bold text-forest">{siteErrors.length}</span>}</h2>
+          {siteErrors.length > 0 && <button className="btn-outline neon-login mt-4" onClick={async () => { await clearSiteErrors(siteErrors); setSiteErrors([]); }}>Clear all</button>}
+          <div className="mt-4 grid gap-4">
+            {siteErrors.map((e) => (
+              <div key={e.id} className="liquid-glass flex items-center justify-between gap-4 p-5">
+                <div className="min-w-0">
+                  <p className="font-display text-xl text-gold">{e.type === "slow" ? "Slow load" : "Error"}</p>
+                  <p className="break-words text-sm text-cream/85">{e.message}</p>
+                  <p className="text-sm text-cream/70">{e.page}{when(e) ? ` · ${when(e)}` : ""}</p>
+                </div>
+                <button className="btn-outline shrink-0" onClick={async () => { await deleteSiteError(e.id); setSiteErrors(siteErrors.filter((x) => x.id !== e.id)); }}>Delete</button>
+              </div>
+            ))}
+            {siteErrors.length === 0 && <p className="text-sm text-cream/60">No site problems. All clear.</p>}
           </div>
           <button className="btn-outline neon-login mt-10" onClick={() => setShowUsers(!showUsers)}>Users · {users.length} {showUsers ? "▲" : "▼"}</button>
           {showUsers && <div data-lenis-prevent className="mt-4 grid max-h-[60vh] gap-4 overflow-y-auto overscroll-contain pr-1">
