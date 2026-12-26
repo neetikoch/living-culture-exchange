@@ -93,7 +93,7 @@ export default function StoryCards({ category = "All", query = "", village = "",
               <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{s.category} · {cleanPlace(s.village)}, {cleanPlace(s.district)}</p>
               <h2 className="mt-2 font-display text-base leading-snug md:text-2xl">{s.title}</h2>
               <p className="mt-2 line-clamp-3 text-xs text-cream/75 md:text-sm">{s.excerpt}</p>
-              <p className="mt-4 text-xs text-lantern">by {s.author}{s.authorId && usernames[s.authorId] ? <span className="text-glow"> · @{usernames[s.authorId]}</span> : null}</p>
+              <p className="mt-4 text-xs text-lantern">by {s.author}</p>
             </div>
           </a>
         ))}
