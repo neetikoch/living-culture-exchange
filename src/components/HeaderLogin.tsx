@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { watchUser, logout } from "@/lib/firebase";
-import { ADMIN_UID, watchReports } from "@/lib/posts";
+import { ADMIN_UID, watchReports, watchNotifications } from "@/lib/posts";
 import { loadProfile, ensureProfile } from "@/lib/profile";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(undefined);
@@ -9,6 +9,9 @@ export default function HeaderLogin() {
   const [open, setOpen] = useState(false);
   const [reportCount, setReportCount] = useState(0);
   const [toast, setToast] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [notifToast, setNotifToast] = useState("");
+  const prevUnread = useRef<number | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
   const prevReports = useRef<number | null>(null);
   useEffect(() => watchUser((u) => { setUser(u); if (u) { ensureProfile(u.uid, u.displayName, u.photoURL); loadProfile(u.uid).then(setSaved); } }), []);
@@ -22,6 +25,20 @@ export default function HeaderLogin() {
         setTimeout(() => setToast(false), 8000);
       }
       prevReports.current = reports.length;
+    });
+  }, [user?.uid]);
+  // Live unread notifications for the bell badge; toast on a new one.
+  useEffect(() => {
+    if (!user?.uid) { setUnread(0); prevUnread.current = null; return; }
+    return watchNotifications(user.uid, (items) => {
+      const count = items.filter((n) => !n.read).length;
+      setUnread(count);
+      if (prevUnread.current !== null && count > prevUnread.current) {
+        const newest = items.find((n) => !n.read);
+        setNotifToast(newest ? `${newest.fromName} ${newest.type === "love" ? "loved your story" : newest.type === "comment" ? "commented on your story" : "started following you"}` : "New notification");
+        setTimeout(() => setNotifToast(""), 8000);
+      }
+      prevUnread.current = count;
     });
   }, [user?.uid]);
   useEffect(() => {
@@ -41,12 +58,21 @@ export default function HeaderLogin() {
   );
   const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/25 px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 backdrop-blur-md hover:bg-white/10";
   return (
-    <span ref={ref} className="login-box relative shrink-0">
+    <span ref={ref} className="login-box relative flex shrink-0 items-center gap-2">
+      <a href="/notifications" aria-label={unread > 0 ? `${unread} unread notifications` : "Notifications"} className="btn-outline neon-login relative !flex items-center justify-center px-3 py-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+        {unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-lantern px-1 text-[10px] font-bold tracking-normal text-forest shadow-[0_0_10px_rgba(212,175,95,0.9)]">{unread > 99 ? "99+" : unread}</span>}
+      </a>
       <button onClick={() => setOpen(!open)} className="btn-outline neon-login relative !flex !flex-row items-center gap-2.5 whitespace-nowrap px-4 py-2">
         {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-lantern" />}
         {(saved.name || user.displayName || "Profile").split(" ")[0]} ▾
         {user.uid === ADMIN_UID && reportCount > 0 && <span aria-label={`${reportCount} reports`} className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-lantern shadow-[0_0_10px_rgba(212,175,95,0.9)] ring-2 ring-forest" />}
       </button>
+      {notifToast && (
+        <a href="/notifications" className="fixed bottom-24 left-1/2 z-[70] flex max-w-[92vw] -translate-x-1/2 items-center gap-3 truncate whitespace-nowrap rounded-full border border-lantern/70 bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">
+          {notifToast}
+        </a>
+      )}
       {toast && (
         <a href="/admin" className="fixed bottom-24 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border border-lantern/70 bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">
           New report received
@@ -59,6 +85,7 @@ export default function HeaderLogin() {
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{saved.name || user.displayName}</span>
           </span>
           <a className={item} href="/profile">My Profile</a>
+          <a className={item + " !flex items-center justify-between"} href="/notifications">Notifications{unread > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold tracking-normal text-forest">{unread}</span>}</a>
           <a className={item} href="/profile/edit">Edit Profile</a>
           <a className={item} href="/profile/edit#photo">Upload Profile Picture</a>
           <a className={item} href="/write">Write Your Story</a>

@@ -102,7 +102,11 @@ export async function fetchLoves(postId: string): Promise<string[]> {
 export async function toggleLove(postId: string, uid: string, loved: boolean) {
   if (!db) throw new Error("x");
   const ref = doc(db, "loves", `${postId}_${uid}`);
-  if (loved) await deleteDoc(ref); else await setDoc(ref, { postId, uid, createdAt: serverTimestamp() });
+  if (loved) await deleteDoc(ref);
+  else {
+    await setDoc(ref, { postId, uid, createdAt: serverTimestamp() });
+    notifyPostAuthor(postId, uid, "love");
+  }
 }
 export type Comment = { id: string; postId: string; uid: string; name: string; photo: string; text: string; createdAt?: any };
 export async function fetchComments(postId: string): Promise<Comment[]> {
@@ -117,6 +121,7 @@ export async function addComment(postId: string, uid: string, name: string, phot
   if (await isBlocked(uid)) throw new Error("blocked");
   if (!(await checkCommentLimit(uid))) throw new Error("limit");
   const ref = await addDoc(collection(db, "comments"), { postId, uid, name, photo, text, createdAt: serverTimestamp() });
+  notifyPostAuthor(postId, uid, "comment", name, text.slice(0, 200));
   return ref.id;
 }
 export async function deleteComment(id: string) { if (!db) throw new Error("x"); await deleteDoc(doc(db, "comments", id)); }
@@ -138,7 +143,82 @@ export async function fetchFollows(): Promise<{follower:string;following:string}
 export async function toggleFollow(follower: string, following: string, on: boolean) {
   if (!db) throw new Error("x");
   const ref = doc(db, "follows", `${follower}_${following}`);
-  if (on) await deleteDoc(ref); else await setDoc(ref, { follower, following, createdAt: serverTimestamp() });
+  if (on) await deleteDoc(ref);
+  else {
+    await setDoc(ref, { follower, following, createdAt: serverTimestamp() });
+    displayNameOf(follower).then((name) => notify({ toUid: following, fromUid: follower, fromName: name, type: "follow" }));
+  }
+}
+
+// ---- Notifications (update item 7) -----------------------------------
+// In-app only (no email/push, no backend). Creating a notification is
+// fire-and-forget: it must never break the love/comment/follow itself,
+// and it silently does nothing until the notifications rules are live.
+export type AppNotification = {
+  id: string; toUid: string; fromUid: string; fromName: string;
+  type: "love" | "comment" | "follow";
+  postId?: string; postTitle?: string; text?: string;
+  read: boolean; createdAt?: any;
+};
+async function displayNameOf(uid: string): Promise<string> {
+  try {
+    if (db) {
+      const snap = await getDoc(doc(db, "profiles", uid));
+      const name = (snap.data() as any)?.name;
+      if (name) return String(name).slice(0, 100);
+    }
+  } catch {}
+  if (auth?.currentUser?.uid === uid && auth.currentUser.displayName)
+    return auth.currentUser.displayName.slice(0, 100);
+  return "Someone";
+}
+export function notify(n: Omit<AppNotification, "id" | "read" | "createdAt">) {
+  if (!db || !n.toUid || n.toUid === n.fromUid) return;
+  const data: any = {
+    toUid: n.toUid, fromUid: n.fromUid,
+    fromName: (n.fromName || "Someone").slice(0, 100),
+    type: n.type, read: false, createdAt: serverTimestamp(),
+  };
+  if (n.postId) data.postId = n.postId.slice(0, 200);
+  if (n.postTitle) data.postTitle = n.postTitle.slice(0, 200);
+  if (n.text) data.text = n.text.slice(0, 200);
+  addDoc(collection(db, "notifications"), data).catch(() => {});
+}
+function notifyPostAuthor(postId: string, fromUid: string, type: "love" | "comment", fromName?: string, text?: string) {
+  if (!db) return;
+  (async () => {
+    const snap = await getDoc(doc(db!, "posts", postId));
+    if (!snap.exists()) return;
+    const post: any = snap.data();
+    if (!post.authorId || post.authorId === fromUid) return;
+    notify({
+      toUid: post.authorId, fromUid,
+      fromName: fromName || (await displayNameOf(fromUid)),
+      type, postId, postTitle: post.title || "", text,
+    });
+  })().catch(() => {});
+}
+// Live notifications for one user, newest first (max 50 shown). Sorted
+// client-side so no composite index is needed for where+orderBy.
+export function watchNotifications(uid: string, cb: (items: AppNotification[]) => void): () => void {
+  if (!db || !uid) return () => {};
+  return onSnapshot(
+    query(collection(db, "notifications"), where("toUid", "==", uid)),
+    (snap) => cb(
+      snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as any) }) as AppNotification)
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+        .slice(0, 50)
+    ),
+    () => cb([])
+  );
+}
+export async function markNotificationRead(id: string) {
+  if (!db) return;
+  try { await updateDoc(doc(db, "notifications", id), { read: true }); } catch {}
+}
+export async function markAllNotificationsRead(ids: string[]) {
+  await Promise.all(ids.map((id) => markNotificationRead(id)));
 }
 export async function totalLoves(postIds: string[]): Promise<number> {
   if (!db || postIds.length === 0) return 0;

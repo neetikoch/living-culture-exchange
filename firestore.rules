@@ -217,6 +217,39 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- Notifications (item 7; private to the recipient) -------------
+    match /notifications/{notificationId} {
+      allow read: if signedIn() && resource.data.toUid == request.auth.uid;
+      allow create: if notBlocked()
+        && request.resource.data.keys().hasOnly(
+             ['toUid','fromUid','fromName','type','postId','postTitle',
+              'text','read','createdAt'])
+        && request.resource.data.keys().hasAll(
+             ['toUid','fromUid','fromName','type','read','createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && nonEmptyStr(request.resource.data.toUid, 200)
+        && request.resource.data.toUid != request.auth.uid
+        && nonEmptyStr(request.resource.data.fromName, 100)
+        && request.resource.data.type in ['love','comment','follow']
+        && (!('postId' in request.resource.data)
+            || nonEmptyStr(request.resource.data.postId, 200))
+        && (!('postTitle' in request.resource.data)
+            || str(request.resource.data.postTitle, 200))
+        && (!('text' in request.resource.data)
+            || str(request.resource.data.text, 200))
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+      // Recipient may only flip read false -> true, nothing else.
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && resource.data.read == false
+        && request.resource.data.read == true
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['read']);
+      allow delete: if signedIn()
+        && resource.data.toUid == request.auth.uid;
+    }
+
     // Everything else: closed.
     match /{document=**} {
       allow read, write: if false;
