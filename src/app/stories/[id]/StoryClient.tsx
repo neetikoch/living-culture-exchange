@@ -13,7 +13,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
   const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null);
   const [loves, setLoves] = useState<string[]>([]);
   const [comments, setComments] = useState<Comment[]>([]); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [sheet, setSheet] = useState(false); const [dragY, setDragY] = useState(0); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState("");
-  useEffect(() => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: sheet })); return () => { window.dispatchEvent(new CustomEvent("comment-sheet", { detail: false })); }; }, [sheet]);
+  useEffect(() => { document.body.style.overflow = sheet ? "hidden" : ""; window.dispatchEvent(new CustomEvent("comment-sheet", { detail: sheet })); return () => { document.body.style.overflow = ""; window.dispatchEvent(new CustomEvent("comment-sheet", { detail: false })); }; }, [sheet]);
   useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
   useEffect(() => { if (story?.authorId) loadPublicProfile(story.authorId).then((pr) => { setAuthorPhoto(pr.photo || story.authorPhoto || ""); setAuthorUsername(pr.username || ""); }).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => {}); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
@@ -77,7 +77,7 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
         </article>
       )}
       {story && story.authorId && (
-              <div className={`liquid-glass relative mx-auto mt-8 max-w-3xl cursor-pointer p-6 md:p-10 ${sheet ? "invisible" : ""}`} onClick={() => setSheet(true)}>
+              <div className={`liquid-glass relative mx-auto mt-8 max-w-3xl cursor-pointer p-6 md:p-10 `} onClick={() => setSheet(true)}>
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
                   {comments.slice(-3).map((c) => (
@@ -113,8 +113,8 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
       )}
 
       {sheet && story && story.authorId && (
-        <div className="fixed inset-0 z-[70] bg-black/20" onClick={() => setSheet(false)}>
-          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 liquid-glass bg-white/[0.04] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  will-change-transform"
+        <div className="backdrop-enter fixed inset-0 z-[70] bg-black/20" onClick={() => setSheet(false)}>
+          <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[82vh] w-full max-w-3xl flex-col rounded-t-[2rem] border border-[#34d9a5]/70 liquid-glass sheet-enter bg-white/[0.04] p-6 shadow-[0_-10px_50px_rgba(52,217,165,0.55),0_0_25px_rgba(212,175,95,0.35),inset_0_1px_0_rgba(255,255,255,0.6)]  will-change-transform"
             style={{ transform: `translateY(${dragY}px)` }} onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-4 h-1.5 w-14 cursor-grab touch-none rounded-full bg-white/50"
               onTouchStart={(e) => { (e.target as any)._y = e.touches[0].clientY; }}
