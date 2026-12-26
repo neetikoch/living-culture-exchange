@@ -25,13 +25,13 @@ export default function ProfileStats({ uid, stories, follows }: { uid: string; s
 
   const scrollToStories = () => document.getElementById("stories")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const card = "liquid-glass neon-card flex flex-col items-center px-2 py-4";
-  const num = "gold-text font-display text-3xl leading-none sm:text-4xl";
-  const label = "mt-2 text-[10px] uppercase tracking-[0.25em] text-glow";
+  const card = "liquid-glass neon-card flex items-center gap-2 !rounded-full px-4 py-2";
+  const num = "gold-text font-display text-xl leading-none";
+  const label = "text-[11px] uppercase tracking-[0.15em] text-glow";
 
   return (
     <>
-      <div className="mx-auto mt-7 grid w-full max-w-md grid-cols-3 gap-3">
+      <div className="mx-auto mt-6 flex w-full max-w-md flex-wrap items-center justify-center gap-2">
         <button type="button" onClick={scrollToStories} className={card} aria-label="Stories">
           <span className={num}>{stories ?? "–"}</span>
           <span className={label}>{stories === 1 ? "Story" : "Stories"}</span>
