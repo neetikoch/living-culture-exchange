@@ -73,18 +73,6 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
                 </div>
               </div>
             )}
-            {confirmComment && (
-              <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/25 px-6" onClick={(e) => e.stopPropagation()}>
-                <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
-                  <h2 className="gold-text font-display text-3xl">Delete this comment?</h2>
-                  <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
-                  <div className="mt-6 flex justify-center gap-3">
-                    <button className="btn-outline" onClick={() => setConfirmComment(null)}>Cancel</button>
-                    <button className="btn-outline neon-login" onClick={async () => { const cid = confirmComment; setConfirmComment(null); await deleteComment(cid); setComments((prev) => prev.filter((x) => x.id !== cid)); }}>Delete</button>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </article>
       )}
@@ -93,7 +81,16 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
                 <h2 className="gold-text font-display text-3xl">Comments · {comments.length}</h2>
                 <div className="mt-5 flex flex-col gap-4">
                   {comments.slice(-3).map((c) => (
-                    <div key={c.id} className="liquid-glass flex gap-3 bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
+                    <div key={c.id} className="liquid-glass relative flex gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
+                      {confirmComment === c.id && (
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
+                          <p className="font-display text-lg text-cream">Delete this comment?</p>
+                          <div className="flex justify-center gap-3">
+                            <button className="btn-outline px-4 py-1.5 text-xs" onClick={() => setConfirmComment(null)}>Cancel</button>
+                            <button className="btn-outline neon-login px-4 py-1.5 text-xs" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => prev.filter((x) => x.id !== cid)); }}>Delete</button>
+                          </div>
+                        </div>
+                      )}
                       {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-lantern">{c.name}</p>
@@ -129,8 +126,17 @@ export default function StoryClient({ id, initialStory }: { id: string; initialS
             </div>
             <div data-lenis-prevent className="mt-5 flex flex-col gap-4 overflow-y-auto overscroll-contain pr-1">
               {comments.map((c) => (
-                <div key={c.id} className="liquid-glass flex gap-3 bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
-                  {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
+                <div key={c.id} className="liquid-glass relative flex gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
+                  {confirmComment === c.id && (
+                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
+                          <p className="font-display text-lg text-cream">Delete this comment?</p>
+                          <div className="flex justify-center gap-3">
+                            <button className="btn-outline px-4 py-1.5 text-xs" onClick={() => setConfirmComment(null)}>Cancel</button>
+                            <button className="btn-outline neon-login px-4 py-1.5 text-xs" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => prev.filter((x) => x.id !== cid)); }}>Delete</button>
+                          </div>
+                        </div>
+                      )}
+                      {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
                   <div className="min-w-0 flex-1"><p className="text-sm text-lantern">{c.name}</p><p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p></div>
                   {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); setConfirmComment(c.id); }}>Delete</button>}
                 </div>
