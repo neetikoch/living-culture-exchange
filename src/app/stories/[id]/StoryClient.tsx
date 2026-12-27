@@ -97,7 +97,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
         </article>
       )}
       {story && story.authorId && (
-              <div className={`liquid-glass relative mx-auto mt-8 max-w-3xl p-6 transition-all duration-500 ease-out md:p-10 ${expanded ? "" : "cursor-pointer"}`} onClick={() => { if (!expanded) setExpanded(true); }}>
+              <div data-no-nav-toggle className={`liquid-glass relative mx-auto mt-8 max-w-3xl p-6 transition-all duration-500 ease-out md:p-10 ${expanded ? "" : "cursor-pointer"}`} onClick={() => { if (!expanded) setExpanded(true); }}>
                 <div className="flex items-center justify-between">
                   <h2 className="gold-text font-display text-3xl">Comments{comments ? ` · ${comments.length}` : ""}</h2>
                   {expanded && <button aria-label="Close comments" className="btn-outline px-4" onClick={(e) => { e.stopPropagation(); setExpanded(false); }}>✕</button>}
