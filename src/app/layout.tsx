@@ -59,6 +59,7 @@ export default function RootLayout({
           <p className="mt-2 text-xs text-cream/60">Every village has a story.</p>
           <nav className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em]">
             <a href="/stories" className="btn-outline px-3 py-1.5">Stories</a>
+            <a href="/events" className="btn-outline px-3 py-1.5">Events</a>
             <a href="/people" className="btn-outline px-3 py-1.5">Find People</a>
             <a href="/write" className="btn-outline px-3 py-1.5">Write Your Story</a>
             <a href="/about" className="btn-outline px-3 py-1.5">About</a>
