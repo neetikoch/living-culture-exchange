@@ -12,8 +12,8 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null);
   const [loves, setLoves] = useState<string[]>([]);
-  const [comments, setComments] = useState<Comment[] | null>(initialComments ?? null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [expanded, setExpanded] = useState(false); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState("");
-  useEffect(() => watchUser((u) => { setUser(u); if (u) fetchSaves(u.uid).then(setSavedIds).catch(() => {}); }), []);
+  const [comments, setComments] = useState<Comment[] | null>(initialComments ?? null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [expanded, setExpanded] = useState(false); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState(""); const [cfocus, setCfocus] = useState(false); const [myPhoto, setMyPhoto] = useState(""); const [myName, setMyName] = useState("");
+  useEffect(() => watchUser((u) => { setUser(u); if (u) { fetchSaves(u.uid).then(setSavedIds).catch(() => {}); loadProfile(u.uid).then((pr) => { setMyPhoto(pr.photo || u.photoURL || ""); setMyName(pr.name || u.displayName || ""); }).catch(() => { setMyPhoto(u.photoURL || ""); setMyName(u.displayName || ""); }); } }), []);
   useEffect(() => { if (story?.authorId) loadPublicProfile(story.authorId).then((pr) => { setAuthorPhoto(pr.photo || story.authorPhoto || ""); setAuthorUsername(pr.username || ""); }).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => setComments([])); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
   useEffect(() => {
@@ -25,8 +25,9 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
     }).catch(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+  const timeAgo = (c: Comment) => { const t = c.createdAt?.seconds ? c.createdAt.seconds * 1000 : c.createdAt?.toMillis ? c.createdAt.toMillis() : 0; if (!t) return ""; const d = Math.max(0, Date.now() - t); const m = Math.floor(d / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd > 30 ? `${Math.floor(dd / 30)}mo ago` : dd > 0 ? `${dd}d ago` : h > 0 ? `${h}h ago` : m > 0 ? `${m}m ago` : "just now"; };
   const renderComment = (c: Comment) => (
-    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-black/30 p-4 backdrop-blur-md backdrop-saturate-150">
+    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-white/[0.05] p-3 backdrop-blur-md backdrop-saturate-150">
       {confirmComment === c.id && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
           <p className="font-display text-lg text-cream">Delete this comment?</p>
@@ -36,10 +37,10 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
           </div>
         </div>
       )}
-      {c.photo ? <img src={c.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-moss text-glow">{c.name?.[0] || "?"}</span>}
+      {c.photo ? <img src={c.photo} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{c.name?.[0] || "?"}</span>}
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-lantern">{c.name}</p>
-        <p className="mt-1 whitespace-pre-wrap text-sm text-cream/85">{c.text}</p>
+        <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-[13px] font-semibold text-cream">{c.name}</span>{timeAgo(c) && <span className="text-xs text-cream/50">{timeAgo(c)}</span>}</p>
+        <p className="mt-0.5 whitespace-pre-wrap text-sm leading-relaxed text-cream/90">{c.text}</p>
       </div>
       {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); setConfirmComment(c.id); }}>Delete</button>}
     </div>
@@ -132,10 +133,18 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                   {(comments ?? []).length > 3 && <button className="text-center text-sm text-glow" onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}>{expanded ? "Show less" : `Show more · View all ${(comments ?? []).length} comments`}</button>}
                 </div>
                 {user ? (
-                  <div className="sticky bottom-24 z-20 mt-6 flex scroll-mb-36 flex-col gap-3 rounded-3xl border border-white/40 bg-black/45 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl backdrop-saturate-150">
-                    <textarea onClick={(e)=>e.stopPropagation()} rows={2} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Write a comment..." className="liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
-                    {cmsg && <p className="text-sm text-glow">{cmsg}</p>}
-                    <button className="btn-outline neon-login self-start bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const lerr = await linkError(user.uid, "comment", text); if (lerr) { setCmsg(lerr); return; } setCmsg(""); const tempId = `temp-${Date.now()}`; setComments([...(comments ?? []), { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => (prev ?? []).map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => (prev ?? []).filter((c) => c.id !== tempId)); setCtext(text); } }}>Post Comment</button>
+                  <div className="sticky bottom-24 z-20 mt-6 flex scroll-mb-36 gap-3 rounded-3xl border border-white/40 bg-black/45 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl backdrop-saturate-150" onClick={(e) => e.stopPropagation()}>
+                    {myPhoto ? <img src={myPhoto} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{myName?.[0] || user.displayName?.[0] || "?"}</span>}
+                    <div className="min-w-0 flex-1">
+                      <textarea rows={1} value={ctext} onFocus={() => { setCfocus(true); if (!expanded) setExpanded(true); }} onBlur={() => setCfocus(false)} onChange={(e) => setCtext(e.target.value)} placeholder="Add a comment..." className="w-full resize-none border-0 border-b border-white/30 bg-transparent px-0 py-1.5 text-sm normal-case tracking-normal text-cream outline-none transition-colors placeholder:text-cream/50 focus:border-glow" />
+                      {cmsg && <p className="mt-2 text-sm text-glow">{cmsg}</p>}
+                      {(cfocus || ctext) && (
+                        <div className="mt-2 flex items-center justify-end gap-2">
+                          <button className="rounded-full px-4 py-2 text-sm font-medium text-cream transition hover:bg-white/10" onMouseDown={(e) => e.preventDefault()} onClick={() => { setCtext(""); setCmsg(""); setCfocus(false); (document.activeElement as HTMLElement)?.blur(); }}>Cancel</button>
+                          <button disabled={!ctext.trim()} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${ctext.trim() ? "bg-glow text-black hover:brightness-110" : "cursor-not-allowed bg-white/10 text-cream/40"}`} onMouseDown={(e) => e.preventDefault()} onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const lerr = await linkError(user.uid, "comment", text); if (lerr) { setCmsg(lerr); return; } setCmsg(""); const tempId = `temp-${Date.now()}`; setComments([...(comments ?? []), { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => (prev ?? []).map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => (prev ?? []).filter((c) => c.id !== tempId)); setCtext(text); } }}>Comment</button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ) : <a href="/login" onClick={(e) => e.stopPropagation()} className="btn-outline sticky bottom-24 z-20 mt-6 block w-fit bg-black/45 backdrop-blur-xl">Login to comment</a>}
               </div>
