@@ -20,8 +20,8 @@ export default function EditProfilePage() {
   }), []);
   const pick = async (f: File | undefined) => {
     if (!f || !user) return;
-    if (!f.type.startsWith("image/") && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)) {
-      setPhotoState("error"); setMsg("That file is not a picture. Please choose a JPG or PNG photo."); return;
+    if (!f.type.startsWith("image/") && !/\.(jpe?g|png|webp|gif|avif|bmp|heic|heif|jfif|tiff?)$/i.test(f.name)) {
+      setPhotoState("error"); setMsg("That file is not a picture. Please choose a photo from your gallery."); return;
     }
     pickedPhoto.current = true;
     setPhotoState("saving"); setMsg("Uploading profile picture...");
@@ -40,7 +40,9 @@ export default function EditProfilePage() {
     } catch (e) {
       console.error("Profile picture upload failed:", e);
       setPhotoState("error");
-      setMsg("Profile picture could not be uploaded. Please try a JPG or PNG photo.");
+      setMsg(e instanceof Error && e.message === "photo too large"
+        ? "That photo is too large. Please choose a smaller photo."
+        : "Profile picture could not be uploaded. Please try another photo.");
     }
   };
   const suggest = async (forName?: string, forVillage?: string) => {
@@ -82,7 +84,7 @@ export default function EditProfilePage() {
               {photoState === "saved" && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-lantern/80 bg-black/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-lantern shadow-[0_0_20px_rgba(212,175,95,0.55)]">✓ Saved</span>}
             </div>
             <label className={`btn-outline bg-black/40 ${photoState === "saving" ? "pointer-events-none opacity-70" : "cursor-pointer"}`}>{photoState === "saving" ? "Uploading..." : "Upload Profile Picture"}
-              <input type="file" accept="image/*" className="hidden" disabled={photoState === "saving"} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; pick(f); }} />
+              <input type="file" accept="image/*,.heic,.heif,.avif,.bmp,.jfif" className="hidden" disabled={photoState === "saving"} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; pick(f); }} />
             </label>
           </div>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Name</span><input className={`${input} w-full`} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} /></label>

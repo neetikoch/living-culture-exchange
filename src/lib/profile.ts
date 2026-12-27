@@ -1,5 +1,5 @@
 import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp } from "firebase/firestore";
-import { db } from "./firebase";
+import { db, auth } from "./firebase";
 export type Profile = { name?: string; village?: string; district?: string; bio?: string; photo?: string; cover?: string; username?: string; joinedAt?: number };
 export const RESERVED_USERNAMES = ["admin","administrator","support","help","official","moderator","mod","system","root","culture","livingcultureexchange","living_culture_exchange"];
 export function cleanUsername(u: string): string {
@@ -99,7 +99,7 @@ export async function loadAllProfiles(): Promise<Record<string, Profile>> {
     return out;
   } catch { return {}; }
 }
-export async function compressAvatar(file: File): Promise<string> {
+async function compressAvatarLocal(file: File): Promise<string> {
   // createImageBitmap decodes phone photos (and applies EXIF rotation)
   // more reliably than <img>; fall back to Image for older browsers.
   let bmp: ImageBitmap | null = null;
@@ -132,6 +132,28 @@ export async function compressAvatar(file: File): Promise<string> {
   } finally {
     if (bmp) bmp.close();
     if (url) URL.revokeObjectURL(url);
+  }
+}
+
+// All common photo formats work: JPG, PNG, WebP, GIF, AVIF, BMP, HEIC,
+// HEIF. The browser decodes most itself; when it cannot (HEIC/HEIF on
+// Android Chrome, some AVIF/BMP), the original goes to /api/avatar, which
+// converts it server-side and returns the same 400x400 JPEG data URL.
+export async function compressAvatar(file: File): Promise<string> {
+  try {
+    return await compressAvatarLocal(file);
+  } catch {
+    const form = new FormData();
+    form.append("file", file, file.name || "photo");
+    const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : "";
+    const res = await fetch("/api/avatar", {
+      method: "POST",
+      body: form,
+      headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.dataUrl) throw new Error(j.error || "unreadable-image");
+    return j.dataUrl as string;
   }
 }
 
