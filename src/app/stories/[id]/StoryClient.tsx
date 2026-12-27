@@ -27,7 +27,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   }, [id]);
   const timeAgo = (c: Comment) => { const t = c.createdAt?.seconds ? c.createdAt.seconds * 1000 : c.createdAt?.toMillis ? c.createdAt.toMillis() : 0; if (!t) return ""; const d = Math.max(0, Date.now() - t); const m = Math.floor(d / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd > 30 ? `${Math.floor(dd / 30)}mo ago` : dd > 0 ? `${dd}d ago` : h > 0 ? `${h}h ago` : m > 0 ? `${m}m ago` : "just now"; };
   const renderComment = (c: Comment) => (
-    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-white/[0.05] p-2.5 backdrop-blur-md backdrop-saturate-150">
+    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-2.5 overflow-hidden bg-white/[0.04] p-2 backdrop-blur-md backdrop-saturate-150">
       {confirmComment === c.id && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
           <p className="font-display text-lg text-cream">Delete this comment?</p>
@@ -37,10 +37,10 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
           </div>
         </div>
       )}
-      {c.photo ? <img src={c.photo} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{c.name?.[0] || "?"}</span>}
+      {c.photo ? <img src={c.photo} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" /> : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{c.name?.[0] || "?"}</span>}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-[13px] font-semibold text-cream">{c.name}</span>{timeAgo(c) && <span className="text-xs text-cream/50">{timeAgo(c)}</span>}</p>
-        <p className="mt-0.5 whitespace-pre-wrap text-sm leading-relaxed text-cream/90">{c.text}</p>
+        <p className="mt-0.5 whitespace-pre-wrap text-sm leading-snug text-cream/90">{c.text}</p>
       </div>
       {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); setConfirmComment(c.id); }}>Delete</button>}
     </div>
