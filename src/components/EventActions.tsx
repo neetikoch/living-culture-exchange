@@ -36,7 +36,7 @@ export default function EventActions({ event }: { event: VillageEvent }) {
     const cur = uids ?? [];
     const next = mine ? cur.filter((x) => x !== user.uid) : [...cur, user.uid];
     setUids(next); // optimistic
-    try { await toggleEventInterest(event.id, user.uid, mine); }
+    try { await toggleEventInterest(event.id, user.uid, mine, user.email); }
     catch (e: any) {
       setUids(cur); // rollback
       setMsg(String(e?.code || "").includes("permission-denied")

@@ -80,7 +80,7 @@ export default function HeaderLogin() {
   useEffect(() => {
     if (!user?.uid || remindedFor.current === user.uid) return;
     remindedFor.current = user.uid;
-    checkEventReminders(user.uid);
+    checkEventReminders(user.uid, user.email);
   }, [user?.uid]);
   // Live unread notifications for the bell badge; toast on a new one.
   useEffect(() => {

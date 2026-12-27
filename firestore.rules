@@ -161,6 +161,27 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // ---- Event reminder emails (private; never public) ----------------
+    // reminderEmails/{uid} -> {uid, email, updatedAt}. Only the owner
+    // may write/read their own; only admin may list. The daily email
+    // cron reads these with a service account (bypasses rules).
+    match /reminderEmails/{uid} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create, update: if notBlocked() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','email','updatedAt'])
+        && request.resource.data.uid == uid
+        && nonEmptyStr(request.resource.data.email, 200)
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    // Email reminder dedupe log: written by the cron service account
+    // only; clients get nothing, admin may inspect.
+    match /emailReminders/{reminderId} {
+      allow read, write: if isAdmin();
+    }
+
     // ---- Profiles ------------------------------------------------------
     match /profiles/{uid} {
       allow read: if true;

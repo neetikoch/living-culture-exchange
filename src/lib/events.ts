@@ -82,14 +82,26 @@ export async function fetchEventInterests(eventId: string): Promise<string[]> {
   const snap = await getDocs(query(collection(db, "eventInterests"), where("eventId", "==", eventId)));
   return snap.docs.map((d) => (d.data() as any).uid as string);
 }
-export async function toggleEventInterest(eventId: string, uid: string, interested: boolean) {
+export async function toggleEventInterest(eventId: string, uid: string, interested: boolean, email?: string | null) {
   if (!db) throw new Error("not connected");
   const ref = doc(db, "eventInterests", `${eventId}_${uid}`);
   if (interested) await deleteDoc(ref);
   else {
     if (await isBlocked(uid)) throw new Error("blocked");
     await setDoc(ref, { eventId, uid, createdAt: serverTimestamp() });
+    // Email reminder: keep the login email in a PRIVATE doc (rules:
+    // only the owner/admin can read it, never public) so the daily
+    // cron can mail a reminder the day before the event.
+    saveReminderEmail(uid, email).catch(() => {});
   }
+}
+// Private login-email store for event reminder emails. Written only by
+// the owner; read only by owner/admin (see firestore.rules). Silently
+// does nothing until the updated rules are published.
+export async function saveReminderEmail(uid: string, email?: string | null) {
+  if (!db || !uid || !email || !email.includes("@")) return;
+  await setDoc(doc(db, "reminderEmails", uid),
+    { uid, email: email.slice(0, 200), updatedAt: serverTimestamp() }, { merge: true });
 }
 
 // Step 5 (boss, 2026-12-28): reminder the day before an event.
@@ -103,7 +115,8 @@ export function dhakaTomorrow(): string {
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
-export async function checkEventReminders(uid: string) {
+export async function checkEventReminders(uid: string, email?: string | null) {
+  saveReminderEmail(uid, email).catch(() => {});
   if (!db || !uid) return;
   try {
     if (await isBlocked(uid)) return;
