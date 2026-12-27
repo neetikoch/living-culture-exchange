@@ -6,6 +6,7 @@ import { loadProfile, ensureProfile } from "@/lib/profile";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
+  const [profileReady, setProfileReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [reportCount, setReportCount] = useState(0);
   const [errorCount, setErrorCount] = useState(0);
@@ -17,22 +18,32 @@ export default function HeaderLogin() {
   const prevUnread = useRef<number | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
   const prevReports = useRef<number | null>(null);
+  const cacheProfile = (uid: string, pr: any) => {
+    try {
+      const prev = JSON.parse(localStorage.getItem("lce-user") || "null") || {};
+      if (prev.uid === uid) localStorage.setItem("lce-user", JSON.stringify({ ...prev, profileName: pr?.name || "", profilePhoto: pr?.photo || "" }));
+    } catch {}
+  };
   useEffect(() => {
     // Show the last signed-in name/bell instantly instead of "···" while
     // Firebase Auth wakes up; the real auth state replaces it right after.
     try {
       const cached = JSON.parse(localStorage.getItem("lce-user") || "null");
-      if (cached?.uid) { setUser(cached); loadProfile(cached.uid).then(setSaved).catch(() => {}); }
+      if (cached?.uid) {
+        setUser(cached);
+        if (cached.profileName) { setSaved({ name: cached.profileName, photo: cached.profilePhoto || cached.photoURL || "" }); setProfileReady(true); }
+        loadProfile(cached.uid).then((pr) => { setSaved(pr); setProfileReady(true); cacheProfile(cached.uid, pr); }).catch(() => setProfileReady(true));
+      }
     } catch {}
     return watchUser((u) => {
       setUser(u);
       if (u) {
-        try { localStorage.setItem("lce-user", JSON.stringify({ uid: u.uid, displayName: u.displayName, photoURL: u.photoURL })); } catch {}
+        try { const prev = JSON.parse(localStorage.getItem("lce-user") || "null") || {}; localStorage.setItem("lce-user", JSON.stringify({ ...(prev.uid === u.uid ? prev : {}), uid: u.uid, displayName: u.displayName, photoURL: u.photoURL })); } catch {}
         ensureProfile(u.uid, u.displayName, u.photoURL);
-        loadProfile(u.uid).then(setSaved);
+        loadProfile(u.uid).then((pr) => { setSaved(pr); setProfileReady(true); cacheProfile(u.uid, pr); }).catch(() => setProfileReady(true));
       } else {
         try { localStorage.removeItem("lce-user"); } catch {}
-        setSaved({});
+        setSaved({}); setProfileReady(false);
       }
     });
   }, []);
@@ -89,6 +100,10 @@ export default function HeaderLogin() {
       <a href="/login" className="btn-outline neon-login whitespace-nowrap px-2.5 py-1">Login</a>
     </span>
   );
+  const emailLike = (v?: string | null) => !v || v.includes("@") || (!!user.email && v === user.email.split("@")[0]);
+  const profileName = !emailLike(saved.name) ? saved.name : "";
+  const fallbackName = !emailLike(user.displayName) ? user.displayName : "";
+  const shownName = profileName || (profileReady ? (fallbackName || "Profile") : "");
   const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/25 px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 backdrop-blur-md hover:bg-white/10";
   return (
     <span ref={ref} className="login-box relative flex shrink-0 items-center gap-1.5 md:gap-2">
@@ -97,8 +112,8 @@ export default function HeaderLogin() {
         {unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-lantern px-1 text-[10px] font-bold tracking-normal text-forest shadow-[0_0_10px_rgba(212,175,95,0.9)]">{unread > 99 ? "99+" : unread}</span>}
       </a>
       <button onClick={() => setOpen(!open)} className="btn-outline neon-login relative !flex !flex-row items-center gap-1 whitespace-nowrap px-2 py-1 text-[8px] tracking-[0.08em] md:gap-2.5 md:px-4 md:py-2 md:text-[9px] md:tracking-[0.18em]">
-        {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-[18px] w-[18px] shrink-0 rounded-full object-cover ring-1 ring-lantern md:h-6 md:w-6" />}
-        {(saved.name || user.displayName || "Profile").split(" ")[0]} ▾
+        {(saved.photo || user.photoURL) ? <img src={saved.photo || user.photoURL} alt="" className="h-[18px] w-[18px] shrink-0 rounded-full object-cover ring-1 ring-lantern md:h-6 md:w-6" /> : !shownName && <span aria-hidden="true" className="h-[18px] w-[18px] shrink-0 animate-pulse rounded-full bg-white/25 ring-1 ring-lantern/50 md:h-6 md:w-6" />}
+        {shownName ? <>{shownName.split(" ")[0]} ▾</> : <span aria-label="Loading profile" className="inline-block h-2 w-10 animate-pulse rounded-full bg-white/30 md:w-12" />}
         {user.uid === ADMIN_UID && reportCount + errorCount > 0 && <span aria-label={`${reportCount} reports, ${errorCount} site problems`} className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-lantern shadow-[0_0_10px_rgba(212,175,95,0.9)] ring-2 ring-forest" />}
       </button>
       {notifToast && (
@@ -121,7 +136,7 @@ export default function HeaderLogin() {
       {open && (
         <span className="absolute right-0 top-[calc(100%+10px)] z-50 block w-56 rounded-2xl border border-white/50 bg-black/30 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
           <span className="block px-4 pb-2 pt-2">
-            <span className="block font-display text-base normal-case tracking-normal text-lantern">{saved.name || user.displayName}</span>
+            <span className="block font-display text-base normal-case tracking-normal text-lantern">{shownName || <span aria-label="Loading profile" className="inline-block h-3 w-24 animate-pulse rounded-full bg-white/25" />}</span>
             {saved.username && <span className="block text-[11px] normal-case tracking-normal text-glow">@{saved.username}</span>}
           </span>
           <a className={item} href="/profile">My Profile</a>
