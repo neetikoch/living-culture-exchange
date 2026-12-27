@@ -6,6 +6,7 @@ import { ADMIN_UID } from "@/lib/posts";
 import PhotoPicker from "@/components/PhotoPicker";
 import {
   VillageEvent, fetchEvents, createEvent, updateEvent, deleteEvent, eventStatus,
+  prettyEventDate, prettyEventTime, eventStatusClass,
 } from "@/lib/events";
 
 // Step 2 (boss, 2026-12-27): event posting. Logged-in users announce a
@@ -18,17 +19,6 @@ const label = "mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text
 const menuBtn =
   "block min-h-0 w-fit rounded-lg border border-white/60 bg-white/15 px-2.5 py-1 text-sm leading-tight normal-case tracking-normal text-cream shadow-[0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/25";
 
-function prettyDate(date: string) {
-  const d = new Date(`${date}T00:00:00`);
-  return isNaN(d.getTime()) ? date : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
-}
-function prettyTime(t: string) {
-  if (!t) return "";
-  const [h, m] = t.split(":").map(Number);
-  if (isNaN(h)) return t;
-  const suffix = h >= 12 ? "PM" : "AM";
-  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${suffix}`;
-}
 function errText(e: any) {
   const code = String(e?.code || "");
   if (code.includes("permission-denied"))
@@ -241,9 +231,7 @@ export default function EventsClient() {
                   )}
                   <div className="mt-4 flex items-start justify-between gap-2">
                     <span className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${
-                      status === "Event Day" ? "border-glow/80 bg-glow/20 text-glow"
-                      : status === "Event Ended" ? "border-white/30 bg-black/30 text-cream/60"
-                      : "border-lantern/70 bg-black/30 text-lantern"}`}>{status}</span>
+eventStatusClass(status)}`}>{status}</span>
                     {(mine || isAdmin) && (
                       <div className="relative">
                         <button aria-label="More options" onClick={() => setMenuId(menuId === e.id ? "" : e.id)}
@@ -259,8 +247,8 @@ export default function EventsClient() {
                   </div>
                   <h3 className="mt-3 font-display text-2xl leading-snug text-cream">{e.title}</h3>
                   <p className="mt-2 text-sm text-lantern">
-                    {prettyDate(e.date)}
-                    {e.startTime && <> · {prettyTime(e.startTime)}{e.endTime && <> – {prettyTime(e.endTime)}</>}</>}
+                    {prettyEventDate(e.date)}
+                    {e.startTime && <> · {prettyEventTime(e.startTime)}{e.endTime && <> – {prettyEventTime(e.endTime)}</>}</>}
                   </p>
                   {(e.place || e.village || e.district) && (
                     <p className="mt-1 text-sm text-cream/85">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>

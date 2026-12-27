@@ -19,6 +19,22 @@ export function eventStatus(date: string): "Upcoming" | "Event Day" | "Event End
   const today = dhakaToday();
   return date > today ? "Upcoming" : date === today ? "Event Day" : "Event Ended";
 }
+export function prettyEventDate(date: string) {
+  const d = new Date(`${date}T00:00:00`);
+  return isNaN(d.getTime()) ? date : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+}
+export function prettyEventTime(t: string) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  const suffix = h >= 12 ? "PM" : "AM";
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${suffix}`;
+}
+export function eventStatusClass(status: string) {
+  return status === "Event Day" ? "border-glow/80 bg-glow/20 text-glow"
+    : status === "Event Ended" ? "border-white/30 bg-black/30 text-cream/60"
+    : "border-lantern/70 bg-black/30 text-lantern";
+}
 export async function fetchEvents(): Promise<VillageEvent[]> {
   if (!db) return [];
   const snap = await getDocs(query(collection(db, "events"), limit(100)));

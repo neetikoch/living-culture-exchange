@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import StoryCards from "@/components/StoryCards";
+import HomeEvents from "@/components/HomeEvents";
 import { fetchInitialStories } from "@/lib/seo";
 
 export default async function Home() {
@@ -32,6 +33,8 @@ export default async function Home() {
           </a>
         ))}
       </section>
+
+      <HomeEvents />
 
       <section className="mx-auto max-w-7xl px-6 pb-28">
         <h2 className="gold-text neon-heading mb-8 font-display text-4xl">Latest Stories</h2>
