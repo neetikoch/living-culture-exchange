@@ -91,13 +91,13 @@ export default function HeaderLogin() {
   );
   const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/25 px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 backdrop-blur-md hover:bg-white/10";
   return (
-    <span ref={ref} className="login-box relative flex shrink-0 items-center gap-2">
-      <a href="/notifications" aria-label={unread > 0 ? `${unread} unread notifications` : "Notifications"} className="btn-outline neon-login relative !flex items-center justify-center px-3 py-2">
+    <span ref={ref} className="login-box relative flex shrink-0 items-center gap-1.5 md:gap-2">
+      <a href="/notifications" aria-label={unread > 0 ? `${unread} unread notifications` : "Notifications"} className="btn-outline neon-login relative !flex items-center justify-center px-1.5 py-1 md:px-3 md:py-2">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
         {unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-lantern px-1 text-[10px] font-bold tracking-normal text-forest shadow-[0_0_10px_rgba(212,175,95,0.9)]">{unread > 99 ? "99+" : unread}</span>}
       </a>
-      <button onClick={() => setOpen(!open)} className="btn-outline neon-login relative !flex !flex-row items-center gap-2.5 whitespace-nowrap px-4 py-2">
-        {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-lantern" />}
+      <button onClick={() => setOpen(!open)} className="btn-outline neon-login relative !flex !flex-row items-center gap-1 whitespace-nowrap px-2 py-1 text-[8px] tracking-[0.08em] md:gap-2.5 md:px-4 md:py-2 md:text-[9px] md:tracking-[0.18em]">
+        {(saved.photo || user.photoURL) && <img src={saved.photo || user.photoURL} alt="" className="h-[18px] w-[18px] shrink-0 rounded-full object-cover ring-1 ring-lantern md:h-6 md:w-6" />}
         {(saved.name || user.displayName || "Profile").split(" ")[0]} ▾
         {user.uid === ADMIN_UID && reportCount + errorCount > 0 && <span aria-label={`${reportCount} reports, ${errorCount} site problems`} className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-lantern shadow-[0_0_10px_rgba(212,175,95,0.9)] ring-2 ring-forest" />}
       </button>
