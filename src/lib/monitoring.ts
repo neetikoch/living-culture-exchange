@@ -9,11 +9,11 @@ const MAX_PER_SESSION = 5;
 let sent = 0;
 const seen = new Set<string>();
 
-export function logSiteIssue(type: "error" | "slow", rawMessage: string) {
+export function logSiteIssue(type: "error" | "slow", rawMessage: string, force = false) {
   try {
     if (!db || sent >= MAX_PER_SESSION) return;
     const message = String(rawMessage || "Unknown error").slice(0, 500);
-    if (!message || /ResizeObserver loop|permission-denied|Missing or insufficient permissions/i.test(message)) return;
+    if (!message || (!force && /ResizeObserver loop|permission-denied|Missing or insufficient permissions/i.test(message))) return;
     const key = `${type}:${message}`;
     if (seen.has(key)) return;
     seen.add(key);

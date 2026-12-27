@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { loadProfile, saveProfile, compressAvatar, usernameTaken } from "@/lib/profile";
+import { logSiteIssue } from "@/lib/monitoring";
 export default function EditProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
@@ -37,8 +38,9 @@ export default function EditProfilePage() {
       window.dispatchEvent(new CustomEvent("lce-profile-photo", { detail: dataUrl }));
       setPhotoState("saved"); setMsg("Profile picture saved.");
       setTimeout(() => setPhotoState((v) => (v === "saved" ? "idle" : v)), 4000);
-    } catch (e) {
+    } catch (e: any) {
       console.error("Profile picture upload failed:", e);
+      logSiteIssue("error", `profile-photo upload failed: ${e?.code || ""} ${e?.message || e}`, true);
       setPhotoState("error");
       setMsg(e instanceof Error && e.message === "photo too large"
         ? "That photo is too large. Please choose a smaller photo."

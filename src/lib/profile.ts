@@ -27,8 +27,27 @@ export async function loadPublicProfile(uid: string): Promise<Profile> {
 export async function saveProfile(uid: string, p: Profile) {
   if (!db) throw new Error("not connected");
   const firestore = db;
-  // No username in this save: plain merge, nothing to claim.
+  // No username in this save: plain merge. But rules validate the whole
+  // resulting profile doc, including an existing username: a legacy
+  // profile whose username predates claim docs (e.g. boss's
+  // demo1_stories) has no usernames/{name} claim, so get() in the rule
+  // errors and every update — even photo-only — is denied. Claim the
+  // existing username first when it is still unclaimed and ours.
   if (!("username" in p)) {
+    try {
+      const existing = await getDoc(doc(firestore, "profiles", uid));
+      const existingUsername = cleanUsername((existing.data() as Profile | undefined)?.username || "");
+      if (existingUsername && !RESERVED_USERNAMES.includes(existingUsername)) {
+        const claimRef = doc(firestore, "usernames", existingUsername);
+        const claimSnap = await getDoc(claimRef);
+        if (!claimSnap.exists()) {
+          const legacy = await getDocs(query(collection(firestore, "profiles"), where("username", "==", existingUsername)));
+          if (!legacy.docs.some((d) => d.id !== uid)) {
+            await setDoc(claimRef, { uid, createdAt: serverTimestamp() });
+          }
+        }
+      }
+    } catch { /* fall through: the save below surfaces any real error */ }
     await setDoc(doc(firestore, "profiles", uid), p, { merge: true });
     try { const prev = JSON.parse(localStorage.getItem(`profile-${uid}`) || "{}"); localStorage.setItem(`profile-${uid}`, JSON.stringify({ ...prev, ...p })); } catch {}
     return;

@@ -108,7 +108,14 @@ service cloud.firestore {
         // user (client creates the claim first, then saves the profile).
         && (!('username' in request.resource.data)
             || request.resource.data.username == ''
+            // Unchanged legacy username (predates claim docs) stays valid
+            // on unrelated updates like a photo change; the client also
+            // creates the missing claim before saving.
+            || (resource != null
+                && 'username' in resource.data
+                && request.resource.data.username == resource.data.username)
             || (validUsername(request.resource.data.username)
+                && exists(/databases/$(database)/documents/usernames/$(request.resource.data.username))
                 && get(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == request.auth.uid))
         && (!('joinedAt' in request.resource.data)
             || request.resource.data.joinedAt is number);
