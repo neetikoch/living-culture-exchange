@@ -27,7 +27,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   }, [id]);
   const timeAgo = (c: Comment) => { const t = c.createdAt?.seconds ? c.createdAt.seconds * 1000 : c.createdAt?.toMillis ? c.createdAt.toMillis() : 0; if (!t) return ""; const d = Math.max(0, Date.now() - t); const m = Math.floor(d / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd > 30 ? `${Math.floor(dd / 30)}mo ago` : dd > 0 ? `${dd}d ago` : h > 0 ? `${h}h ago` : m > 0 ? `${m}m ago` : "just now"; };
   const renderComment = (c: Comment) => (
-    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-white/[0.05] p-3 backdrop-blur-md backdrop-saturate-150">
+    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-3 overflow-hidden bg-white/[0.05] p-2.5 backdrop-blur-md backdrop-saturate-150">
       {confirmComment === c.id && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
           <p className="font-display text-lg text-cream">Delete this comment?</p>
@@ -113,16 +113,16 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
         </article>
       )}
       {story && story.authorId && (
-              <div ref={commentBoxRef} data-no-nav-toggle className={`liquid-glass relative mx-auto mt-8 max-w-3xl scroll-mt-24 p-6 transition-all duration-500 ease-out md:p-10 ${expanded ? "" : "cursor-pointer"}`} style={{ transform: "none" }} onClick={() => { if (!expanded) setExpanded(true); }}>
+              <div ref={commentBoxRef} data-no-nav-toggle className={`liquid-glass relative mx-auto mt-8 max-w-3xl scroll-mt-24 p-4 transition-all sm:p-6 duration-500 ease-out md:p-10 ${expanded ? "" : "cursor-pointer"}`} style={{ transform: "none" }} onClick={() => { if (!expanded) setExpanded(true); }}>
                 <div className="flex items-center justify-between">
                   <h2 className="gold-text font-display text-3xl">Comments{comments ? ` · ${comments.length}` : ""}</h2>
                   {expanded && <button aria-label="Close comments" className="btn-outline px-4" onClick={(e) => { e.stopPropagation(); setExpanded(false); }}>✕</button>}
                 </div>
-                <div ref={commentListRef} data-lenis-prevent className={`mt-5 flex touch-pan-y flex-col gap-4 overscroll-auto pr-1 transition-[max-height] duration-500 ease-out [-webkit-overflow-scrolling:touch] ${expanded ? "max-h-[45dvh] overflow-y-auto md:max-h-[55dvh]" : "max-h-none overflow-visible"}`}>
+                <div ref={commentListRef} data-lenis-prevent className={`mt-4 flex touch-pan-y flex-col gap-3 overscroll-auto pr-1 transition-[max-height] duration-500 ease-out [-webkit-overflow-scrolling:touch] ${expanded ? "max-h-[65dvh] overflow-y-auto md:max-h-[70dvh]" : "max-h-none overflow-visible"}`}>
                   {comments === null && [0,1,2].map((i) => (<div key={i} className="liquid-glass flex animate-pulse gap-3 bg-black/30 p-4"><div className="h-11 w-11 shrink-0 rounded-full bg-white/15" /><div className="flex-1 space-y-2"><div className="h-3 w-24 rounded bg-white/20" /><div className="h-3 w-3/4 rounded bg-white/10" /></div></div>))}
                   {olderComments.length > 0 && (
                     <div aria-hidden={!expanded} className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${expanded ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"}`}>
-                      <div className="flex min-h-0 flex-col gap-4 overflow-hidden">
+                      <div className="flex min-h-0 flex-col gap-3 overflow-hidden">
                         {olderComments.map(renderComment)}
                         <div aria-hidden className="h-0 shrink-0" />
                       </div>
