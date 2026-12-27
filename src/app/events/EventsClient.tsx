@@ -1,27 +1,133 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { watchUser } from "@/lib/firebase";
+import { loadProfile } from "@/lib/profile";
+import { ADMIN_UID } from "@/lib/posts";
+import PhotoPicker from "@/components/PhotoPicker";
+import {
+  VillageEvent, fetchEvents, createEvent, updateEvent, deleteEvent, eventStatus,
+} from "@/lib/events";
 
-// Step 1 (boss, 2026-12-27): Events page shell with the chosen
-// culture-mix background photo, clear liquid glass, skeleton loading
-// only (no empty-text flash), then the empty state. Event posting,
-// interested, reminder and auto-delete come in later steps.
+// Step 2 (boss, 2026-12-27): event posting. Logged-in users announce a
+// village programme before it happens (photo, date, time, place...).
+// Status by Bangladesh date: Upcoming / Event Day / Event Ended.
+// Interested, reminder, past list and auto-delete come in later steps.
+
+const input = "liquid-glass w-full px-4 py-3 outline-none placeholder:text-cream/50 [color-scheme:dark]";
+const label = "mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern";
+const menuBtn =
+  "block min-h-0 w-fit rounded-lg border border-white/60 bg-white/15 px-2.5 py-1 text-sm leading-tight normal-case tracking-normal text-cream shadow-[0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/25";
+
+function prettyDate(date: string) {
+  const d = new Date(`${date}T00:00:00`);
+  return isNaN(d.getTime()) ? date : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+}
+function prettyTime(t: string) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  if (isNaN(h)) return t;
+  const suffix = h >= 12 ? "PM" : "AM";
+  return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${suffix}`;
+}
+function errText(e: any) {
+  const code = String(e?.code || "");
+  if (code.includes("permission-denied"))
+    return "Could not save. Event permission is not switched on yet — please tell the admin to publish the new rules.";
+  if (e?.message === "blocked") return "You are blocked from posting.";
+  if (e?.message === "limit") return "Daily limit is 5 events. Try again later.";
+  if (/link/i.test(e?.message || "")) return e.message;
+  return "Could not save the event. Please try again.";
+}
+
 export default function EventsClient() {
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 800);
-    return () => clearTimeout(t);
+  const [user, setUser] = useState<any>(undefined);
+  const [events, setEvents] = useState<VillageEvent[] | null>(null);
+  const [loadErr, setLoadErr] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [needLogin, setNeedLogin] = useState(false);
+  const [editingId, setEditingId] = useState("");
+  const [menuId, setMenuId] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const requestId = useRef("");
+
+  const [title, setTitle] = useState(""); const [photo, setPhoto] = useState("");
+  const [date, setDate] = useState(""); const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState(""); const [place, setPlace] = useState("");
+  const [village, setVillage] = useState(""); const [district, setDistrict] = useState("");
+  const [organizer, setOrganizer] = useState(""); const [freeEntry, setFreeEntry] = useState(true);
+  const [entryText, setEntryText] = useState(""); const [description, setDescription] = useState("");
+
+  useEffect(() => watchUser(setUser), []);
+  const load = useCallback(async () => {
+    try { setEvents(await fetchEvents()); setLoadErr(""); }
+    catch (e: any) {
+      setEvents([]);
+      setLoadErr(String(e?.code || "").includes("permission-denied")
+        ? "Events permission is not switched on yet — please tell the admin to publish the new rules."
+        : "Events could not be loaded. Please try again.");
+    }
   }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const resetForm = () => {
+    setTitle(""); setPhoto(""); setDate(""); setStartTime(""); setEndTime("");
+    setPlace(""); setVillage(""); setDistrict(""); setOrganizer("");
+    setFreeEntry(true); setEntryText(""); setDescription("");
+    setEditingId(""); requestId.current = "";
+  };
+  const openAdd = () => {
+    setMsg("");
+    if (!user) { setNeedLogin(true); setShowForm(false); return; }
+    setNeedLogin(false); resetForm(); setShowForm(true);
+  };
+  const openEdit = (e: VillageEvent) => {
+    setMenuId(""); setMsg(""); setNeedLogin(false);
+    setEditingId(e.id); setTitle(e.title); setPhoto(e.image || ""); setDate(e.date);
+    setStartTime(e.startTime || ""); setEndTime(e.endTime || ""); setPlace(e.place || "");
+    setVillage(e.village || ""); setDistrict(e.district || ""); setOrganizer(e.organizer || "");
+    setFreeEntry(e.freeEntry !== false); setEntryText(e.entryText || ""); setDescription(e.description || "");
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const save = async () => {
+    if (busy) return;
+    if (!user) { setNeedLogin(true); return; }
+    if (!title.trim() || !date) { setMsg("Write the event name and pick the date first."); return; }
+    setBusy(true); setMsg(editingId ? "Saving..." : "Posting event...");
+    try {
+      const saved = await loadProfile(user.uid);
+      const data = {
+        title: title.trim(), image: photo, date, startTime, endTime,
+        place: place.trim(), village: village.trim(), district: district.trim(),
+        organizer: organizer.trim(), freeEntry, entryText: entryText.trim(),
+        description: description.trim(),
+        author: saved.name || user.displayName || "A Storyteller",
+        authorId: user.uid, authorPhoto: saved.photo || user.photoURL || "",
+      };
+      if (editingId) await updateEvent(editingId, data);
+      else {
+        if (!requestId.current) requestId.current = `${user.uid}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        await createEvent(data, requestId.current);
+      }
+      setMsg(editingId ? "Event saved." : "Event posted!");
+      resetForm(); setShowForm(false);
+      await load();
+    } catch (e: any) { setMsg(errText(e)); }
+    finally { setBusy(false); }
+  };
+  const remove = async (id: string) => {
+    setConfirmDeleteId(""); setMenuId("");
+    try { await deleteEvent(id); setEvents((prev) => (prev ?? []).filter((e) => e.id !== id)); }
+    catch (e: any) { setMsg(errText(e)); }
+  };
 
   return (
     <main className="relative mx-auto min-h-screen max-w-7xl px-6 pb-28 pt-32">
       {/* Background photo chosen by boss; later replaced by her video. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/events-bg.webp"
-        alt=""
-        aria-hidden="true"
-        className="fixed inset-0 -z-10 h-full w-full object-cover"
-      />
+      <img src="/events-bg.webp" alt="" aria-hidden="true" className="fixed inset-0 -z-10 h-full w-full object-cover" />
       <div className="fixed inset-0 -z-10 bg-gradient-to-b from-black/60 via-[#04100b]/55 to-black/75" />
 
       <div className="liquid-glass mx-auto max-w-2xl px-6 py-10 text-center backdrop-blur-md">
@@ -31,14 +137,73 @@ export default function EventsClient() {
           Village programmes announced before they happen — so everyone
           knows the date, time and place in advance.
         </p>
+        <button type="button" onClick={openAdd} className="btn-outline neon-login mt-7 bg-black/40">
+          Add Event
+        </button>
       </div>
 
-      <section className="mx-auto mt-14 max-w-5xl">
-        <h2 className="gold-text neon-heading mb-8 text-center font-display text-4xl">
-          Upcoming Events
-        </h2>
+      {needLogin && (
+        <div className="liquid-glass mx-auto mt-8 max-w-md bg-black/30 p-8 text-center backdrop-blur-md">
+          <p className="font-display text-2xl">Login to add an event</p>
+          <p className="mt-2 text-cream/80">Announce your village programme before the day.</p>
+          <a href="/login" className="btn-outline neon-login mt-6 inline-block bg-black/40">Continue with Google</a>
+        </div>
+      )}
 
-        {loading ? (
+      {showForm && user && (
+        <form className="liquid-glass mx-auto mt-8 flex max-w-2xl flex-col gap-4 p-6 backdrop-blur-md" onSubmit={(e) => e.preventDefault()}>
+          <h2 className="gold-text text-center font-display text-3xl">{editingId ? "Edit Event" : "Add Event"}</h2>
+          <label className="block"><span className={label}>Event Name</span>
+            <input placeholder="Event name" className={input} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+          <PhotoPicker photo={photo} setPhoto={setPhoto} />
+          <div className="grid gap-4 md:grid-cols-3">
+            <label className="block"><span className={label}>Date</span>
+              <input type="date" className={input} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+            <label className="block"><span className={label}>Start Time</span>
+              <input type="time" className={input} value={startTime} onChange={(e) => setStartTime(e.target.value)} /></label>
+            <label className="block"><span className={label}>End Time</span>
+              <input type="time" className={input} value={endTime} onChange={(e) => setEndTime(e.target.value)} /></label>
+          </div>
+          <label className="block"><span className={label}>Place</span>
+            <input placeholder="Place / venue" className={input} value={place} onChange={(e) => setPlace(e.target.value)} /></label>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="block"><span className={label}>Village</span>
+              <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
+            <label className="block"><span className={label}>District</span>
+              <input placeholder="District" className={input} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
+          </div>
+          <label className="block"><span className={label}>Organizer</span>
+            <input placeholder="Who is organizing it?" className={input} value={organizer} onChange={(e) => setOrganizer(e.target.value)} /></label>
+          <div>
+            <span className={label}>Entry</span>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setFreeEntry(true)}
+                className={`btn-outline px-4 py-2 text-xs uppercase tracking-[0.14em] ${freeEntry ? "neon-login bg-black/40" : ""}`}>Free Entry</button>
+              <button type="button" onClick={() => setFreeEntry(false)}
+                className={`btn-outline px-4 py-2 text-xs uppercase tracking-[0.14em] ${!freeEntry ? "neon-login bg-black/40" : ""}`}>Paid Entry</button>
+            </div>
+            <input placeholder={freeEntry ? "Entry note (if any)" : "Ticket price / entry details"}
+              className={`${input} mt-3`} value={entryText} onChange={(e) => setEntryText(e.target.value)} />
+          </div>
+          <label className="block"><span className={label}>Description</span>
+            <textarea rows={4} placeholder="What will happen at this programme?" className={`${input} resize-y leading-relaxed`}
+              value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+          <div className="flex items-center justify-center gap-3">
+            <button type="button" disabled={busy} onClick={save} className="btn-outline neon-login">
+              {busy ? "Saving..." : editingId ? "Save Event" : "Post Event"}
+            </button>
+            <button type="button" disabled={busy} onClick={() => { setShowForm(false); resetForm(); setMsg(""); }}
+              className="btn-outline px-4 py-2 text-xs uppercase tracking-[0.14em]">Cancel</button>
+          </div>
+          {msg && <p className="text-center text-sm text-glow">{msg}</p>}
+        </form>
+      )}
+      {!showForm && msg && <p className="mx-auto mt-6 max-w-md text-center text-sm text-glow">{msg}</p>}
+
+      <section className="mx-auto mt-14 max-w-5xl">
+        <h2 className="gold-text neon-heading mb-8 text-center font-display text-4xl">Upcoming Events</h2>
+
+        {events === null ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading events" aria-busy="true">
             {[1, 2, 3].map((i) => (
               <div key={i} className="liquid-glass overflow-hidden p-4 backdrop-blur-md">
@@ -46,20 +211,78 @@ export default function EventsClient() {
                 <span className="skeleton mt-4 block h-5 w-3/4 rounded-full" />
                 <span className="skeleton mt-3 block h-4 w-1/2 rounded-full" />
                 <span className="skeleton mt-3 block h-4 w-2/3 rounded-full" />
-                <span className="skeleton mt-5 block h-9 w-32 rounded-full" />
               </div>
             ))}
           </div>
-        ) : (
+        ) : loadErr ? (
+          <div className="liquid-glass mx-auto max-w-xl px-6 py-12 text-center backdrop-blur-md">
+            <p className="leading-relaxed text-cream/90">{loadErr}</p>
+          </div>
+        ) : events.length === 0 ? (
           <div className="liquid-glass mx-auto max-w-xl px-6 py-12 text-center backdrop-blur-md">
             <p className="font-display text-3xl text-cream">No events yet</p>
             <p className="mx-auto mt-3 max-w-sm leading-relaxed text-cream/85">
               When a village programme is announced, it will appear here
               before the day — with its date, time and place.
             </p>
-            <a href="/stories" className="btn-outline neon-login mt-7 inline-block bg-black/40">
-              Explore Stories
-            </a>
+            <button type="button" onClick={openAdd} className="btn-outline neon-login mt-7 bg-black/40">Add Event</button>
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {events.map((e) => {
+              const status = eventStatus(e.date);
+              const mine = user && e.authorId === user.uid;
+              const isAdmin = user && user.uid === ADMIN_UID;
+              return (
+                <article key={e.id} className="liquid-glass relative overflow-hidden p-4 backdrop-blur-md">
+                  {e.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={e.image} alt="" className="h-40 w-full rounded-2xl object-cover" loading="lazy" />
+                  )}
+                  <div className="mt-4 flex items-start justify-between gap-2">
+                    <span className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${
+                      status === "Event Day" ? "border-glow/80 bg-glow/20 text-glow"
+                      : status === "Event Ended" ? "border-white/30 bg-black/30 text-cream/60"
+                      : "border-lantern/70 bg-black/30 text-lantern"}`}>{status}</span>
+                    {(mine || isAdmin) && (
+                      <div className="relative">
+                        <button aria-label="More options" onClick={() => setMenuId(menuId === e.id ? "" : e.id)}
+                          className="flex h-7 w-7 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/15 p-0 text-base leading-none text-white shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">⋮</button>
+                        {menuId === e.id && (
+                          <div className="absolute right-0 top-9 z-20 flex flex-col items-end gap-1.5">
+                            {mine && <button className={menuBtn} onClick={() => openEdit(e)}>Edit</button>}
+                            <button className={menuBtn} onClick={() => { setMenuId(""); setConfirmDeleteId(e.id); }}>Delete</button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl leading-snug text-cream">{e.title}</h3>
+                  <p className="mt-2 text-sm text-lantern">
+                    {prettyDate(e.date)}
+                    {e.startTime && <> · {prettyTime(e.startTime)}{e.endTime && <> – {prettyTime(e.endTime)}</>}</>}
+                  </p>
+                  {(e.place || e.village || e.district) && (
+                    <p className="mt-1 text-sm text-cream/85">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>
+                  )}
+                  {e.organizer && <p className="mt-1 text-sm text-cream/75">Organizer: {e.organizer}</p>}
+                  <p className="mt-1 text-sm text-glow">
+                    {e.freeEntry === false ? (e.entryText || "Paid entry") : `Free entry${e.entryText ? ` · ${e.entryText}` : ""}`}
+                  </p>
+                  {e.description && <p className="mt-2 text-sm leading-relaxed text-cream/85">{e.description}</p>}
+                  <p className="mt-3 text-xs text-cream/60">by {e.author}</p>
+                  {confirmDeleteId === e.id && (
+                    <div className="mt-4 rounded-2xl border border-white/40 bg-black/40 p-3 text-center backdrop-blur-2xl">
+                      <p className="text-sm text-cream">Delete this event?</p>
+                      <div className="mt-2 flex items-center justify-center gap-2">
+                        <button className={menuBtn} onClick={() => remove(e.id)}>Delete</button>
+                        <button className={menuBtn} onClick={() => setConfirmDeleteId("")}>Cancel</button>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

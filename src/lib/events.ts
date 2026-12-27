@@ -1,0 +1,60 @@
+import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where, limit, serverTimestamp } from "firebase/firestore";
+import { db } from "./firebase";
+import { isBlocked, linkError } from "./posts";
+
+export type VillageEvent = {
+  id: string; title: string; image: string; date: string; // YYYY-MM-DD
+  startTime: string; endTime: string; // HH:MM
+  place: string; village: string; district: string; organizer: string;
+  freeEntry: boolean; entryText: string; description: string;
+  author: string; authorId: string; authorPhoto: string; createdAt?: any;
+};
+export type EventInput = Omit<VillageEvent, "id" | "createdAt">;
+
+// Today in Bangladesh (Asia/Dhaka) as YYYY-MM-DD, whatever the viewer's zone.
+export function dhakaToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+export function eventStatus(date: string): "Upcoming" | "Event Day" | "Event Ended" {
+  const today = dhakaToday();
+  return date > today ? "Upcoming" : date === today ? "Event Day" : "Event Ended";
+}
+export async function fetchEvents(): Promise<VillageEvent[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "events"), limit(100)));
+  const all = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as VillageEvent[];
+  const live = all.filter((e) => eventStatus(e.date) !== "Event Ended")
+    .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+  const ended = all.filter((e) => eventStatus(e.date) === "Event Ended")
+    .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
+  return [...live, ...ended];
+}
+// Spam limit like stories: max 5 events per day per user.
+async function checkEventLimit(uid: string): Promise<boolean> {
+  if (!db) return true;
+  const snap = await getDocs(query(collection(db, "events"), where("authorId", "==", uid)));
+  const dayAgo = Date.now() - 86400000;
+  return snap.docs.filter((d) => ((d.data() as any).createdAt?.seconds || 0) * 1000 > dayAgo).length < 5;
+}
+export async function createEvent(e: EventInput, requestId?: string): Promise<string> {
+  if (!db) throw new Error("not connected");
+  const linkErr = await linkError(e.authorId, "story", `${e.title} ${e.description}`);
+  if (linkErr) throw new Error(linkErr);
+  if (await isBlocked(e.authorId)) throw new Error("blocked");
+  if (!(await checkEventLimit(e.authorId))) throw new Error("limit");
+  const id = requestId || `${e.authorId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  await setDoc(doc(db, "events", id), { ...e, createdAt: serverTimestamp() });
+  return id;
+}
+export async function updateEvent(id: string, e: EventInput) {
+  if (!db) throw new Error("not connected");
+  const linkErr = await linkError(e.authorId, "story", `${e.title} ${e.description}`);
+  if (linkErr) throw new Error(linkErr);
+  if (await isBlocked(e.authorId)) throw new Error("blocked");
+  const { author, authorId, authorPhoto, ...editable } = e;
+  await updateDoc(doc(db, "events", id), editable);
+}
+export async function deleteEvent(id: string) {
+  if (!db) throw new Error("not connected");
+  await deleteDoc(doc(db, "events", id));
+}

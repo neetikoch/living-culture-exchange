@@ -84,6 +84,70 @@ service cloud.firestore {
         || (signedIn() && resource.data.authorId == request.auth.uid);
     }
 
+    // ---- Events (step 2, 2026-12-27) ----------------------------------
+    // Village programmes announced before they happen. Public read;
+    // logged-in, not-blocked users post as themselves; owner edits,
+    // owner or admin deletes.
+    match /events/{eventId} {
+      allow read: if true;
+
+      allow create: if notBlocked()
+        && request.resource.data.keys().hasOnly(
+             ['title','image','date','startTime','endTime','place',
+              'village','district','organizer','freeEntry','entryText',
+              'description','author','authorId','authorPhoto','createdAt'])
+        && request.resource.data.authorId == request.auth.uid
+        && nonEmptyStr(request.resource.data.title, 200)
+        && str(request.resource.data.image, 900000)
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (request.resource.data.startTime == ''
+            || request.resource.data.startTime.matches('^[0-9]{2}:[0-9]{2}$'))
+        && (request.resource.data.endTime == ''
+            || request.resource.data.endTime.matches('^[0-9]{2}:[0-9]{2}$'))
+        && str(request.resource.data.place, 200)
+        && str(request.resource.data.village, 100)
+        && str(request.resource.data.district, 100)
+        && str(request.resource.data.organizer, 200)
+        && request.resource.data.freeEntry is bool
+        && str(request.resource.data.entryText, 200)
+        && str(request.resource.data.description, 5000)
+        && nonEmptyStr(request.resource.data.author, 100)
+        && str(request.resource.data.authorPhoto, 900000)
+        && (isAdmin() || (noShortener(request.resource.data.title)
+            && noShortener(request.resource.data.description)))
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if notBlocked()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title','image','date','startTime','endTime',
+                       'place','village','district','organizer',
+                       'freeEntry','entryText','description'])
+        && nonEmptyStr(request.resource.data.title, 200)
+        && str(request.resource.data.image, 900000)
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (request.resource.data.startTime == ''
+            || request.resource.data.startTime.matches('^[0-9]{2}:[0-9]{2}$'))
+        && (request.resource.data.endTime == ''
+            || request.resource.data.endTime.matches('^[0-9]{2}:[0-9]{2}$'))
+        && str(request.resource.data.place, 200)
+        && str(request.resource.data.village, 100)
+        && str(request.resource.data.district, 100)
+        && str(request.resource.data.organizer, 200)
+        && request.resource.data.freeEntry is bool
+        && str(request.resource.data.entryText, 200)
+        && str(request.resource.data.description, 5000)
+        && (isAdmin() || (noShortener(request.resource.data.title)
+            && noShortener(request.resource.data.description)));
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
+    }
+
     // ---- Profiles ------------------------------------------------------
     match /profiles/{uid} {
       allow read: if true;
