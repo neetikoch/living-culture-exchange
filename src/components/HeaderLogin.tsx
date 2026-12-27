@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { watchUser, logout } from "@/lib/firebase";
 import { ADMIN_UID, watchReports, watchNotifications, watchSiteErrors } from "@/lib/posts";
 import { loadProfile, ensureProfile } from "@/lib/profile";
@@ -17,6 +18,7 @@ export default function HeaderLogin() {
   const [notifToast, setNotifToast] = useState("");
   const prevUnread = useRef<number | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
+  const pathname = usePathname();
   const prevReports = useRef<number | null>(null);
   const cacheProfile = (uid: string, pr: any) => {
     try {
@@ -95,6 +97,14 @@ export default function HeaderLogin() {
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
+  // Close on route change and on hash scroll (e.g. My Stories -> /profile#stories
+  // while already on /profile does not reload the page, so the menu stayed open).
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener("hashchange", close);
+    return () => window.removeEventListener("hashchange", close);
+  }, []);
   if (user === undefined) return (
     <span className="login-box shrink-0">
       <span className="btn-outline neon-login whitespace-nowrap px-2.5 py-1 opacity-70">···</span>
@@ -139,7 +149,7 @@ export default function HeaderLogin() {
         </a>
       )}
       {open && (
-        <span className="absolute right-0 top-[calc(100%+10px)] z-[100] block w-56 rounded-2xl border border-white/50 bg-black/55 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+        <span onClick={(e) => { if ((e.target as HTMLElement).closest("a,button")) setOpen(false); }} className="absolute right-0 top-[calc(100%+10px)] z-[100] block w-56 rounded-2xl border border-white/50 bg-black/55 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
           <span className="block px-4 pb-2 pt-2">
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{shownName || <span aria-label="Loading profile" className="inline-block h-3 w-24 animate-pulse rounded-full bg-white/25" />}</span>
             {saved.username && <span className="block text-[11px] normal-case tracking-normal text-glow">@{saved.username}</span>}
