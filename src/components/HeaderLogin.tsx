@@ -104,7 +104,7 @@ export default function HeaderLogin() {
   const profileName = !emailLike(saved.name) ? saved.name : "";
   const fallbackName = !emailLike(user.displayName) ? user.displayName : "";
   const shownName = profileName || (profileReady ? (fallbackName || "Profile") : "");
-  const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/25 px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream/90 backdrop-blur-md hover:bg-white/10";
+  const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/40 px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream backdrop-blur-xl hover:bg-white/10";
   return (
     <span ref={ref} className="login-box relative flex shrink-0 items-center gap-1.5 md:gap-2">
       <a href="/notifications" aria-label={unread > 0 ? `${unread} unread notifications` : "Notifications"} className="btn-outline neon-login relative !flex items-center justify-center px-1.5 py-1 md:px-3 md:py-2">
@@ -134,7 +134,7 @@ export default function HeaderLogin() {
         </a>
       )}
       {open && (
-        <span className="absolute right-0 top-[calc(100%+10px)] z-50 block w-56 rounded-2xl border border-white/50 bg-black/30 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+        <span className="absolute right-0 top-[calc(100%+10px)] z-[100] block w-56 rounded-2xl border border-white/50 bg-black/55 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
           <span className="block px-4 pb-2 pt-2">
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{shownName || <span aria-label="Loading profile" className="inline-block h-3 w-24 animate-pulse rounded-full bg-white/25" />}</span>
             {saved.username && <span className="block text-[11px] normal-case tracking-normal text-glow">@{saved.username}</span>}
