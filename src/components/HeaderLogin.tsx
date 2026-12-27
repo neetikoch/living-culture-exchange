@@ -86,6 +86,11 @@ export default function HeaderLogin() {
     });
   }, [user?.uid]);
   useEffect(() => {
+    const onPhoto = (e: Event) => { const photo = (e as CustomEvent).detail; if (photo) setSaved((prev: any) => ({ ...prev, photo })); };
+    window.addEventListener("lce-profile-photo", onPhoto);
+    return () => window.removeEventListener("lce-profile-photo", onPhoto);
+  }, []);
+  useEffect(() => {
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);

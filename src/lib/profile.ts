@@ -30,7 +30,7 @@ export async function saveProfile(uid: string, p: Profile) {
   // No username in this save: plain merge, nothing to claim.
   if (!("username" in p)) {
     await setDoc(doc(firestore, "profiles", uid), p, { merge: true });
-    localStorage.setItem(`profile-${uid}`, JSON.stringify(p));
+    try { const prev = JSON.parse(localStorage.getItem(`profile-${uid}`) || "{}"); localStorage.setItem(`profile-${uid}`, JSON.stringify({ ...prev, ...p })); } catch {}
     return;
   }
   const username = cleanUsername(p.username || "");
@@ -99,17 +99,40 @@ export async function loadAllProfiles(): Promise<Record<string, Profile>> {
     return out;
   } catch { return {}; }
 }
-export function compressAvatar(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const size = 400, c = document.createElement("canvas"); c.width = size; c.height = size;
-      const s = Math.min(img.width, img.height);
-      c.getContext("2d")!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
-      resolve(c.toDataURL("image/jpeg", 0.8));
-    };
-    img.onerror = reject; img.src = URL.createObjectURL(file);
-  });
+export async function compressAvatar(file: File): Promise<string> {
+  // createImageBitmap decodes phone photos (and applies EXIF rotation)
+  // more reliably than <img>; fall back to Image for older browsers.
+  let bmp: ImageBitmap | null = null;
+  let img: HTMLImageElement | null = null;
+  let url = "";
+  try {
+    try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" } as any); }
+    catch { bmp = await createImageBitmap(file).catch(() => null); }
+    let w = 0, h = 0;
+    if (bmp) { w = bmp.width; h = bmp.height; }
+    else {
+      url = URL.createObjectURL(file);
+      img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error("unreadable-image"));
+        i.src = url;
+      });
+      w = img.naturalWidth || img.width; h = img.naturalHeight || img.height;
+    }
+    if (!w || !h) throw new Error("unreadable-image");
+    const size = 400, c = document.createElement("canvas"); c.width = size; c.height = size;
+    const ctx = c.getContext("2d");
+    if (!ctx) throw new Error("unreadable-image");
+    const s = Math.min(w, h);
+    ctx.drawImage((bmp || img) as any, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+    const out = c.toDataURL("image/jpeg", 0.8);
+    if (!out.startsWith("data:image/jpeg") || out.length < 100) throw new Error("unreadable-image");
+    return out;
+  } finally {
+    if (bmp) bmp.close();
+    if (url) URL.revokeObjectURL(url);
+  }
 }
 
 export function compressCover(file: File): Promise<string> {

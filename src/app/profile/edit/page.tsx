@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { loadProfile, saveProfile, compressAvatar, usernameTaken } from "@/lib/profile";
@@ -7,20 +7,41 @@ export default function EditProfilePage() {
   const [user, setUser] = useState<any>(undefined);
   const [name, setName] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [bio, setBio] = useState("");
-  const [photo, setPhoto] = useState(""); const [username, setUsername] = useState(""); const [loaded, setLoaded] = useState(false); const [joinedAt, setJoinedAt] = useState<number | undefined>(undefined); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]);
+  const [photo, setPhoto] = useState(""); const [username, setUsername] = useState(""); const [loaded, setLoaded] = useState(false); const [joinedAt, setJoinedAt] = useState<number | undefined>(undefined); const [msg, setMsg] = useState(""); const [sugs, setSugs] = useState<string[]>([]); const [photoState, setPhotoState] = useState<"idle" | "saving" | "saved" | "error">("idle"); const pickedPhoto = useRef(false);
   useEffect(() => watchUser((u) => {
     setUser(u);
     if (u) {
       loadProfile(u.uid).then((saved) => {
         setName(saved.name || u.displayName || ""); setVillage(saved.village || "");
-        setDistrict(saved.district || ""); setBio(saved.bio || ""); setPhoto(saved.photo || u.photoURL || ""); setUsername(saved.username || ""); setJoinedAt(saved.joinedAt); setLoaded(true);
+        setDistrict(saved.district || ""); setBio(saved.bio || ""); if (!pickedPhoto.current) setPhoto(saved.photo || u.photoURL || ""); setUsername(saved.username || ""); setJoinedAt(saved.joinedAt); setLoaded(true);
         if (!saved.username) suggest(saved.name || u.displayName || "", saved.village || "");
       });
     }
   }), []);
-  const pick = (f: File | undefined) => {
-    if (!f) return;
-    compressAvatar(f).then(setPhoto).catch(() => {});
+  const pick = async (f: File | undefined) => {
+    if (!f || !user) return;
+    if (!f.type.startsWith("image/") && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)) {
+      setPhotoState("error"); setMsg("That file is not a picture. Please choose a JPG or PNG photo."); return;
+    }
+    pickedPhoto.current = true;
+    setPhotoState("saving"); setMsg("Uploading profile picture...");
+    try {
+      const dataUrl = await compressAvatar(f);
+      setPhoto(dataUrl);
+      // Save the picture right away — no separate Save tap needed.
+      await saveProfile(user.uid, { photo: dataUrl });
+      try {
+        const prev = JSON.parse(localStorage.getItem("lce-user") || "null") || {};
+        if (prev.uid === user.uid) localStorage.setItem("lce-user", JSON.stringify({ ...prev, profilePhoto: dataUrl }));
+      } catch {}
+      window.dispatchEvent(new CustomEvent("lce-profile-photo", { detail: dataUrl }));
+      setPhotoState("saved"); setMsg("Profile picture saved.");
+      setTimeout(() => setPhotoState((v) => (v === "saved" ? "idle" : v)), 4000);
+    } catch (e) {
+      console.error("Profile picture upload failed:", e);
+      setPhotoState("error");
+      setMsg("Profile picture could not be uploaded. Please try a JPG or PNG photo.");
+    }
   };
   const suggest = async (forName?: string, forVillage?: string) => {
     const base = ((forName ?? name) || "storyteller").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim().split(/\s+/).join("") || "storyteller";
@@ -55,9 +76,13 @@ export default function EditProfilePage() {
       {user && (
         <div className="mt-10 flex w-full max-w-md flex-col gap-4">
           <div id="photo" className="flex flex-col items-center gap-3">
-            {photo && <img src={photo} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern" />}
-            <label className="btn-outline cursor-pointer bg-black/40">Upload Profile Picture
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+            <div className="relative">
+              {photo && <img src={photo} alt="" className={`h-28 w-28 rounded-full object-cover ring-2 ring-lantern ${photoState === "saving" ? "opacity-60" : ""}`} />}
+              {photoState === "saving" && <span className="absolute inset-0 flex items-center justify-center"><span className="animate-pulse rounded-full bg-black/60 px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-cream">Uploading...</span></span>}
+              {photoState === "saved" && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-lantern/80 bg-black/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-lantern shadow-[0_0_20px_rgba(212,175,95,0.55)]">✓ Saved</span>}
+            </div>
+            <label className={`btn-outline bg-black/40 ${photoState === "saving" ? "pointer-events-none opacity-70" : "cursor-pointer"}`}>{photoState === "saving" ? "Uploading..." : "Upload Profile Picture"}
+              <input type="file" accept="image/*" className="hidden" disabled={photoState === "saving"} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; pick(f); }} />
             </label>
           </div>
           <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Name</span><input className={`${input} w-full`} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} /></label>
