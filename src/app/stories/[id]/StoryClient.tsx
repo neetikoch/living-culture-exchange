@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sampleStories } from "@/lib/stories";
 import { fetchPost, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave, linkError } from "@/lib/posts";
 import { loadProfile, loadPublicProfile } from "@/lib/profile";
@@ -44,10 +44,25 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
       {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); setConfirmComment(c.id); }}>Delete</button>}
     </div>
   );
+  const commentBoxRef = useRef<HTMLDivElement>(null);
+  const commentListRef = useRef<HTMLDivElement>(null);
+  // On expand, bring the whole comment box up under the header (it used to
+  // grow downward off-screen) and land the inner list on the latest comments.
+  useEffect(() => {
+    if (!expanded) return;
+    const box = commentBoxRef.current;
+    if (!box) return;
+    const raf = requestAnimationFrame(() => box.scrollIntoView({ behavior: "smooth", block: "start" }));
+    const t = setTimeout(() => {
+      const list = commentListRef.current;
+      if (list) list.scrollTop = list.scrollHeight;
+    }, 520);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); };
+  }, [expanded]);
   const olderComments = (comments ?? []).slice(0, -3);
   const latestComments = (comments ?? []).slice(-3);
   return (
-    <main className="relative min-h-screen px-6 pb-28 pt-28">
+    <main className="relative min-h-screen px-6 pb-40 pt-28">
       <PageVideo name="stories" />
       {loading && <p className="text-center text-cream/80">Loading story...</p>}
       {!loading && !story && <p className="text-center text-cream/80">Story not found. <a className="text-glow underline" href="/stories">Back to Stories</a></p>}
@@ -97,12 +112,12 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
         </article>
       )}
       {story && story.authorId && (
-              <div data-no-nav-toggle className={`liquid-glass relative mx-auto mt-8 max-w-3xl p-6 transition-all duration-500 ease-out md:p-10 ${expanded ? "" : "cursor-pointer"}`} onClick={() => { if (!expanded) setExpanded(true); }}>
+              <div ref={commentBoxRef} data-no-nav-toggle className={`liquid-glass relative mx-auto mt-8 max-w-3xl scroll-mt-24 p-6 transition-all duration-500 ease-out md:p-10 ${expanded ? "" : "cursor-pointer"}`} style={{ transform: "none" }} onClick={() => { if (!expanded) setExpanded(true); }}>
                 <div className="flex items-center justify-between">
                   <h2 className="gold-text font-display text-3xl">Comments{comments ? ` · ${comments.length}` : ""}</h2>
                   {expanded && <button aria-label="Close comments" className="btn-outline px-4" onClick={(e) => { e.stopPropagation(); setExpanded(false); }}>✕</button>}
                 </div>
-                <div data-lenis-prevent className={`mt-5 flex touch-pan-y flex-col gap-4 overscroll-contain pr-1 transition-[max-height] duration-500 ease-out [-webkit-overflow-scrolling:touch] ${expanded ? "max-h-[60dvh] overflow-y-auto" : "max-h-none overflow-visible"}`}>
+                <div ref={commentListRef} data-lenis-prevent className={`mt-5 flex touch-pan-y flex-col gap-4 overscroll-auto pr-1 transition-[max-height] duration-500 ease-out [-webkit-overflow-scrolling:touch] ${expanded ? "max-h-[45dvh] overflow-y-auto md:max-h-[55dvh]" : "max-h-none overflow-visible"}`}>
                   {comments === null && [0,1,2].map((i) => (<div key={i} className="liquid-glass flex animate-pulse gap-3 bg-black/30 p-4"><div className="h-11 w-11 shrink-0 rounded-full bg-white/15" /><div className="flex-1 space-y-2"><div className="h-3 w-24 rounded bg-white/20" /><div className="h-3 w-3/4 rounded bg-white/10" /></div></div>))}
                   {olderComments.length > 0 && (
                     <div aria-hidden={!expanded} className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${expanded ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"}`}>
@@ -117,12 +132,12 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                   {(comments ?? []).length > 3 && <button className="text-center text-sm text-glow" onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}>{expanded ? "Show less" : `Show more · View all ${(comments ?? []).length} comments`}</button>}
                 </div>
                 {user ? (
-                  <div className="mt-6 flex flex-col gap-3">
-                    <textarea onClick={(e)=>e.stopPropagation()} rows={3} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Write a comment..." className="liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
+                  <div className="sticky bottom-24 z-20 mt-6 flex scroll-mb-36 flex-col gap-3 rounded-3xl border border-white/40 bg-black/45 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl backdrop-saturate-150">
+                    <textarea onClick={(e)=>e.stopPropagation()} rows={2} value={ctext} onChange={(e) => setCtext(e.target.value)} placeholder="Write a comment..." className="liquid-glass w-full rounded-2xl bg-black/40 px-4 py-3 text-sm normal-case tracking-normal text-cream placeholder:text-cream/50" />
                     {cmsg && <p className="text-sm text-glow">{cmsg}</p>}
                     <button className="btn-outline neon-login self-start bg-black/40" onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const lerr = await linkError(user.uid, "comment", text); if (lerr) { setCmsg(lerr); return; } setCmsg(""); const tempId = `temp-${Date.now()}`; setComments([...(comments ?? []), { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => (prev ?? []).map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => (prev ?? []).filter((c) => c.id !== tempId)); setCtext(text); } }}>Post Comment</button>
                   </div>
-                ) : <a href="/login" onClick={(e) => e.stopPropagation()} className="btn-outline mt-6 inline-block bg-black/40">Login to comment</a>}
+                ) : <a href="/login" onClick={(e) => e.stopPropagation()} className="btn-outline sticky bottom-24 z-20 mt-6 block w-fit bg-black/45 backdrop-blur-xl">Login to comment</a>}
               </div>
       )}
 
