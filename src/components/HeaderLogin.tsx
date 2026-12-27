@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { watchUser, logout } from "@/lib/firebase";
 import { ADMIN_UID, watchReports, watchNotifications, watchSiteErrors } from "@/lib/posts";
 import { loadProfile, ensureProfile } from "@/lib/profile";
+import { checkEventReminders } from "@/lib/events";
 export default function HeaderLogin() {
   const [user, setUser] = useState<any>(undefined);
   const [saved, setSaved] = useState<any>({});
@@ -73,6 +74,14 @@ export default function HeaderLogin() {
       prevErrors.current = items.length;
     });
   }, [user?.uid]);
+  // Event reminder (step 5): once per login, check interested events
+  // happening tomorrow and create the reminder notification.
+  const remindedFor = useRef("");
+  useEffect(() => {
+    if (!user?.uid || remindedFor.current === user.uid) return;
+    remindedFor.current = user.uid;
+    checkEventReminders(user.uid);
+  }, [user?.uid]);
   // Live unread notifications for the bell badge; toast on a new one.
   useEffect(() => {
     if (!user?.uid) { setUnread(0); prevUnread.current = null; return; }
@@ -81,7 +90,7 @@ export default function HeaderLogin() {
       setUnread(count);
       if (prevUnread.current !== null && count > prevUnread.current) {
         const newest = items.find((n) => !n.read);
-        setNotifToast(newest ? `${newest.fromName} ${newest.type === "love" ? "loved your story" : newest.type === "comment" ? "commented on your story" : "started following you"}` : "New notification");
+        setNotifToast(newest ? `${newest.fromName} ${newest.type === "love" ? "loved your story" : newest.type === "comment" ? "commented on your story" : newest.type === "event" ? `— ${newest.postTitle || "event"} is tomorrow` : "started following you"}` : "New notification");
         setTimeout(() => setNotifToast(""), 8000);
       }
       prevUnread.current = count;

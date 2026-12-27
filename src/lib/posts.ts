@@ -170,7 +170,7 @@ export async function toggleFollow(follower: string, following: string, on: bool
 // and it silently does nothing until the notifications rules are live.
 export type AppNotification = {
   id: string; toUid: string; fromUid: string; fromName: string;
-  type: "love" | "comment" | "follow";
+  type: "love" | "comment" | "follow" | "event";
   postId?: string; postTitle?: string; text?: string;
   read: boolean; createdAt?: any;
 };

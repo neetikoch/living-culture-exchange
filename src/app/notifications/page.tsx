@@ -28,12 +28,15 @@ function Icon({ type }: { type: AppNotification["type"] }) {
     return (<svg {...common}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>);
   if (type === "comment")
     return (<svg {...common}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>);
+  if (type === "event")
+    return (<svg {...common}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>);
   return (<svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6" /><path d="M22 11h-6" /></svg>);
 }
 
 function label(n: AppNotification): string {
   if (n.type === "love") return `${n.fromName} loved your story${n.postTitle ? ` "${n.postTitle}"` : ""}`;
   if (n.type === "comment") return `${n.fromName} commented${n.postTitle ? ` on "${n.postTitle}"` : ""}${n.text ? `: ${n.text}` : ""}`;
+  if (n.type === "event") return `Reminder: "${n.postTitle || "Event"}" is tomorrow${n.text ? ` — ${n.text.replace(/^Tomorrow ?/, "")}` : ""}`;
   return `${n.fromName} started following you`;
 }
 
@@ -109,7 +112,7 @@ export default function NotificationsPage() {
             {items.map((n) => (
               <a
                 key={n.id}
-                href={n.type === "follow" || !n.postId ? `/people/${n.fromUid}` : `/stories/${n.postId}`}
+                href={n.type === "event" ? "/events" : n.type === "follow" || !n.postId ? `/people/${n.fromUid}` : `/stories/${n.postId}`}
                 onClick={async (e) => {
                   // Wait for the read update before navigating, otherwise
                   // the page load can cancel it and the badge stays.
@@ -117,7 +120,7 @@ export default function NotificationsPage() {
                     e.preventDefault();
                     setItems(items.map((x) => x.id === n.id ? { ...x, read: true } : x));
                     await markNotificationRead(n.id);
-                    location.href = n.type === "follow" || !n.postId ? `/people/${n.fromUid}` : `/stories/${n.postId}`;
+                    location.href = n.type === "event" ? "/events" : n.type === "follow" || !n.postId ? `/people/${n.fromUid}` : `/stories/${n.postId}`;
                   }
                 }}
                 className={`liquid-glass flex items-center gap-4 p-5 ${n.read ? "opacity-75" : "border-lantern/70 shadow-[0_0_24px_rgba(212,175,95,0.25)]"}`}

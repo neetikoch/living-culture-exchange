@@ -1,4 +1,4 @@
-import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where, limit, serverTimestamp } from "firebase/firestore";
+import { collection, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, query, where, limit, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 import { isBlocked, linkError } from "./posts";
 
@@ -90,4 +90,38 @@ export async function toggleEventInterest(eventId: string, uid: string, interest
     if (await isBlocked(uid)) throw new Error("blocked");
     await setDoc(ref, { eventId, uid, createdAt: serverTimestamp() });
   }
+}
+
+// Step 5 (boss, 2026-12-28): reminder the day before an event.
+// No server cron: on page load, a logged-in user who marked Interested
+// in an event happening tomorrow (Asia/Dhaka) gets one in-app
+// notification. Deterministic id = dedupe; silently does nothing until
+// the updated notifications rules are published.
+export function dhakaTomorrow(): string {
+  const today = dhakaToday();
+  const d = new Date(`${today}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+export async function checkEventReminders(uid: string) {
+  if (!db || !uid) return;
+  try {
+    if (await isBlocked(uid)) return;
+    const tomorrow = dhakaTomorrow();
+    const interests = await getDocs(query(collection(db, "eventInterests"), where("uid", "==", uid)));
+    if (interests.empty) return;
+    const wanted = new Set(interests.docs.map((d) => (d.data() as any).eventId as string));
+    const events = (await fetchEvents()).filter((e) => e.date === tomorrow && wanted.has(e.id));
+    for (const e of events) {
+      const ref = doc(db, "notifications", `event-reminder_${uid}_${e.id}`.slice(0, 200));
+      const existing = await getDoc(ref).catch(() => null);
+      if (existing?.exists()) continue;
+      await setDoc(ref, {
+        toUid: uid, fromUid: uid, fromName: "Event reminder", type: "event",
+        postId: e.id.slice(0, 200), postTitle: e.title.slice(0, 200),
+        text: `Tomorrow${e.startTime ? ` at ${prettyEventTime(e.startTime)}` : ""}${e.place || e.village ? `, ${e.place || e.village}` : ""}`.slice(0, 200),
+        read: false, createdAt: serverTimestamp(),
+      }).catch(() => {});
+    }
+  } catch {}
 }

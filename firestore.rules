@@ -312,9 +312,11 @@ service cloud.firestore {
              ['toUid','fromUid','fromName','type','read','createdAt'])
         && request.resource.data.fromUid == request.auth.uid
         && nonEmptyStr(request.resource.data.toUid, 200)
-        && request.resource.data.toUid != request.auth.uid
+        // Event reminder (step 5): you may remind only yourself.
+        && (request.resource.data.toUid != request.auth.uid
+            || request.resource.data.type == 'event')
         && nonEmptyStr(request.resource.data.fromName, 100)
-        && request.resource.data.type in ['love','comment','follow']
+        && request.resource.data.type in ['love','comment','follow','event']
         && (!('postId' in request.resource.data)
             || nonEmptyStr(request.resource.data.postId, 200))
         && (!('postTitle' in request.resource.data)
