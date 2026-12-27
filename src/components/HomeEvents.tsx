@@ -4,6 +4,7 @@ import {
   VillageEvent, fetchEvents, eventStatus,
   prettyEventDate, prettyEventTime, eventStatusClass,
 } from "@/lib/events";
+import EventActions from "@/components/EventActions";
 
 // Step 3 (boss, 2026-12-27): upcoming village events on the home page,
 // soonest first, status by Bangladesh date. No upcoming events -> the
@@ -72,6 +73,7 @@ export default function HomeEvents() {
                 <p className="mt-1 text-sm text-glow">
                   {e.freeEntry === false ? (e.entryText || "Paid entry") : `Free entry${e.entryText ? ` · ${e.entryText}` : ""}`}
                 </p>
+                <EventActions event={e} />
               </a>
             );
           })}

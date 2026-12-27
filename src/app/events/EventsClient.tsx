@@ -4,6 +4,7 @@ import { watchUser } from "@/lib/firebase";
 import { loadProfile } from "@/lib/profile";
 import { ADMIN_UID } from "@/lib/posts";
 import PhotoPicker from "@/components/PhotoPicker";
+import EventActions from "@/components/EventActions";
 import {
   VillageEvent, fetchEvents, createEvent, updateEvent, deleteEvent, eventStatus,
   prettyEventDate, prettyEventTime, eventStatusClass,
@@ -259,6 +260,7 @@ eventStatusClass(status)}`}>{status}</span>
                   </p>
                   {e.description && <p className="mt-2 text-sm leading-relaxed text-cream/85">{e.description}</p>}
                   <p className="mt-3 text-xs text-cream/60">by {e.author}</p>
+                  <EventActions event={e} />
                   {confirmDeleteId === e.id && (
                     <div className="mt-4 rounded-2xl border border-white/40 bg-black/40 p-3 text-center backdrop-blur-2xl">
                       <p className="text-sm text-cream">Delete this event?</p>

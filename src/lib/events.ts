@@ -74,3 +74,20 @@ export async function deleteEvent(id: string) {
   if (!db) throw new Error("not connected");
   await deleteDoc(doc(db, "events", id));
 }
+
+// Step 4 (boss, 2026-12-28): Interested toggle, like story Love.
+// eventInterests/{eventId_uid} -> {eventId, uid, createdAt}
+export async function fetchEventInterests(eventId: string): Promise<string[]> {
+  if (!db) return [];
+  const snap = await getDocs(query(collection(db, "eventInterests"), where("eventId", "==", eventId)));
+  return snap.docs.map((d) => (d.data() as any).uid as string);
+}
+export async function toggleEventInterest(eventId: string, uid: string, interested: boolean) {
+  if (!db) throw new Error("not connected");
+  const ref = doc(db, "eventInterests", `${eventId}_${uid}`);
+  if (interested) await deleteDoc(ref);
+  else {
+    if (await isBlocked(uid)) throw new Error("blocked");
+    await setDoc(ref, { eventId, uid, createdAt: serverTimestamp() });
+  }
+}
