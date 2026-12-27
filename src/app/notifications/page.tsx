@@ -63,7 +63,7 @@ export default function NotificationsPage() {
       <PageVideo name="people" />
       <h1 className="gold-text text-center font-display text-6xl">Notifications</h1>
 
-      {user === undefined && (
+      {(user === undefined || (user && items === null)) && (
         <div className="mt-12 grid gap-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="liquid-glass flex items-center gap-4 p-5">

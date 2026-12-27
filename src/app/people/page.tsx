@@ -35,8 +35,8 @@ export default function PeoplePage() {
         placeholder="Search name, @username, village or district..."
         className="liquid-glass mt-10 w-full px-5 py-4 text-cream outline-none placeholder:text-cream/50 focus:border-glow"
       />
-      <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">{debounced.trim() ? (shown.length ? "Search Results" : "No Results") : "Suggested People"}</h2>
-      <div className="grid gap-4 md:grid-cols-3">
+      {loading ? <span className="skeleton mb-5 mt-12 block h-3 w-36 rounded-full" aria-label="Loading people" /> : <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">{debounced.trim() ? (shown.length ? "Search Results" : "No Results") : "Suggested People"}</h2>}
+      {!loading && <div className="grid gap-4 md:grid-cols-3">
         {shown.map((p) => { const on = follows.some((f) => f.follower === me && f.following === p.id); return (
           <div key={p.id} className="liquid-glass p-6 text-center">
           <a href={`/people/${p.id}`} className="block">
@@ -51,7 +51,7 @@ export default function PeoplePage() {
           : <a href="/login" className="btn-outline neon-login mt-4 inline-block bg-black/40 px-5 py-1.5 text-[10px]">Follow</a>}
           </div>
         ); })}
-      </div>
+      </div>}
       {loading && <div className="grid gap-4 md:grid-cols-3">{[1,2,3].map((i) => <div key={i} className="liquid-glass p-6 text-center"><span className="skeleton mx-auto block h-16 w-16 rounded-full" /><span className="skeleton mx-auto mt-4 block h-4 w-28 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-20 rounded-full" /><span className="skeleton mx-auto mt-3 block h-3 w-14 rounded-full" /></div>)}</div>}
       {!loading && shown.length === 0 && <div className="liquid-glass mx-auto mt-10 max-w-md p-8 text-center"><p className="font-display text-2xl">No one found</p><p className="mt-2 text-sm text-cream/75">Try a different name, username, village or district.</p></div>}
     </main>

@@ -218,12 +218,12 @@ export function watchNotifications(uid: string, cb: (items: AppNotification[]) =
   if (!db || !uid) return () => {};
   return onSnapshot(
     query(collection(db, "notifications"), where("toUid", "==", uid)),
-    (snap) => cb(
+    (snap) => { if (snap.metadata.fromCache && snap.empty) return; cb(
       snap.docs
         .map((d) => ({ id: d.id, ...(d.data() as any) }) as AppNotification)
         .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
         .slice(0, 50)
-    ),
+    ); },
     () => cb([])
   );
 }

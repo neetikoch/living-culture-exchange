@@ -11,11 +11,11 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   const [user, setUser] = useState<any>(null);
   const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null);
-  const [loves, setLoves] = useState<string[]>([]);
+  const [loves, setLoves] = useState<string[] | null>(null);
   const [comments, setComments] = useState<Comment[] | null>(initialComments ?? null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [expanded, setExpanded] = useState(false); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState(""); const [cfocus, setCfocus] = useState(false); const [myPhoto, setMyPhoto] = useState(""); const [myName, setMyName] = useState("");
   useEffect(() => watchUser((u) => { setUser(u); if (u) { fetchSaves(u.uid).then(setSavedIds).catch(() => {}); loadProfile(u.uid).then((pr) => { setMyPhoto(pr.photo || u.photoURL || ""); setMyName(pr.name || u.displayName || ""); }).catch(() => { setMyPhoto(u.photoURL || ""); setMyName(u.displayName || ""); }); } }), []);
   useEffect(() => { if (story?.authorId) loadPublicProfile(story.authorId).then((pr) => { setAuthorPhoto(pr.photo || story.authorPhoto || ""); setAuthorUsername(pr.username || ""); }).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
-  useEffect(() => { fetchComments(id).then(setComments).catch(() => setComments([])); fetchLoves(id).then(setLoves).catch(() => {}); }, [id]);
+  useEffect(() => { fetchComments(id).then(setComments).catch(() => setComments([])); fetchLoves(id).then(setLoves).catch(() => setLoves([])); }, [id]);
   useEffect(() => {
     if (sampleStories.some((s) => s.id === id)) { setLoading(false); return; }
     fetchPost(id).then((p) => {
@@ -89,7 +89,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
             <p className="mt-6 whitespace-pre-wrap text-lg leading-relaxed text-cream/85">{story.excerpt}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="/stories" className="btn-outline neon-login inline-block">Back to Stories</a>
-              {story.authorId && <button className="btn-outline" onClick={async () => { if (!user) { location.href = "/login"; return; } const loved = loves.includes(user.uid); setLoves(loved ? loves.filter((x) => x !== user.uid) : [...loves, user.uid]); try { await toggleLove(story.id, user.uid, loved); } catch { setLoves(loves); } }}>{user && loves.includes(user.uid) ? "❤️" : "🤍"} Love · {loves.length}</button>}
+              {story.authorId && <button className="btn-outline" onClick={async () => { if (!user) { location.href = "/login"; return; } const cur = loves ?? []; const loved = cur.includes(user.uid); setLoves(loved ? cur.filter((x) => x !== user.uid) : [...cur, user.uid]); try { await toggleLove(story.id, user.uid, loved); } catch { setLoves(cur); } }}>{user && (loves ?? []).includes(user.uid) ? "❤️" : "🤍"} Love{loves ? ` · ${loves.length}` : ""}</button>}
                             {story.authorId && <button className="btn-outline" onClick={async () => { const url = location.href; if (navigator.share) { try { await navigator.share({ title: story.title, url }); } catch {} } else { await navigator.clipboard?.writeText(url); setShared(true); setTimeout(() => setShared(false), 3000); } }}>{shared ? "Link Copied" : "Share"}</button>}
                             {user && story.authorId && story.authorId !== user.uid && (
                 <button className="btn-outline" onClick={async () => { await reportPost(story.id, user.uid); setMsg("Reported. Thank you."); }}>Report</button>
