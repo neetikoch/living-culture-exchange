@@ -32,12 +32,11 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
       {confirmComment === c.id && createPortal(
         <div className="fixed inset-0 z-[70] bg-black/20" onClick={(e) => { e.stopPropagation(); setConfirmComment(null); }}>
           <div className="fixed z-[71] px-2" style={commentPopup ? { top: commentPopup.top, left: commentPopup.left, width: commentPopup.width, height: commentPopup.height } : { top: "40%", left: "50%", transform: "translateX(-50%)", width: 340 }} onClick={(e) => e.stopPropagation()}>
-          <div className="w-full rounded-3xl border border-white/60 bg-black/45 flex h-full flex-col items-center justify-center px-4 py-2 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
-            <h2 className="gold-text font-display text-xl leading-tight">Delete this comment?</h2>
-            <p className="mt-1 text-xs text-cream/85">This cannot be undone.</p>
-            <div className="mt-2 flex justify-center gap-3">
-              <button className="btn-outline" onClick={() => setConfirmComment(null)}>Cancel</button>
-              <button className="btn-outline neon-login" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
+          <div className="flex h-full w-full items-center justify-between gap-2 overflow-hidden rounded-[inherit] border border-white/60 bg-black/55 px-3 shadow-[0_0_30px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
+            <p className="gold-text min-w-0 font-display text-base leading-tight">Delete this comment?</p>
+            <div className="flex shrink-0 gap-2">
+              <button className="min-h-0 rounded-full border border-white/60 px-3 py-1 text-xs normal-case tracking-normal text-cream" onClick={() => setConfirmComment(null)}>Cancel</button>
+              <button className="min-h-0 rounded-full border border-red-300/70 bg-red-500/25 px-3 py-1 text-xs normal-case tracking-normal text-red-100" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
             </div>
           </div>
           </div>
