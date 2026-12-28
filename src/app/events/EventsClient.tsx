@@ -192,7 +192,7 @@ export default function EventsClient() {
       {!showForm && msg && <p className="mx-auto mt-6 max-w-md text-center text-sm text-glow">{msg}</p>}
 
       <section className="mx-auto mt-14 max-w-5xl">
-        <h2 className="gold-text neon-heading mb-8 text-center font-display text-4xl">Upcoming Events</h2>
+        <h2 className="gold-text neon-heading mb-8 text-center font-display text-4xl">Events</h2>
 
         {events === null ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading events" aria-busy="true">
@@ -220,14 +220,15 @@ export default function EventsClient() {
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {events.map((e, idx) => {
+            {orderedEvents.map((e, idx) => {
               const status = eventStatus(e.date);
-              const showPastHeading = status === "Event Ended" && (idx === 0 || eventStatus(events[idx - 1].date) !== "Event Ended");
+              const showHeading = idx === 0 || eventStatus(orderedEvents[idx - 1].date) !== status;
+              const heading = status === "Upcoming" ? "Upcoming Events" : status === "Event Day" ? "Event Day" : "Past Events";
               const mine = user && e.authorId === user.uid;
               const isAdmin = user && user.uid === ADMIN_UID;
               return (
                 <>
-                {showPastHeading && <h2 className="col-span-full mt-8 font-display text-3xl text-cream">Past Events</h2>}
+                {showHeading && <h2 className="col-span-full mt-8 font-display text-3xl text-cream">{heading}</h2>}
                 <article key={e.id} className="liquid-glass relative overflow-hidden p-4 backdrop-blur-md">
                   {e.image && (
                     // eslint-disable-next-line @next/next/no-img-element
