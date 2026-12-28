@@ -90,6 +90,9 @@ export default function EventsClient() {
     if (busy) return;
     if (!user) { setNeedLogin(true); return; }
     if (!title.trim() || !date) { setMsg("Write the event name and pick the date first."); return; }
+    const today = new Date(); const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+    if (date < todayStr) { setMsg("Pick a date from today onwards."); return; }
+    if (startTime && endTime && endTime <= startTime) { setMsg("End time must be after start time."); return; }
     setBusy(true); setMsg(editingId ? "Saving..." : "Posting event...");
     try {
       const saved = await loadProfile(user.uid);
