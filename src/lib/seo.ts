@@ -97,3 +97,14 @@ export async function fetchCommentsSeo(postId: string) {
     .sort((a: any, b: any) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")))
     .map((c: any) => ({ ...c, photo: typeof c.photo === "string" && (c.photo.startsWith("http") || c.photo.length < 30000) ? c.photo : "" }));
 }
+
+export async function fetchStoryExtras(postId: string, authorId?: string) {
+  const [profile, loves, comments] = await Promise.all([
+    authorId ? fsGet(`profiles/${encodeURIComponent(authorId)}`) : Promise.resolve(null),
+    fsGet("loves?pageSize=300"),
+    fetchCommentsSeo(postId),
+  ]);
+  const pf = profile?.fields ? parseFields(profile.fields) : {};
+  const loveCount = (loves?.documents || []).map((d: any) => parseFields(d.fields)).filter((x: any) => x.postId === postId).length;
+  return { authorPhoto: pf.photo || pf.profilePhoto || "", loveCount, comments };
+}

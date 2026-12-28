@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import StoryClient from "./StoryClient";
 import { cache } from "react";
 import { sampleStories } from "@/lib/stories";
-import { fetchPostSeo, fetchCommentsSeo, excerpt, SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/seo";
+import { fetchPostSeo, fetchCommentsSeo, fetchStoryExtras, excerpt, SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/seo";
 
 export const instant = false;
 
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const story = await storyData(id).catch(() => null); const initialComments = null;
+  const story = await storyData(id).catch(() => null); const extras = story ? await fetchStoryExtras(id, (story as any).authorId).catch(() => null) : null; const initialComments = extras?.comments ?? null;
   const jsonLd = story && !story.hidden && !story.deleted ? {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -61,7 +61,7 @@ export default async function StoryPage({ params }: { params: Promise<{ id: stri
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       )}
-      <StoryClient id={id} initialComments={initialComments as any} initialStory={story && !story.hidden && !story.deleted ? { ...story, excerpt: story.body, image: story.image || "/posters/stories.jpg" } : null} />
+      <StoryClient id={id} initialComments={initialComments as any} initialStory={story && !story.hidden && !story.deleted ? { ...story, authorPhoto: extras?.authorPhoto || (story as any).authorPhoto || "", loveCount: extras?.loveCount, excerpt: story.body, image: story.image || "/posters/stories.jpg" } : null} />
     </>
   );
 }
