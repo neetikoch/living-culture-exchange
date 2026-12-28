@@ -196,7 +196,8 @@ export function notify(n: Omit<AppNotification, "id" | "read" | "createdAt">) {
   if (n.postId) data.postId = n.postId.slice(0, 200);
   if (n.postTitle) data.postTitle = n.postTitle.slice(0, 200);
   if (n.text) data.text = n.text.slice(0, 200);
-  addDoc(collection(db, "notifications"), data).catch(() => {});
+  if (n.type === "comment") addDoc(collection(db, "notifications"), data).catch(() => {});
+  else setDoc(doc(db, "notifications", `${n.type}_${n.fromUid}_${n.toUid}_${n.postId || ""}`.slice(0, 200)), data).catch(() => {});
 }
 function notifyPostAuthor(postId: string, fromUid: string, type: "love" | "comment", fromName?: string, text?: string) {
   if (!db) return;
@@ -225,7 +226,7 @@ export function watchNotifications(uid: string, cb: (items: AppNotification[]) =
         .filter((n, i, arr) => !arr.slice(0, i).some((m) =>
           m.type === n.type && m.fromUid === n.fromUid && (m.postId || "") === (n.postId || "") &&
           (m.text || "") === (n.text || "") &&
-          Math.abs((m.createdAt?.seconds || 0) - (n.createdAt?.seconds || 0)) < 3600))
+          (n.type !== "comment" || Math.abs((m.createdAt?.seconds || 0) - (n.createdAt?.seconds || 0)) < 60)))
         .slice(0, 50)
     ); },
     () => cb([])
