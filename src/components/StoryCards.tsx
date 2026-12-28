@@ -61,7 +61,11 @@ export default function StoryCards({ category = "All", query = "", village = "",
     if (district && cleanPlace(s.district).toLowerCase() !== cleanPlace(district).toLowerCase()) return false;
     if (!words.length) return true;
     const haystack = `${s.title} ${s.village} ${s.district} ${s.author} ${s.category} ${s.excerpt || ""} ${s.body || ""}`.toLowerCase();
-    return words.every((w) => haystack.includes(w));
+    return words.some((w) => haystack.includes(w));
+  });
+  if (words.length > 1) shown = [...shown].sort((a: any, b: any) => {
+    const score = (s: any) => { const h = `${s.title} ${s.village} ${s.district} ${s.author} ${s.category} ${s.excerpt || ""} ${s.body || ""}`.toLowerCase(); return words.filter((w) => h.includes(w)).length; };
+    return score(b) - score(a);
   });
   const total = shown.length;
   if (limit) shown = shown.slice(0, limit);
