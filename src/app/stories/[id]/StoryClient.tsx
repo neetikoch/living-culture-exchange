@@ -11,7 +11,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   const [loading, setLoading] = useState(!initialStory && !sampleStories.some((s) => s.id === id));
   const [user, setUser] = useState<any>(null);
   const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null); const [commentPopup, setCommentPopup] = useState<{ top: number; left: number; width: number } | null>(null);
   const [loves, setLoves] = useState<string[] | null>(null);
   const [comments, setComments] = useState<Comment[] | null>(initialComments ?? null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [expanded, setExpanded] = useState(false); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState(""); const [cfocus, setCfocus] = useState(false); const [myPhoto, setMyPhoto] = useState(""); const [myName, setMyName] = useState("");
   useEffect(() => watchUser((u) => { setUser(u); if (u) { fetchSaves(u.uid).then(setSavedIds).catch(() => {}); loadProfile(u.uid).then((pr) => { setMyPhoto(pr.photo || u.photoURL || ""); setMyName(pr.name || u.displayName || ""); }).catch(() => { setMyPhoto(u.photoURL || ""); setMyName(u.displayName || ""); }); } }), []);
@@ -28,9 +28,10 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   }, [id]);
   const timeAgo = (c: Comment) => { const t = c.createdAt?.seconds ? c.createdAt.seconds * 1000 : c.createdAt?.toMillis ? c.createdAt.toMillis() : 0; if (!t) return ""; const d = Math.max(0, Date.now() - t); const m = Math.floor(d / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd > 30 ? `${Math.floor(dd / 30)}mo ago` : dd > 0 ? `${dd}d ago` : h > 0 ? `${h}h ago` : m > 0 ? `${m}m ago` : "just now"; };
   const renderComment = (c: Comment) => (
-    <div key={c.id} className="liquid-glass relative flex shrink-0 gap-2.5 overflow-hidden bg-white/[0.04] p-2 backdrop-blur-md backdrop-saturate-150">
+    <div key={c.id} data-comment-card className="liquid-glass relative flex shrink-0 gap-2.5 overflow-hidden bg-white/[0.04] p-2 backdrop-blur-md backdrop-saturate-150">
       {confirmComment === c.id && createPortal(
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 px-6" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[70] bg-black/20" onClick={(e) => { e.stopPropagation(); setConfirmComment(null); }}>
+          <div className="fixed z-[71] px-2" style={commentPopup ? { top: commentPopup.top, left: commentPopup.left, width: commentPopup.width } : { top: "40%", left: "50%", transform: "translateX(-50%)", width: 340 }} onClick={(e) => e.stopPropagation()}>
           <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-black/45 p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
             <h2 className="gold-text font-display text-3xl">Delete this comment?</h2>
             <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
@@ -39,13 +40,14 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
               <button className="btn-outline neon-login" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
             </div>
           </div>
+          </div>
         </div>, document.body)}
       {c.photo ? <img src={c.photo} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" /> : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{c.name?.[0] || "?"}</span>}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-[13px] font-semibold text-cream">{c.name}</span>{timeAgo(c) && <span className="text-xs text-cream/50">{timeAgo(c)}</span>}</p>
         <p className="mt-0.5 whitespace-pre-wrap text-sm leading-snug text-cream/90">{c.text}</p>
       </div>
-      {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); setConfirmComment(c.id); }}>Delete</button>}
+      {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); const card = (e.currentTarget as HTMLElement).closest("[data-comment-card]") as HTMLElement | null; const r = card?.getBoundingClientRect(); if (r) { const w = Math.min(r.width, window.innerWidth - 24); const left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)); const top = r.bottom + 190 < window.innerHeight ? r.bottom + 8 : Math.max(76, r.top - 198); setCommentPopup({ top, left, width: w }); } setConfirmComment(c.id); }}>Delete</button>}
     </div>
   );
   const commentBoxRef = useRef<HTMLDivElement>(null);
