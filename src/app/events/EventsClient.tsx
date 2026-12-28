@@ -100,11 +100,13 @@ export default function EventsClient() {
         author: saved.name || user.displayName || "A Storyteller",
         authorId: user.uid, authorPhoto: saved.photo || user.photoURL || "",
       };
-      if (editingId) await updateEvent(editingId, data);
+      if (editingId) { await updateEvent(editingId, data); setEvents((prev) => (prev ?? []).map((e) => e.id === editingId ? { ...e, ...data } : e)); }
       else {
         if (!requestId.current) requestId.current = `${user.uid}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-        await createEvent(data, requestId.current);
+        const newId = await createEvent(data, requestId.current);
+        setEvents((prev) => [{ id: newId, ...data } as VillageEvent, ...(prev ?? []).filter((e) => e.id !== newId)]);
       }
+      setQuery("");
       setMsg(editingId ? "Event saved." : "Event posted!");
       resetForm(); setShowForm(false);
       await load();
