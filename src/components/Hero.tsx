@@ -6,7 +6,7 @@ export default function Hero() {
   const [loaded, setLoaded] = useState(0);
   useEffect(() => { const t = setTimeout(() => setLoaded(100), 4000); return () => clearTimeout(t); }, []);
   return (
-    <section className="relative h-screen overflow-hidden">
+    <section className="relative h-[112svh] overflow-hidden md:h-screen">
       <video
         className="absolute inset-0 h-full w-full object-cover"
         autoPlay muted loop playsInline preload="metadata"
@@ -40,7 +40,7 @@ export default function Hero() {
           Explore Culture
         </a>
         </div>
-        <p className="absolute bottom-2 text-[10px] uppercase tracking-[0.35em] text-cream/70">
+        <p className="absolute bottom-5 text-[10px] uppercase tracking-[0.35em] text-cream/70">
           {text.scroll}
         </p>
       </div>
