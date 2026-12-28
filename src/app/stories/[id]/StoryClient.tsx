@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { sampleStories } from "@/lib/stories";
 import { fetchPost, deletePost, reportPost, fetchLoves, toggleLove, fetchComments, addComment, deleteComment, ADMIN_UID, type Comment, fetchSaves, toggleSave, linkError } from "@/lib/posts";
 import { loadProfile, loadPublicProfile } from "@/lib/profile";
@@ -28,7 +29,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   const timeAgo = (c: Comment) => { const t = c.createdAt?.seconds ? c.createdAt.seconds * 1000 : c.createdAt?.toMillis ? c.createdAt.toMillis() : 0; if (!t) return ""; const d = Math.max(0, Date.now() - t); const m = Math.floor(d / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd > 30 ? `${Math.floor(dd / 30)}mo ago` : dd > 0 ? `${dd}d ago` : h > 0 ? `${h}h ago` : m > 0 ? `${m}m ago` : "just now"; };
   const renderComment = (c: Comment) => (
     <div key={c.id} className="liquid-glass relative flex shrink-0 gap-2.5 overflow-hidden bg-white/[0.04] p-2 backdrop-blur-md backdrop-saturate-150">
-      {confirmComment === c.id && (
+      {confirmComment === c.id && createPortal(
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 px-6" onClick={(e) => e.stopPropagation()}>
           <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-black/45 p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
             <h2 className="gold-text font-display text-3xl">Delete this comment?</h2>
@@ -38,8 +39,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
               <button className="btn-outline neon-login" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
             </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
       {c.photo ? <img src={c.photo} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" /> : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{c.name?.[0] || "?"}</span>}
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-[13px] font-semibold text-cream">{c.name}</span>{timeAgo(c) && <span className="text-xs text-cream/50">{timeAgo(c)}</span>}</p>
