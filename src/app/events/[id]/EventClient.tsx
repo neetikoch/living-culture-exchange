@@ -29,7 +29,7 @@ export default function EventClient({ id }: { id: string }) {
           <span className={`mt-5 inline-block rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${eventStatusClass(eventStatus(e.date, e.endTime, e.endDate))}`}>{eventStatus(e.date, e.endTime, e.endDate)}</span>
           <h1 className="mt-3 font-display text-3xl leading-snug text-cream sm:text-4xl">{e.title}</h1>
           {(() => {
-            const start = new Date(`${e.date}T${e.startTime || "00:00"}:00+06:00`).getTime();
+            const start = new Date(`${e.date}T00:00:00+06:00`).getTime();
             const diff = start - now;
             const end = new Date(`${e.endDate && e.endDate > e.date ? e.endDate : e.date}T${e.endTime || "23:59"}:00+06:00`).getTime();
             if (diff <= 0 && now <= end) return <p className="mt-4 font-display text-xl text-glow">Happening now</p>;
@@ -39,7 +39,7 @@ export default function EventClient({ id }: { id: string }) {
             const parts = [d ? `${d} day${d > 1 ? "s" : ""}` : "", h ? `${h} hr` : "", `${m} min`, `${sec} sec`].filter(Boolean);
             return <p className="mt-4 font-display text-xl text-glow">Starts in {parts.join(" ")}</p>;
           })()}
-          <p className="mt-3 text-lantern">{prettyEventDate(e.date)}{e.endDate && e.endDate > e.date && <> – {prettyEventDate(e.endDate)}</>}{e.startTime && <> · {prettyEventTime(e.startTime)}{e.endTime && <> – {prettyEventTime(e.endTime)}</>}</>}</p>
+          <p className="mt-3 text-lantern">{prettyEventDate(e.date)}{e.endDate && e.endDate > e.date && <> – {prettyEventDate(e.endDate)}</>}</p>
           {(e.place || e.village || e.upazila || e.district) && <p className="mt-2 text-cream/90">{[e.place, e.village, e.upazila, e.district, e.country].filter(Boolean).join(", ")}</p>}
           {e.organizer && <p className="mt-1 text-cream/75">Organizer: {e.organizer}</p>}
           <p className="mt-1 text-glow">{e.freeEntry === false ? (e.entryText || "Paid entry") : `Free entry${e.entryText ? ` · ${e.entryText}` : ""}`}</p>

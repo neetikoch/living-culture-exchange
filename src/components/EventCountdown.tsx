@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 export default function EventCountdown({ date, startTime, endTime, endDate, className = "" }: { date: string; startTime?: string; endTime?: string; endDate?: string; className?: string }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  const diff = new Date(`${date}T${startTime || "00:00"}:00+06:00`).getTime() - now;
+  const diff = new Date(`${date}T00:00:00+06:00`).getTime() - now;
   if (diff <= 0) {
     const end = new Date(`${endDate && endDate > date ? endDate : date}T${endTime || "23:59"}:00+06:00`).getTime();
     return <p className={className}>{end && now <= end ? "Happening now" : "Event Ended"}</p>;
