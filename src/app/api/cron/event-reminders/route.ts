@@ -35,12 +35,12 @@ function fields(doc: any): Record<string, any> {
   return out;
 }
 
-async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
+async function sendEmail(to: string, subject: string, text: string, html?: string): Promise<boolean> {
   const from = process.env.EMAIL_FROM || "";
   if (process.env.BREVO_API_KEY) {
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST", headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ sender: { email: from, name: "Living Culture Exchange" }, to: [{ email: to }], subject, textContent: text }) });
+      body: JSON.stringify({ sender: { email: from, name: "Living Culture Exchange" }, to: [{ email: to }], subject, textContent: text, htmlContent: html }) });
     return r.ok;
   }
   if (process.env.RESEND_API_KEY) {
@@ -93,8 +93,10 @@ export async function GET(req: Request) {
         if (!log.ok) { skipped++; continue; }
         const when = `${e.date}${e.startTime ? ` at ${e.startTime}` : ""}`;
         const where = [e.place, e.village, e.district].filter(Boolean).join(", ");
+        const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
+        const html = `<div style="font-family:Georgia,serif;background:#04100b;padding:32px 16px"><div style="max-width:520px;margin:auto;background:#0a241a;border:1px solid #d4af5f;border-radius:20px;padding:32px;text-align:center;color:#f7f1e3"><img src="https://living-culture-exchange.vercel.app/logo.png" alt="Living Culture Exchange" width="96" height="96" style="border-radius:50%"><h1 style="font-size:24px;margin:16px 0 8px">Living Culture Exchange</h1><p style="color:#34d9a5">Event Reminder</p><h2 style="font-size:20px">${esc(e.title)} is tomorrow</h2><p>${esc(when)}${where ? `<br>${esc(where)}` : ""}</p><a href="https://living-culture-exchange.vercel.app/events" style="display:inline-block;background:#34d9a5;color:#04100b;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold">See Event</a></div></div>`;
         const ok = await sendEmail(to, `Reminder: ${e.title} is tomorrow`,
-          `Hello,\n\nYou marked Interested in "${e.title}".\nIt is tomorrow, ${when}${where ? `, at ${where}` : ""}.\n\nSee it here: https://living-culture-exchange.vercel.app/events\n\n— Living Culture Exchange`);
+          `Hello,\n\nYou marked Interested in "${e.title}".\nIt is tomorrow, ${when}${where ? `, at ${where}` : ""}.\n\nSee it here: https://living-culture-exchange.vercel.app/events\n\n— Living Culture Exchange`, html);
         if (ok) sent++; else skipped++;
       }
     }
