@@ -99,7 +99,7 @@ export default function EventsClient() {
       const saved = await loadProfile(user.uid);
       const data = {
         title: title.trim(), image: photo, date, endDate: endDate || date, startTime, endTime,
-        place: "", upazila: upazila.trim(), village: village.trim(), district: district.trim(),
+        place: "", upazila: upazila.trim(), village: village.trim(), district: district.trim(), country,
         organizer: organizer.trim(), freeEntry, entryText: entryText.trim(),
         description: description.trim(),
         author: saved.name || user.displayName || "A Storyteller",
