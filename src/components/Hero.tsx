@@ -35,8 +35,9 @@ export default function Hero() {
           {text.siteName}
         </h1>
         <p className="mt-5 text-cream/85">{text.tagline}</p>
-        <a href="#stories" className="btn-outline mt-10 bg-black/30 backdrop-blur-sm">
-          {text.enter}
+        <p className="mx-auto mt-3 max-w-xl text-cream/75">Festivals, food, dress and traditions — told by the people who live them.</p>
+        <a href="#categories" className="btn-outline mt-10 bg-black/30 backdrop-blur-sm">
+          Explore Culture
         </a>
         </div>
         <p className="absolute bottom-8 text-[10px] uppercase tracking-[0.35em] text-cream/70">
