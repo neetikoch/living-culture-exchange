@@ -5,7 +5,7 @@ import { isBlocked, linkError } from "./posts";
 export type VillageEvent = {
   id: string; title: string; image: string; date: string; endDate?: string; // YYYY-MM-DD
   startTime: string; endTime: string; // HH:MM
-  place: string; upazila?: string; village: string; district: string; organizer: string;
+  place: string; upazila?: string; village: string; district: string; country?: string; organizer: string;
   freeEntry: boolean; entryText: string; description: string;
   author: string; authorId: string; authorPhoto: string; createdAt?: any;
 };

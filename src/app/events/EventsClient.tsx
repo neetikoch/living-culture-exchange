@@ -50,7 +50,7 @@ export default function EventsClient() {
   const [title, setTitle] = useState(""); const [photo, setPhoto] = useState("");
   const [date, setDate] = useState(""); const [endDate, setEndDate] = useState(""); const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState(""); const [place, setPlace] = useState(""); const [upazila, setUpazila] = useState("");
-  const [village, setVillage] = useState(""); const [district, setDistrict] = useState("");
+  const [village, setVillage] = useState(""); const [district, setDistrict] = useState(""); const [country, setCountry] = useState("Bangladesh");
   const [organizer, setOrganizer] = useState(""); const [freeEntry, setFreeEntry] = useState(true);
   const [entryText, setEntryText] = useState(""); const [description, setDescription] = useState("");
 
@@ -68,7 +68,7 @@ export default function EventsClient() {
 
   const resetForm = () => {
     setTitle(""); setPhoto(""); setDate(""); setEndDate(""); setStartTime(""); setEndTime("");
-    setPlace(""); setUpazila(""); setVillage(""); setDistrict(""); setOrganizer("");
+    setPlace(""); setUpazila(""); setVillage(""); setDistrict(""); setCountry("Bangladesh"); setOrganizer("");
     setFreeEntry(true); setEntryText(""); setDescription("");
     setEditingId(""); requestId.current = "";
   };
@@ -81,7 +81,7 @@ export default function EventsClient() {
     setMenuId(""); setMsg(""); setNeedLogin(false);
     setEditingId(e.id); setTitle(e.title); setPhoto(e.image || ""); setDate(e.date); setEndDate(e.endDate || "");
     setStartTime(e.startTime || ""); setEndTime(e.endTime || ""); setPlace(e.place || "");
-    setUpazila(e.upazila || ""); setVillage(e.village || ""); setDistrict(e.district || ""); setOrganizer(e.organizer || "");
+    setUpazila(e.upazila || ""); setVillage(e.village || ""); setDistrict(e.district || ""); setCountry(e.country || "Bangladesh"); setOrganizer(e.organizer || "");
     setFreeEntry(e.freeEntry !== false); setEntryText(e.entryText || ""); setDescription(e.description || "");
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -167,13 +167,15 @@ export default function EventsClient() {
             <label className="block"><span className={label}>End Date</span>
               <GlassDate value={endDate} onChange={setEndDate} inputClass={input} /></label>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2">
             <label className="block"><span className={label}>Village</span>
               <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
             <label className="block"><span className={label}>Sub-district</span>
               <input placeholder="Sub-district" className={input} value={upazila} onChange={(e) => setUpazila(e.target.value)} /></label>
             <label className="block"><span className={label}>District</span>
               <input placeholder="District" className={input} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
+            <label className="block"><span className={label}>Country</span>
+              <select className={input} value={country} onChange={(e) => setCountry(e.target.value)}><option value="Bangladesh">Bangladesh</option><option value="India">India</option><option value="Pakistan">Pakistan</option><option value="Nepal">Nepal</option><option value="Bhutan">Bhutan</option><option value="Sri Lanka">Sri Lanka</option><option value="Myanmar">Myanmar</option><option value="Thailand">Thailand</option><option value="Malaysia">Malaysia</option><option value="Indonesia">Indonesia</option><option value="Vietnam">Vietnam</option><option value="Philippines">Philippines</option><option value="China">China</option><option value="Japan">Japan</option><option value="South Korea">South Korea</option><option value="United Kingdom">United Kingdom</option><option value="United States">United States</option><option value="Canada">Canada</option><option value="Australia">Australia</option><option value="Germany">Germany</option><option value="France">France</option><option value="Italy">Italy</option><option value="Spain">Spain</option><option value="Netherlands">Netherlands</option><option value="Sweden">Sweden</option><option value="Norway">Norway</option><option value="Denmark">Denmark</option><option value="Finland">Finland</option><option value="Switzerland">Switzerland</option><option value="Austria">Austria</option><option value="Belgium">Belgium</option><option value="Portugal">Portugal</option><option value="Greece">Greece</option><option value="Turkey">Turkey</option><option value="Saudi Arabia">Saudi Arabia</option><option value="United Arab Emirates">United Arab Emirates</option><option value="Qatar">Qatar</option><option value="Kuwait">Kuwait</option><option value="Oman">Oman</option><option value="Bahrain">Bahrain</option><option value="Egypt">Egypt</option><option value="South Africa">South Africa</option><option value="Nigeria">Nigeria</option><option value="Kenya">Kenya</option><option value="Brazil">Brazil</option><option value="Argentina">Argentina</option><option value="Mexico">Mexico</option><option value="Chile">Chile</option><option value="Peru">Peru</option><option value="Colombia">Colombia</option><option value="Russia">Russia</option><option value="Ukraine">Ukraine</option><option value="Poland">Poland</option><option value="Czech Republic">Czech Republic</option><option value="Hungary">Hungary</option><option value="Romania">Romania</option><option value="Bulgaria">Bulgaria</option><option value="Croatia">Croatia</option><option value="Serbia">Serbia</option><option value="New Zealand">New Zealand</option><option value="Singapore">Singapore</option><option value="Hong Kong">Hong Kong</option><option value="Taiwan">Taiwan</option><option value="Iran">Iran</option><option value="Iraq">Iraq</option><option value="Israel">Israel</option><option value="Jordan">Jordan</option><option value="Lebanon">Lebanon</option><option value="Afghanistan">Afghanistan</option><option value="Mongolia">Mongolia</option><option value="Cambodia">Cambodia</option><option value="Laos">Laos</option><option value="Brunei">Brunei</option><option value="Maldives">Maldives</option><option value="Fiji">Fiji</option><option value="Papua New Guinea">Papua New Guinea</option></select></label>
           </div>
           <label className="block"><span className={label}>Organizer</span>
             <input placeholder="Who is organizing it?" className={input} value={organizer} onChange={(e) => setOrganizer(e.target.value)} /></label>
@@ -206,7 +208,7 @@ export default function EventsClient() {
       <section className="mx-auto mt-14 max-w-5xl">
         
         {events === null ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" aria-label="Loading events" aria-busy="true">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2" aria-label="Loading events" aria-busy="true">
             {[1, 2, 3].map((i) => (
               <div key={i} className="liquid-glass overflow-hidden p-3 backdrop-blur-sm sm:p-4">
                 <span className="skeleton block h-24 w-full rounded-2xl sm:h-32" />
@@ -230,7 +232,7 @@ export default function EventsClient() {
             <button type="button" onClick={openAdd} className="btn-outline neon-login mt-7 bg-black/40">Add Event</button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2">
             {orderedEvents.map((e, idx) => {
               const status = eventStatus(e.date, e.endTime, e.endDate);
               const showHeading = idx === 0 || eventStatus(orderedEvents[idx - 1].date, orderedEvents[idx - 1].endTime, orderedEvents[idx - 1].endDate) !== status;
