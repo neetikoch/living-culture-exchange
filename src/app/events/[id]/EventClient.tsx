@@ -40,7 +40,7 @@ export default function EventClient({ id }: { id: string }) {
             return <p className="mt-4 font-display text-xl text-glow">Starts in {parts.join(" ")}</p>;
           })()}
           <p className="mt-3 text-lantern">{prettyEventDate(e.date)}{e.endDate && e.endDate > e.date && <> – {prettyEventDate(e.endDate)}</>}{e.startTime && <> · {prettyEventTime(e.startTime)}{e.endTime && <> – {prettyEventTime(e.endTime)}</>}</>}</p>
-          {(e.place || e.village || e.district) && <p className="mt-2 text-cream/90">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>}
+          {(e.place || e.village || e.upazila || e.district) && <p className="mt-2 text-cream/90">{[e.place, e.village, e.upazila, e.district].filter(Boolean).join(", ")}</p>}
           {e.organizer && <p className="mt-1 text-cream/75">Organizer: {e.organizer}</p>}
           <p className="mt-1 text-glow">{e.freeEntry === false ? (e.entryText || "Paid entry") : `Free entry${e.entryText ? ` · ${e.entryText}` : ""}`}</p>
           {e.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-cream/90">{e.description}</p>}

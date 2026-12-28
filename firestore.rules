@@ -96,7 +96,7 @@ service cloud.firestore {
       allow create: if notBlocked()
         && request.resource.data.keys().hasOnly(
              ['title','image','date','endDate','startTime','endTime','place',
-              'village','district','organizer','freeEntry','entryText',
+              'village','upazila','district','organizer','freeEntry','entryText',
               'description','author','authorId','authorPhoto','createdAt'])
         && request.resource.data.authorId == request.auth.uid
         && nonEmptyStr(request.resource.data.title, 200)
@@ -112,6 +112,7 @@ service cloud.firestore {
             || request.resource.data.endTime.matches('^[0-9]{2}:[0-9]{2}$'))
         && str(request.resource.data.place, 200)
         && str(request.resource.data.village, 100)
+        && str(request.resource.data.upazila, 100)
         && str(request.resource.data.district, 100)
         && str(request.resource.data.organizer, 200)
         && request.resource.data.freeEntry is bool
@@ -129,7 +130,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['title','image','date','endDate','startTime','endTime',
-                       'place','village','district','organizer',
+                       'place','village','upazila','district','organizer',
                        'freeEntry','entryText','description'])
         && nonEmptyStr(request.resource.data.title, 200)
         && str(request.resource.data.image, 900000)
@@ -144,6 +145,7 @@ service cloud.firestore {
             || request.resource.data.endTime.matches('^[0-9]{2}:[0-9]{2}$'))
         && str(request.resource.data.place, 200)
         && str(request.resource.data.village, 100)
+        && str(request.resource.data.upazila, 100)
         && str(request.resource.data.district, 100)
         && str(request.resource.data.organizer, 200)
         && request.resource.data.freeEntry is bool

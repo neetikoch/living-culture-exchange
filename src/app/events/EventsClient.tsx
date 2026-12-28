@@ -49,7 +49,7 @@ export default function EventsClient() {
 
   const [title, setTitle] = useState(""); const [photo, setPhoto] = useState("");
   const [date, setDate] = useState(""); const [endDate, setEndDate] = useState(""); const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState(""); const [place, setPlace] = useState("");
+  const [endTime, setEndTime] = useState(""); const [place, setPlace] = useState(""); const [upazila, setUpazila] = useState("");
   const [village, setVillage] = useState(""); const [district, setDistrict] = useState("");
   const [organizer, setOrganizer] = useState(""); const [freeEntry, setFreeEntry] = useState(true);
   const [entryText, setEntryText] = useState(""); const [description, setDescription] = useState("");
@@ -68,7 +68,7 @@ export default function EventsClient() {
 
   const resetForm = () => {
     setTitle(""); setPhoto(""); setDate(""); setEndDate(""); setStartTime(""); setEndTime("");
-    setPlace(""); setVillage(""); setDistrict(""); setOrganizer("");
+    setPlace(""); setUpazila(""); setVillage(""); setDistrict(""); setOrganizer("");
     setFreeEntry(true); setEntryText(""); setDescription("");
     setEditingId(""); requestId.current = "";
   };
@@ -81,7 +81,7 @@ export default function EventsClient() {
     setMenuId(""); setMsg(""); setNeedLogin(false);
     setEditingId(e.id); setTitle(e.title); setPhoto(e.image || ""); setDate(e.date); setEndDate(e.endDate || "");
     setStartTime(e.startTime || ""); setEndTime(e.endTime || ""); setPlace(e.place || "");
-    setVillage(e.village || ""); setDistrict(e.district || ""); setOrganizer(e.organizer || "");
+    setUpazila(e.upazila || ""); setVillage(e.village || ""); setDistrict(e.district || ""); setOrganizer(e.organizer || "");
     setFreeEntry(e.freeEntry !== false); setEntryText(e.entryText || ""); setDescription(e.description || "");
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -99,7 +99,7 @@ export default function EventsClient() {
       const saved = await loadProfile(user.uid);
       const data = {
         title: title.trim(), image: photo, date, endDate: endDate || date, startTime, endTime,
-        place: place.trim(), village: village.trim(), district: district.trim(),
+        place: "", upazila: upazila.trim(), village: village.trim(), district: district.trim(),
         organizer: organizer.trim(), freeEntry, entryText: entryText.trim(),
         description: description.trim(),
         author: saved.name || user.displayName || "A Storyteller",
@@ -166,16 +166,12 @@ export default function EventsClient() {
               <GlassDate value={date} onChange={setDate} inputClass={input} /></label>
             <label className="block"><span className={label}>End Date</span>
               <GlassDate value={endDate} onChange={setEndDate} inputClass={input} /></label>
-            <label className="block"><span className={label}>Start Time</span>
-              <GlassTime value={startTime} onChange={setStartTime} inputClass={input} title="Start Time" /></label>
-            <label className="block"><span className={label}>End Time</span>
-              <GlassTime value={endTime} onChange={setEndTime} inputClass={input} title="End Time" /></label>
           </div>
-          <label className="block"><span className={label}>Place</span>
-            <input placeholder="Place / venue" className={input} value={place} onChange={(e) => setPlace(e.target.value)} /></label>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
             <label className="block"><span className={label}>Village</span>
               <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
+            <label className="block"><span className={label}>Upazila</span>
+              <input placeholder="Upazila" className={input} value={upazila} onChange={(e) => setUpazila(e.target.value)} /></label>
             <label className="block"><span className={label}>District</span>
               <input placeholder="District" className={input} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
           </div>
