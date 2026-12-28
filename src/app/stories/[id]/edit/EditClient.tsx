@@ -30,8 +30,8 @@ export default function EditClient({ id }: { id: string }) {
       {loaded && <form className="liquid-glass mt-10 flex flex-col gap-4 p-6" onSubmit={(e) => e.preventDefault()}>
         <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Story title" />
         <div className="grid gap-4 md:grid-cols-2">
-          <input className={input} value={village} onChange={(e) => setVillage(e.target.value)} placeholder="Village" />
-          <input className={input} value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District" />
+          <input className={input} value={village} onChange={(e) => setVillage(e.target.value)} placeholder="Village (optional)" />
+          <input className={input} value={district} onChange={(e) => setDistrict(e.target.value)} placeholder="District (optional)" />
         </div>
         <CategoryPicker value={category} onChange={setCategory} />
         <textarea rows={6} className={`${input} h-44 min-h-[11rem] w-full resize-y leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} />

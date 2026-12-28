@@ -44,8 +44,8 @@ export default function WritePage() {
       {user && <form className="liquid-glass mt-10 flex flex-col gap-4 p-6" onSubmit={(e) => e.preventDefault()}>
         <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Story Title</span><input placeholder="Story title" className={`${input} w-full`} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <div className="grid gap-4 md:grid-cols-2">
-          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Village</span><input placeholder="Village" className={`${input} w-full`} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
-          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">District</span><input placeholder="District" className={`${input} w-full`} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Village (optional)</span><input placeholder="Village (optional)" className={`${input} w-full`} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
+          <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">District (optional)</span><input placeholder="District (optional)" className={`${input} w-full`} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
         </div>
         <div><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Category</span><CategoryPicker value={category} onChange={setCategory} /></div>
         <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Story</span><textarea rows={6} placeholder="Tell your village story..." className={`${input} h-44 min-h-[11rem] w-full resize-y leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} /></label>
