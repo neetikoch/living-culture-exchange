@@ -170,8 +170,8 @@ export default function EventsClient() {
           <div className="grid gap-4 md:grid-cols-3">
             <label className="block"><span className={label}>Village</span>
               <input placeholder="Village" className={input} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
-            <label className="block"><span className={label}>Upazila</span>
-              <input placeholder="Upazila" className={input} value={upazila} onChange={(e) => setUpazila(e.target.value)} /></label>
+            <label className="block"><span className={label}>Sub-district</span>
+              <input placeholder="Sub-district" className={input} value={upazila} onChange={(e) => setUpazila(e.target.value)} /></label>
             <label className="block"><span className={label}>District</span>
               <input placeholder="District" className={input} value={district} onChange={(e) => setDistrict(e.target.value)} /></label>
           </div>
