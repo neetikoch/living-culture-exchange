@@ -34,7 +34,8 @@ function errText(e: any) {
 export default function EventsClient() {
   const [user, setUser] = useState<any>(undefined);
   const [events, setEvents] = useState<VillageEvent[] | null>(null);
-  const orderedEvents = events ? [...events.filter((e) => eventStatus(e.date) === "Upcoming"), ...events.filter((e) => eventStatus(e.date) === "Event Day"), ...events.filter((e) => eventStatus(e.date) === "Event Ended")] : [];
+  const shownEvents = events ? events.filter((e) => { const q = query.trim().toLowerCase(); return !q || `${e.title} ${e.place} ${e.village} ${e.district} ${e.organizer} ${e.description}`.toLowerCase().includes(q); }) : [];
+  const orderedEvents = events ? [...shownEvents.filter((e) => eventStatus(e.date) === "Upcoming"), ...shownEvents.filter((e) => eventStatus(e.date) === "Event Day"), ...shownEvents.filter((e) => eventStatus(e.date) === "Event Ended")] : []; const _oldOrdered = events ? [...events.filter((e) => eventStatus(e.date) === "Upcoming"), ...events.filter((e) => eventStatus(e.date) === "Event Day"), ...events.filter((e) => eventStatus(e.date) === "Event Ended")] : [];
   const [loadErr, setLoadErr] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
@@ -42,7 +43,7 @@ export default function EventsClient() {
   const [menuId, setMenuId] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState(""); const [query, setQuery] = useState("");
   const requestId = useRef("");
 
   const [title, setTitle] = useState(""); const [photo, setPhoto] = useState("");
@@ -133,6 +134,7 @@ export default function EventsClient() {
         <button type="button" onClick={openAdd} className="btn-outline neon-login mt-7 bg-black/40">
           Add Event
         </button>
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, place, village or district..." className="liquid-glass mt-6 w-full px-5 py-3 text-left text-cream outline-none placeholder:text-cream/50 focus:border-glow" />
       </div>
 
       {needLogin && (
@@ -210,9 +212,9 @@ export default function EventsClient() {
           <div className="liquid-glass mx-auto max-w-xl px-6 py-12 text-center backdrop-blur-md">
             <p className="leading-relaxed text-cream/90">{loadErr}</p>
           </div>
-        ) : events.length === 0 ? (
+        ) : orderedEvents.length === 0 ? (
           <div className="liquid-glass mx-auto max-w-xl px-6 py-12 text-center backdrop-blur-md">
-            <p className="font-display text-3xl text-cream">No events yet</p>
+            <p className="font-display text-3xl text-cream">{query.trim() ? "No events found" : "No events yet"}</p>
             <p className="mx-auto mt-3 max-w-sm leading-relaxed text-cream/85">
               When a village programme is announced, it will appear here
               before the day — with its date, time and place.
