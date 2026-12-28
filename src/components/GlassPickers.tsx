@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 // Boss (2026-12-28): date/start/end popups in our liquid-glass theme,
 // not the phone's red native picker.
 const glass = "liquid-glass border border-white/50 bg-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-[24px] backdrop-saturate-150";
-const btn = "min-h-0 rounded-full border border-lantern/70 bg-white/10 px-4 py-1.5 text-sm normal-case tracking-normal text-cream backdrop-blur-md hover:bg-white/20";
-const sel = "border-glow bg-glow/30 text-cream shadow-[0_0_18px_rgba(45,212,191,0.55)]";
+const btn = "min-h-0 rounded-full border border-lantern/70 bg-white/10 px-4 py-1.5 text-sm normal-case tracking-normal text-cream backdrop-blur-md transition-all duration-500 ease-out hover:bg-white/20";
+const sel = "border-glow/80 bg-glow/25 text-cream shadow-[0_0_22px_rgba(45,212,191,0.45)]";
 
 function Shell({ title, onClose, children, footer }: any) {
   return createPortal(
@@ -44,7 +44,7 @@ export function GlassDate({ value, onChange, inputClass }: { value: string; onCh
         {Array.from({ length: days }, (_, i) => i + 1).map((d) => {
           const iso = `${view.y}-${String(view.m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
           return <button key={d} type="button" onClick={() => { onChange(iso); setOpen(false); }}
-            className={`min-h-0 rounded-full border border-white/30 bg-white/10 py-2 text-sm normal-case tracking-normal text-cream backdrop-blur-md hover:bg-white/25 ${iso === value ? sel : ""}`}>{d}</button>;
+            className={`min-h-0 rounded-full border border-white/30 bg-white/10 py-2 text-sm normal-case tracking-normal text-cream backdrop-blur-md transition-all duration-500 ease-out hover:bg-white/25 ${iso === value ? sel : ""}`}>{d}</button>;
         })}
       </div>
     </Shell>}
@@ -57,7 +57,7 @@ export function GlassTime({ value, onChange, inputClass, title }: { value: strin
   useEffect(() => { if (open) { const [hh, mm] = (value || "12:00").split(":").map(Number); setAp(hh >= 12 ? "PM" : "AM"); setH(hh % 12 || 12); setMin(mm || 0); } }, [open, value]);
   const label = value ? (() => { const [hh, mm] = value.split(":").map(Number); return `${hh % 12 || 12}:${String(mm).padStart(2, "0")} ${hh >= 12 ? "PM" : "AM"}`; })() : "Select time";
   const col = "flex max-h-56 flex-col gap-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
-  const item = (on: boolean) => `min-h-0 shrink-0 rounded-full border border-white/30 bg-white/10 px-3 py-2 text-sm normal-case tracking-normal text-cream backdrop-blur-md hover:bg-white/25 ${on ? sel : ""}`;
+  const item = (on: boolean) => `min-h-0 shrink-0 rounded-full border border-white/30 bg-white/10 px-3 py-2 text-sm normal-case tracking-normal text-cream backdrop-blur-md transition-all duration-500 ease-out hover:bg-white/25 ${on ? sel : ""}`;
   return (<>
     <button type="button" className={`${inputClass} text-left ${value ? "" : "text-cream/50"}`} onClick={() => setOpen(true)}>{label}</button>
     {open && <Shell title={title} onClose={() => setOpen(false)} footer={<>
