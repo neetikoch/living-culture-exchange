@@ -29,11 +29,14 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   const renderComment = (c: Comment) => (
     <div key={c.id} className="liquid-glass relative flex shrink-0 gap-2.5 overflow-hidden bg-white/[0.04] p-2 backdrop-blur-md backdrop-saturate-150">
       {confirmComment === c.id && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-[inherit] bg-black/35 px-4 text-center backdrop-blur-xl" onClick={(e) => e.stopPropagation()}>
-          <p className="font-display text-lg text-cream">Delete this comment?</p>
-          <div className="flex justify-center gap-3">
-            <button className="btn-outline px-4 py-1.5 text-xs" onClick={() => setConfirmComment(null)}>Cancel</button>
-            <button className="btn-outline neon-login px-4 py-1.5 text-xs" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 px-6" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-black/45 p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
+            <h2 className="gold-text font-display text-3xl">Delete this comment?</h2>
+            <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
+            <div className="mt-6 flex justify-center gap-3">
+              <button className="btn-outline" onClick={() => setConfirmComment(null)}>Cancel</button>
+              <button className="btn-outline neon-login" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
+            </div>
           </div>
         </div>
       )}
