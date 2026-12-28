@@ -5,23 +5,23 @@ import { uploadPhoto } from "@/lib/posts";
 export default function PhotoPicker({ photo, setPhoto }: { photo: string; setPhoto: (p: string) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(""); const [preview, setPreview] = useState("");
   const pick = async (f?: File | null) => {
     if (!f) return;
-    setBusy(true); setErr("");
+    setBusy(true); setErr(""); setPreview(URL.createObjectURL(f));
     try { setPhoto(await uploadPhoto(f)); }
     catch { setErr("Photo could not be added. Please try another photo."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setPreview(""); }
   };
   return (
     <div className="liquid-glass overflow-hidden p-3">
       <input ref={inputRef} type="file" accept="image/*,.heic,.heif,.avif,.bmp,.jfif" className="hidden"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; pick(f); }} />
-      {photo ? (
+      {(preview || photo) ? (
         <div>
           <div className="overflow-hidden rounded-2xl bg-black/25">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo} alt="Story photo preview" className="mx-auto max-h-64 w-full object-contain" />
+            <img src={preview || photo} alt="Story photo preview" className="mx-auto max-h-64 w-full object-contain" />
           </div>
           <div className="mt-3 flex items-center justify-center gap-2">
             <button type="button" disabled={busy} onClick={() => inputRef.current?.click()}
