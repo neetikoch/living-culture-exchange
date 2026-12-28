@@ -242,6 +242,7 @@ export default function EventsClient() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={e.image} alt="" className="h-24 w-full rounded-2xl sm:h-32 object-cover" loading="lazy" />
                   )}
+                  {!e.image && <img src="/events-bg.webp" alt="" className="h-24 w-full rounded-2xl sm:h-32 object-cover" loading="lazy" />}
                   <div className="mt-4 flex items-start justify-between gap-2">
                     <span className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${
 eventStatusClass(status)}`}>{status}</span>
