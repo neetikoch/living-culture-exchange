@@ -20,7 +20,7 @@ export default function UnsavedGuard() {
     document.addEventListener("input", onInput, true);
     document.addEventListener("click", onClick, true);
     window.addEventListener("beforeunload", onBefore);
-    const t = setInterval(() => { if (document.body.innerText.includes("Story saved!") || document.body.innerText.includes("Event posted!") || document.body.innerText.includes("Event saved.")) dirty = false; }, 1000);
+    const t = setInterval(() => { if (document.body.innerText.includes("Story saved!") || document.body.innerText.includes("Event posted!") || document.body.innerText.includes("Event saved.")) dirty = false; if (dirty && !Array.from(document.querySelectorAll("input,textarea")).some((el:any)=>el.type!=="search" && !/search/i.test(el.placeholder||"") && el.value && el.value.trim())) dirty = false; }, 500);
     return () => { document.removeEventListener("input", onInput, true); document.removeEventListener("click", onClick, true); window.removeEventListener("beforeunload", onBefore); clearInterval(t); };
   }, [path]);
   if (!open) return null;
