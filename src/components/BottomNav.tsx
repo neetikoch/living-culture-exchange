@@ -29,7 +29,7 @@ export default function BottomNav() {
       )}
       <nav className={`liquid-glass fixed inset-x-3 bottom-3 z-50 flex justify-around !rounded-full border-glow/70 px-2 py-2 shadow-[0_0_28px_rgba(52,217,165,0.55),inset_0_0_18px_rgba(52,217,165,0.25)] backdrop-blur-md backdrop-saturate-150 transition-all duration-500 ease-out ${gone ? "pointer-events-none translate-y-6 opacity-0" : "translate-y-0 opacity-100"}`}>
         {items.map((i) => { const active = i.href === "/" ? path === "/" : path === i.href || path.startsWith(i.href + "/"); return (
-          <a key={i.label} href={i.href} className={`flex flex-col items-center rounded-full border border-glow/50 px-3 py-1 text-[10px] uppercase tracking-wider [text-shadow:0_1px_6px_rgba(0,0,0,0.8)] ${active ? "scale-110 border-lantern bg-glow/30 font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_24px_rgba(52,217,165,0.95),0_0_40px_rgba(212,175,95,0.55)]" : "text-cream/85 shadow-[0_0_14px_rgba(52,217,165,0.45)]"}`}>
+          <a key={i.label} href={i.href} className={`flex flex-1 flex-col items-center rounded-full border border-glow/50 px-1 py-1 text-[10px] uppercase tracking-wider [text-shadow:0_1px_6px_rgba(0,0,0,0.8)] ${active ? "border-lantern bg-glow/30 font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_0_24px_rgba(52,217,165,0.95),0_0_40px_rgba(212,175,95,0.55)]" : "text-cream/85 shadow-[0_0_14px_rgba(52,217,165,0.45)]"}`}>
             <span className="text-base leading-none">{i.icon}</span>{i.label}
           </a>
         ); })}
