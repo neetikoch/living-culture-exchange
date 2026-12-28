@@ -100,7 +100,17 @@ export async function GET(req: Request) {
         if (ok) sent++; else skipped++;
       }
     }
-    return NextResponse.json({ configured: true, tomorrow, sent, skipped });
+    // Step 7: auto-delete events two days after they end (one day in Past Events first).
+    const cutoffD = new Date(`${tomorrow}T12:00:00Z`); cutoffD.setUTCDate(cutoffD.getUTCDate() - 3);
+    const cutoff = cutoffD.toISOString().slice(0, 10);
+    let deleted = 0;
+    for (const e of events.filter((x: any) => x.date && x.date <= cutoff)) {
+      for (const i of interests.filter((x: any) => x.eventId === e._id))
+        await fetch(`${base}/eventInterests/${encodeURIComponent(i._id)}`, { method: "DELETE", headers: H });
+      const r = await fetch(`${base}/events/${encodeURIComponent(e._id)}`, { method: "DELETE", headers: H });
+      if (r.ok) deleted++;
+    }
+    return NextResponse.json({ configured: true, tomorrow, sent, skipped, deleted });
   } catch (err: any) {
     return NextResponse.json({ configured: true, error: String(err?.message || err), sent: 0 }, { status: 500 });
   }
