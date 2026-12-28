@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 // not the phone's red native picker.
 const glass = "liquid-glass border border-white/50 bg-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-[24px] backdrop-saturate-150";
 const btn = "min-h-0 rounded-full border border-lantern/70 bg-white/10 px-4 py-1.5 text-sm normal-case tracking-normal text-cream backdrop-blur-md transition-all duration-500 ease-out hover:bg-white/20";
-const sel = "border-glow/80 bg-glow/25 text-cream shadow-[0_0_22px_rgba(45,212,191,0.45)]";
+const sel = "border-transparent bg-glow/35 text-cream shadow-[0_0_18px_6px_rgba(45,212,191,0.55),0_0_42px_14px_rgba(45,212,191,0.35)]";
 
 function Shell({ title, onClose, children, footer }: any) {
   return createPortal(
