@@ -76,11 +76,19 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
           <img src={story.image} alt={story.title} className="h-72 w-full object-cover" />
           {story.authorId && (
                 <div className="absolute right-4 top-4 z-20">
-                  <button aria-label="More options" className="flex h-7 w-7 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/15 p-0 text-base leading-none text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.9)] shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl backdrop-saturate-150" onClick={() => setMenu(!menu)}>⋮</button>
+                  <button aria-label="More options" className="flex h-7 w-7 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-full border border-white/60 bg-white/15 p-0 text-base leading-none text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.9)] shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-2xl backdrop-saturate-150" onClick={() => { setMenu(!menu); setConfirmDelete(false); }}>⋮</button>
                   {menu && (
                     <div className="absolute right-0 top-full z-20 mt-1.5 flex w-fit min-w-0 flex-col items-end gap-1.5">
                       {user && story.authorId === user.uid && <a href={`/stories/${story.id}/edit`} className="block w-fit rounded-lg border border-white/60 bg-white/15 px-2.5 py-1 text-sm leading-tight normal-case tracking-normal text-cream shadow-[0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/25">Edit</a>}
-                      {user && story.authorId === user.uid && <button className="block min-h-0 w-fit rounded-lg border border-white/60 bg-white/15 px-2.5 py-1 text-sm leading-tight normal-case tracking-normal text-cream shadow-[0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/25" onClick={() => { setMenu(false); setConfirmDelete(true); }}>Delete</button>}
+                      {user && story.authorId === user.uid && (confirmDelete ? (
+                        <div className="liquid-glass flex w-64 max-w-[80vw] flex-col items-center gap-2 bg-white/[0.04] px-3 py-2.5 text-center backdrop-blur-md backdrop-saturate-150">
+                          <p className="gold-text font-display text-base leading-tight">Delete this story?</p>
+                          <div className="flex gap-2">
+                            <button className="min-h-0 rounded-full border border-lantern/70 bg-white/10 px-3 py-1 text-xs normal-case tracking-normal text-cream backdrop-blur-md" onClick={() => setConfirmDelete(false)}>Cancel</button>
+                            <button className="min-h-0 rounded-full border border-glow/80 bg-glow/20 px-3 py-1 text-xs font-semibold normal-case tracking-normal text-glow shadow-[0_0_16px_rgba(52,217,165,0.45)] backdrop-blur-md" onClick={async () => { await deletePost(story.id); location.href = "/profile"; }}>Delete</button>
+                          </div>
+                        </div>
+                      ) : <button className="block min-h-0 w-fit rounded-lg border border-white/60 bg-white/15 px-2.5 py-1 text-sm leading-tight normal-case tracking-normal text-cream shadow-[0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/25" onClick={() => setConfirmDelete(true)}>Delete</button>)}
                       <button className="block min-h-0 w-fit rounded-lg border border-white/60 bg-white/15 px-2.5 py-1 text-sm leading-tight normal-case tracking-normal text-cream shadow-[0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/25" onClick={async () => { setMenu(false); if (!user) { location.href = "/login"; return; } const isSaved = savedIds.includes(story.id); setSavedIds(isSaved ? savedIds.filter((x) => x !== story.id) : [...savedIds, story.id]); try { await toggleSave(story.id, user.uid, isSaved); setSaveMsg(isSaved ? "Removed from saved stories" : "Saved to your stories"); setTimeout(() => setSaveMsg(""), 3000); } catch { setSavedIds(savedIds); setSaveMsg("Could not save. Try again."); setTimeout(() => setSaveMsg(""), 3000); } }}>{savedIds.includes(story.id) ? "Saved" : "Save"}</button>
                     </div>
                   )}
@@ -101,18 +109,6 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
             </div>
             {msg && <p className="mt-4 text-sm text-glow">{msg}</p>}
             {saveMsg && <p role="status" className="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 whitespace-nowrap rounded-full border border-lantern/70 bg-black/50 px-5 py-3 text-sm text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">{saveMsg}</p>}
-            {confirmDelete && (
-              <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/25 px-6">
-                <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-white/[0.04] p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
-                  <h2 className="gold-text font-display text-3xl">Delete this story?</h2>
-                  <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
-                  <div className="mt-6 flex justify-center gap-3">
-                    <button className="btn-outline" onClick={() => setConfirmDelete(false)}>Cancel</button>
-                    <button className="btn-outline neon-login" onClick={async () => { await deletePost(story.id); location.href = "/profile"; }}>Delete</button>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </article>
       )}
