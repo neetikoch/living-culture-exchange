@@ -32,7 +32,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
       {confirmComment === c.id && createPortal(
         <div className="fixed inset-0 z-[70] bg-black/20" onClick={(e) => { e.stopPropagation(); setConfirmComment(null); }}>
           <div className="fixed z-[71] px-2" style={commentPopup ? { top: commentPopup.top, left: commentPopup.left, width: commentPopup.width } : { top: "40%", left: "50%", transform: "translateX(-50%)", width: 340 }} onClick={(e) => e.stopPropagation()}>
-          <div className="w-full max-w-sm rounded-3xl border border-white/60 bg-black/45 p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
+          <div className="w-full rounded-3xl border border-white/60 bg-black/45 p-6 text-center shadow-[0_0_40px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
             <h2 className="gold-text font-display text-3xl">Delete this comment?</h2>
             <p className="mt-3 text-sm text-cream/85">This cannot be undone.</p>
             <div className="mt-6 flex justify-center gap-3">
