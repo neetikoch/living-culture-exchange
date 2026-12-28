@@ -29,12 +29,15 @@ export default function PeoplePage() {
     <main className="mx-auto min-h-screen max-w-4xl px-6 pb-24 pt-32">
       <PageVideo name="people" />
       <h1 className="gold-text text-center font-display text-6xl">Find People</h1>
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search name, @username, village or district..."
-        className="liquid-glass mt-10 w-full px-5 py-4 text-cream outline-none placeholder:text-cream/50 focus:border-glow"
-      />
+      <div className="relative mt-10">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-glow"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search name, @username, village or district..."
+          className="liquid-glass w-full py-4 pl-14 pr-5 text-cream outline-none placeholder:text-cream/50 focus:border-glow"
+        />
+      </div>
       {loading ? <span className="skeleton mb-5 mt-12 block h-3 w-36 rounded-full" aria-label="Loading people" /> : <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">{debounced.trim() ? (shown.length ? "Search Results" : "No Results") : "Suggested People"}</h2>}
       {!loading && <div className="grid gap-4 md:grid-cols-3">
         {shown.map((p) => { const on = follows.some((f) => f.follower === me && f.following === p.id); return (
