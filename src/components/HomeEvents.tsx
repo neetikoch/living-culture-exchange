@@ -33,7 +33,7 @@ export default function HomeEvents() {
       </div>
 
       {events === null ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3" aria-label="Loading events" aria-busy="true">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" aria-label="Loading events" aria-busy="true">
           {[1, 2, 3].map((i) => (
             <div key={i} className="liquid-glass overflow-hidden p-4 backdrop-blur-md">
               <span className="skeleton block h-40 w-full rounded-2xl" />
@@ -44,7 +44,7 @@ export default function HomeEvents() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
           {events.map((e) => {
             const status = eventStatus(e.date);
             return (

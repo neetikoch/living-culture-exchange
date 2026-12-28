@@ -195,7 +195,7 @@ export default function EventsClient() {
       <section className="mx-auto mt-14 max-w-5xl">
         
         {events === null ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3" aria-label="Loading events" aria-busy="true">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" aria-label="Loading events" aria-busy="true">
             {[1, 2, 3].map((i) => (
               <div key={i} className="liquid-glass overflow-hidden p-4 backdrop-blur-md">
                 <span className="skeleton block h-40 w-full rounded-2xl" />
@@ -219,7 +219,7 @@ export default function EventsClient() {
             <button type="button" onClick={openAdd} className="btn-outline neon-login mt-7 bg-black/40">Add Event</button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
             {orderedEvents.map((e, idx) => {
               const status = eventStatus(e.date);
               const showHeading = idx === 0 || eventStatus(orderedEvents[idx - 1].date) !== status;
