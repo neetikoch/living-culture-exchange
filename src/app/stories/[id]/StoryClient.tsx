@@ -47,7 +47,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
         <p className="flex flex-wrap items-baseline gap-x-2"><span className="text-[13px] font-semibold text-cream">{c.name}</span>{timeAgo(c) && <span className="text-xs text-cream/50">{timeAgo(c)}</span>}</p>
         <p className="mt-0.5 whitespace-pre-wrap text-sm leading-snug text-cream/90">{c.text}</p>
       </div>
-      {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); const card = (e.currentTarget as HTMLElement).closest("[data-comment-card]") as HTMLElement | null; const r = card?.getBoundingClientRect(); if (r) { const w = Math.min(r.width, window.innerWidth - 24); const left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)); const top = r.bottom + 190 < window.innerHeight ? r.bottom + 8 : Math.max(76, r.top - 198); setCommentPopup({ top, left, width: w }); } setConfirmComment(c.id); }}>Delete</button>}
+      {user && (c.uid === user.uid || user.uid === ADMIN_UID) && <button className="shrink-0 text-xs text-cream/60 underline" onClick={(e) => { e.stopPropagation(); const card = (e.currentTarget as HTMLElement).closest("[data-comment-card]") as HTMLElement | null; const r = card?.getBoundingClientRect(); if (r) { const w = Math.min(r.width, window.innerWidth - 24); const left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12)); const top = Math.max(76, Math.min(r.top + r.height / 2 - 95, window.innerHeight - 270)); setCommentPopup({ top, left, width: w }); } setConfirmComment(c.id); }}>Delete</button>}
     </div>
   );
   const commentBoxRef = useRef<HTMLDivElement>(null);
