@@ -193,8 +193,7 @@ export default function EventsClient() {
       {!showForm && msg && <p className="mx-auto mt-6 max-w-md text-center text-sm text-glow">{msg}</p>}
 
       <section className="mx-auto mt-14 max-w-5xl">
-        <h2 className="gold-text neon-heading mb-8 text-center font-display text-4xl">Events</h2>
-
+        
         {events === null ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading events" aria-busy="true">
             {[1, 2, 3].map((i) => (
