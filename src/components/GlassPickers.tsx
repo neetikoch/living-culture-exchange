@@ -56,7 +56,7 @@ export function GlassTime({ value, onChange, inputClass, title }: { value: strin
   const [h, setH] = useState(12); const [min, setMin] = useState(0); const [ap, setAp] = useState("PM");
   useEffect(() => { if (open) { const [hh, mm] = (value || "12:00").split(":").map(Number); setAp(hh >= 12 ? "PM" : "AM"); setH(hh % 12 || 12); setMin(mm || 0); } }, [open, value]);
   const label = value ? (() => { const [hh, mm] = value.split(":").map(Number); return `${hh % 12 || 12}:${String(mm).padStart(2, "0")} ${hh >= 12 ? "PM" : "AM"}`; })() : "Select time";
-  const col = "flex max-h-56 flex-col gap-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  const col = "flex max-h-64 flex-col gap-2 overflow-y-auto p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
   const item = (on: boolean) => `min-h-0 shrink-0 rounded-full border border-white/30 bg-white/10 px-3 py-2 text-sm normal-case tracking-normal text-cream backdrop-blur-md transition-all duration-500 ease-out hover:bg-white/25 ${on ? sel : ""}`;
   return (<>
     <button type="button" className={`${inputClass} text-left ${value ? "" : "text-cream/50"}`} onClick={() => setOpen(true)}>{label}</button>
