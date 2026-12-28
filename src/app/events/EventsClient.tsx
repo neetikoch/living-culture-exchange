@@ -6,6 +6,7 @@ import { ADMIN_UID } from "@/lib/posts";
 import PhotoPicker from "@/components/PhotoPicker";
 import EventActions from "@/components/EventActions";
 import EventCountdown from "@/components/EventCountdown";
+import { GlassDate, GlassTime } from "@/components/GlassPickers";
 import {
   VillageEvent, fetchEvents, createEvent, updateEvent, deleteEvent, eventStatus,
   prettyEventDate, prettyEventTime, eventStatusClass,
@@ -158,11 +159,11 @@ export default function EventsClient() {
           <PhotoPicker photo={photo} setPhoto={setPhoto} />
           <div className="grid gap-4 md:grid-cols-3">
             <label className="block"><span className={label}>Date</span>
-              <input type="date" className={input} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+              <GlassDate value={date} onChange={setDate} inputClass={input} /></label>
             <label className="block"><span className={label}>Start Time</span>
-              <input type="time" className={input} value={startTime} onChange={(e) => setStartTime(e.target.value)} /></label>
+              <GlassTime value={startTime} onChange={setStartTime} inputClass={input} title="Start Time" /></label>
             <label className="block"><span className={label}>End Time</span>
-              <input type="time" className={input} value={endTime} onChange={(e) => setEndTime(e.target.value)} /></label>
+              <GlassTime value={endTime} onChange={setEndTime} inputClass={input} title="End Time" /></label>
           </div>
           <label className="block"><span className={label}>Place</span>
             <input placeholder="Place / venue" className={input} value={place} onChange={(e) => setPlace(e.target.value)} /></label>
