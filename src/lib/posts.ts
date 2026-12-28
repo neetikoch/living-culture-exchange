@@ -19,7 +19,7 @@ export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
 export async function fetchPosts(): Promise<Post[]> {
   if (!db) return [];
   const snap = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(100)));
-  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden);
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden && !x.deleted);
 }
 // Pagination for the story feed: fetch one page at a time instead of every
 // story at once. Pass the last doc of the previous page as the cursor.
@@ -29,7 +29,7 @@ export async function fetchPostsPage(after?: any, pageSize = 12): Promise<{ post
     ? query(collection(db, "posts"), orderBy("createdAt", "desc"), startAfter(after), limit(pageSize))
     : query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(pageSize));
   const snap = await getDocs(q);
-  const posts = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden);
+  const posts = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })).filter((x: any) => !x.hidden && !x.deleted);
   return { posts, cursor: snap.docs[snap.docs.length - 1] || null, hasMore: snap.docs.length === pageSize };
 }
 export async function fetchPost(id: string): Promise<Post | null> {
@@ -222,6 +222,10 @@ export function watchNotifications(uid: string, cb: (items: AppNotification[]) =
       snap.docs
         .map((d) => ({ id: d.id, ...(d.data() as any) }) as AppNotification)
         .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+        .filter((n, i, arr) => !arr.slice(0, i).some((m) =>
+          m.type === n.type && m.fromUid === n.fromUid && (m.postId || "") === (n.postId || "") &&
+          (m.text || "") === (n.text || "") &&
+          Math.abs((m.createdAt?.seconds || 0) - (n.createdAt?.seconds || 0)) < 3600))
         .slice(0, 50)
     ); },
     () => cb([])

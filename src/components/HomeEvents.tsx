@@ -17,7 +17,7 @@ export default function HomeEvents() {
     fetchEvents()
       .then((all) => {
         if (!alive) return;
-        setEvents(all.filter((e) => eventStatus(e.date) !== "Event Ended").slice(0, 6));
+        setEvents(all.filter((e) => eventStatus(e.date, e.endTime) !== "Event Ended").slice(0, 6));
       })
       .catch(() => { if (alive) setEvents([]); });
     return () => { alive = false; };
@@ -46,7 +46,7 @@ export default function HomeEvents() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
           {events.map((e) => {
-            const status = eventStatus(e.date);
+            const status = eventStatus(e.date, e.endTime);
             return (
               <a key={e.id} href={`/events/${e.id}`} className="liquid-glass group relative block overflow-hidden p-3 backdrop-blur-sm sm:p-4">
                 {e.image ? (
@@ -62,7 +62,7 @@ export default function HomeEvents() {
                     {status}
                   </span>
                 </div>
-                {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
+                {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} endTime={e.endTime} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
                 <h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3>
                 {(e.place || e.village || e.district) && (
                   <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>

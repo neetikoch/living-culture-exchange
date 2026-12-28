@@ -26,7 +26,7 @@ export default function EventClient({ id }: { id: string }) {
       ) : (
         <article className="liquid-glass overflow-hidden p-4 backdrop-blur-sm sm:p-6">
           <img src={e.image || "/events-bg.webp"} alt="" className="h-52 w-full rounded-2xl object-cover sm:h-72" />
-          <span className={`mt-5 inline-block rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${eventStatusClass(eventStatus(e.date))}`}>{eventStatus(e.date)}</span>
+          <span className={`mt-5 inline-block rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${eventStatusClass(eventStatus(e.date, e.endTime))}`}>{eventStatus(e.date, e.endTime)}</span>
           <h1 className="mt-3 font-display text-3xl leading-snug text-cream sm:text-4xl">{e.title}</h1>
           {(() => {
             const start = new Date(`${e.date}T${e.startTime || "00:00"}:00+06:00`).getTime();

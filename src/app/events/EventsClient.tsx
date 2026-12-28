@@ -36,7 +36,7 @@ export default function EventsClient() {
   const [user, setUser] = useState<any>(undefined);
   const [events, setEvents] = useState<VillageEvent[] | null>(null); const [query, setQuery] = useState("");
   const shownEvents = events ? events.filter((e) => { const q = query.trim().toLowerCase(); return !q || `${e.title} ${e.place} ${e.village} ${e.district} ${e.organizer} ${e.description}`.toLowerCase().includes(q); }) : [];
-  const orderedEvents = events ? [...shownEvents.filter((e) => eventStatus(e.date) === "Upcoming"), ...shownEvents.filter((e) => eventStatus(e.date) === "Event Day"), ...shownEvents.filter((e) => eventStatus(e.date) === "Event Ended")] : [];
+  const orderedEvents = events ? [...shownEvents.filter((e) => eventStatus(e.date, e.endTime) === "Upcoming"), ...shownEvents.filter((e) => eventStatus(e.date, e.endTime) === "Event Day"), ...shownEvents.filter((e) => eventStatus(e.date, e.endTime) === "Event Ended")] : [];
   const [loadErr, setLoadErr] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
@@ -233,8 +233,8 @@ export default function EventsClient() {
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
             {orderedEvents.map((e, idx) => {
-              const status = eventStatus(e.date);
-              const showHeading = idx === 0 || eventStatus(orderedEvents[idx - 1].date) !== status;
+              const status = eventStatus(e.date, e.endTime);
+              const showHeading = idx === 0 || eventStatus(orderedEvents[idx - 1].date, orderedEvents[idx - 1].endTime) !== status;
               const heading = status === "Upcoming" ? "Upcoming Events" : status === "Event Day" ? "Event Day" : "Past Events";
               const mine = user && e.authorId === user.uid;
               const isAdmin = user && user.uid === ADMIN_UID;
@@ -263,7 +263,7 @@ eventStatusClass(status)}`}>{status}</span>
                       </div>
                     )}
                   </div>
-                  {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
+                  {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} endTime={e.endTime} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
                   <a href={`/events/${e.id}`} className="block"><h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3></a>
                   {(e.place || e.village || e.district) && (
                     <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>

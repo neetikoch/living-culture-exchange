@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 export default function UnsavedGuard() {
   const path = usePathname(); const router = useRouter();
-  const [open, setOpen] = useState(false); const target = useRef<string | null>(null);
+  const [open, setOpen] = useState(false); const target = useRef<string | null>(null); const leavingUntil = useRef(0);
   useEffect(() => {
     if (!/\/(write|edit)(\/|$)/.test(path || "") && path !== "/events") return;
     let dirty = false;
     const onInput = (e: Event) => { const t = e.target as HTMLElement; if (t.closest("[data-search]")) return; if ((t as HTMLInputElement).type === "search") return; dirty = Array.from(document.querySelectorAll("input,textarea")).some((el:any)=>el.type!=="search" && !/search/i.test(el.placeholder||"") && el.value && el.value.trim()); };
     const onBefore = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
     const onClick = (e: MouseEvent) => {
-      if (!dirty) return;
+      if (!dirty || Date.now() < leavingUntil.current) return;
       const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
       if (!a) return;
       const url = new URL(a.href, location.href);
@@ -31,7 +31,7 @@ export default function UnsavedGuard() {
         <p className="mt-2 text-sm leading-relaxed text-cream/85">You have unsaved changes. Leave this page?</p>
         <div className="mt-5 flex gap-3">
           <button onClick={() => setOpen(false)} className="liquid-glass flex-1 rounded-full py-2.5 text-sm text-cream">Cancel</button>
-          <button onClick={() => { setOpen(false); if (target.current) router.push(target.current); }} className="flex-1 rounded-full border border-glow/60 bg-glow/15 py-2.5 text-sm text-glow shadow-[0_0_16px_rgba(64,255,190,0.35)]">Leave</button>
+          <button onClick={() => { leavingUntil.current = Date.now() + 3000; setOpen(false); if (target.current) router.push(target.current); }} className="flex-1 rounded-full border border-glow/60 bg-glow/15 py-2.5 text-sm text-glow shadow-[0_0_16px_rgba(64,255,190,0.35)]">Leave</button>
         </div>
       </div>
     </div>

@@ -133,7 +133,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                   {(comments ?? []).length > 3 && <button className="text-center text-sm text-glow" onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}>{expanded ? "Show less" : `Show more · View all ${(comments ?? []).length} comments`}</button>}
                 </div>
                 {user === undefined ? <div className="mt-6 h-14 animate-pulse rounded-3xl bg-white/10" /> : user ? (
-                  <div className="sticky bottom-24 z-20 mt-6 flex scroll-mb-36 gap-3 rounded-3xl border border-white/40 bg-black/45 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl backdrop-saturate-150" onClick={(e) => e.stopPropagation()}>
+                  <div className="mt-6 flex scroll-mb-36 gap-3 rounded-3xl border border-white/40 bg-black/45 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl backdrop-saturate-150" onClick={(e) => e.stopPropagation()}>
                     {myPhoto ? <img src={myPhoto} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{myName?.[0] || user.displayName?.[0] || "?"}</span>}
                     <div className="min-w-0 flex-1">
                       <textarea rows={1} value={ctext} onFocus={() => { setCfocus(true); if (!expanded) setExpanded(true); }} onBlur={() => setCfocus(false)} onChange={(e) => setCtext(e.target.value)} placeholder="Add a comment..." className="w-full resize-none border-0 border-b border-white/30 bg-transparent px-0 py-1.5 text-sm normal-case tracking-normal text-cream outline-none transition-colors placeholder:text-cream/50 focus:border-glow" />
@@ -146,7 +146,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                       )}
                     </div>
                   </div>
-                ) : <a href="/login" onClick={(e) => e.stopPropagation()} className="btn-outline sticky bottom-24 z-20 mt-6 block w-fit bg-black/45 backdrop-blur-xl">Login to comment</a>}
+                ) : <a href="/login" onClick={(e) => e.stopPropagation()} className="btn-outline mt-6 block w-fit bg-black/45 backdrop-blur-xl">Login to comment</a>}
               </div>
       )}
 
