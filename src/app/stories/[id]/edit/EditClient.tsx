@@ -4,18 +4,18 @@ import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
 import { fetchPost, updatePost } from "@/lib/posts";
 import CategoryPicker from "@/components/CategoryPicker";
-import PhotoPicker from "@/components/PhotoPicker";
+import PhotosPicker from "@/components/PhotosPicker";
 export default function EditClient({ id }: { id: string }) {
   const [user, setUser] = useState<any>(undefined);
   const [title, setTitle] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [category, setCategory] = useState("Festival");
-  const [body, setBody] = useState(""); const [photo, setPhoto] = useState(""); const [msg, setMsg] = useState(""); const [loaded, setLoaded] = useState(false); const [missing, setMissing] = useState(false);
+  const [body, setBody] = useState(""); const [photos, setPhotos] = useState<string[]>([]); const [msg, setMsg] = useState(""); const [loaded, setLoaded] = useState(false); const [missing, setMissing] = useState(false);
   useEffect(() => watchUser(setUser), []);
   useEffect(() => {
     fetchPost(id).then((p) => {
       if (!p) { setMissing(true); return; }
       setTitle(p.title); setVillage(p.village); setDistrict(p.district);
-      setCategory(p.category); setBody(p.body); setPhoto(p.image || "");
+      setCategory(p.category); setBody(p.body); setPhotos(p.images?.length ? p.images.slice(0,5) : p.image ? [p.image] : []);
       document.title = `Edit: ${p.title} · Living Culture Exchange`;
       setLoaded(true);
     }).catch(() => setMissing(true));
@@ -35,9 +35,9 @@ export default function EditClient({ id }: { id: string }) {
         </div>
         <CategoryPicker value={category} onChange={setCategory} />
         <textarea rows={6} className={`${input} h-44 min-h-[11rem] w-full resize-y leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} />
-        <PhotoPicker photo={photo} setPhoto={setPhoto} />
+        <PhotosPicker photos={photos} setPhotos={setPhotos} />
         <button className="btn-outline neon-login" onClick={async () => {
-          try { await updatePost(id, { title, village, district, category, body, image: photo }); setMsg("Saved!"); setTimeout(() => location.href = `/stories/${id}`, 700); }
+          try { await updatePost(id, { title, village, district, category, body, image: photos[0] || "", images: photos }); setMsg("Saved!"); setTimeout(() => location.href = `/stories/${id}`, 700); }
           catch (e: any) { setMsg(/link/i.test(e?.message || "") ? e.message : "Could not save. Only your own story can be edited."); }
         }}>Save Changes</button>
         {msg && <p className="text-center text-sm text-glow">{msg}</p>}

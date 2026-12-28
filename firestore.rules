@@ -43,7 +43,7 @@ service cloud.firestore {
 
       allow create: if notBlocked()
         && request.resource.data.keys().hasOnly(
-             ['title','village','district','category','body','image',
+             ['title','village','district','category','body','image','images',
               'author','authorId','authorPhoto','createdAt'])
         && request.resource.data.authorId == request.auth.uid
         && nonEmptyStr(request.resource.data.title, 200)
@@ -53,6 +53,7 @@ service cloud.firestore {
              ['Festival','Food','Dress','Tradition']
         && nonEmptyStr(request.resource.data.body, 20000)
         && str(request.resource.data.image, 900000)
+        && (!('images' in request.resource.data) || (request.resource.data.images is list && request.resource.data.images.size() <= 5))
         && nonEmptyStr(request.resource.data.author, 100)
         && str(request.resource.data.authorPhoto, 900000)
         && (isAdmin() || (noShortener(request.resource.data.title)
@@ -69,7 +70,7 @@ service cloud.firestore {
           && request.resource.data.authorId == resource.data.authorId
           && request.resource.data.createdAt == resource.data.createdAt
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['title','village','district','category','body','image'])
+               .hasOnly(['title','village','district','category','body','image','images'])
           && nonEmptyStr(request.resource.data.title, 200)
           && str(request.resource.data.village, 100)
           && str(request.resource.data.district, 100)
@@ -78,7 +79,8 @@ service cloud.firestore {
           && nonEmptyStr(request.resource.data.body, 20000)
           && noShortener(request.resource.data.title)
           && noShortener(request.resource.data.body)
-          && str(request.resource.data.image, 900000));
+          && str(request.resource.data.image, 900000)
+          && (!('images' in request.resource.data) || (request.resource.data.images is list && request.resource.data.images.size() <= 5)));
 
       allow delete: if isAdmin()
         || (signedIn() && resource.data.authorId == request.auth.uid);

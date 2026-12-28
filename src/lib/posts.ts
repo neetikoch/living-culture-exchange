@@ -1,6 +1,6 @@
 import { collection, addDoc, getDocs, getDoc, doc as fsDoc, query, orderBy, limit, startAfter, serverTimestamp, onSnapshot } from "firebase/firestore";
 import { auth, db } from "./firebase";
-export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
+export type Post = { id: string; title: string; village: string; district: string; category: string; body: string; image: string; images?: string[]; author: string; authorId: string; authorPhoto: string; hidden?: boolean; deleted?: boolean; deletedAt?: number };
 export async function publishPost(p: Omit<Post, "id">, requestId?: string) {
   if (!db) throw new Error("not connected");
   const linkErr = await linkError(p.authorId, "story", `${p.title} ${p.body}`);
