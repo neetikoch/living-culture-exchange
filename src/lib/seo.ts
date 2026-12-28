@@ -33,7 +33,7 @@ export type SeoPost = {
 
 async function fsGet(path: string): Promise<any | null> {
   try {
-    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 300 } });
+    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 15 } });
     if (!res.ok) return null;
     return await res.json();
   } catch {

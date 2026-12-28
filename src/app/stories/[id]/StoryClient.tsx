@@ -9,11 +9,11 @@ import PageVideo from "@/components/PageVideo";
 export default function StoryClient({ id, initialStory, initialComments }: { id: string; initialStory?: any; initialComments?: Comment[] | null }) {
   const [story, setStory] = useState<any>(initialStory || sampleStories.find((s) => s.id === id) || null);
   const [loading, setLoading] = useState(!initialStory && !sampleStories.some((s) => s.id === id));
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<any>(undefined);
   const [msg, setMsg] = useState(""); const [cmsg, setCmsg] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false); const [confirmComment, setConfirmComment] = useState<string | null>(null); const [commentPopup, setCommentPopup] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const [loves, setLoves] = useState<string[] | null>(null);
-  const [comments, setComments] = useState<Comment[] | null>(initialComments ?? null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [expanded, setExpanded] = useState(false); const [authorPhoto, setAuthorPhoto] = useState(""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState(""); const [cfocus, setCfocus] = useState(false); const [myPhoto, setMyPhoto] = useState(""); const [myName, setMyName] = useState("");
+  const [comments, setComments] = useState<Comment[] | null>(initialComments ?? null); const [ctext, setCtext] = useState(""); const [savedIds, setSavedIds] = useState<string[]>([]); const [shared, setShared] = useState(false); const [menu, setMenu] = useState(false); const [expanded, setExpanded] = useState(false); const [authorPhoto, setAuthorPhoto] = useState(initialStory?.authorPhoto || ""); const [authorUsername, setAuthorUsername] = useState(""); const [saveMsg, setSaveMsg] = useState(""); const [cfocus, setCfocus] = useState(false); const [myPhoto, setMyPhoto] = useState(() => { try { const c = JSON.parse(localStorage.getItem("lce-user") || "null"); return c?.profilePhoto || c?.photoURL || ""; } catch { return ""; } }); const [myName, setMyName] = useState(() => { try { const c = JSON.parse(localStorage.getItem("lce-user") || "null"); return c?.profileName || c?.displayName || ""; } catch { return ""; } });
   useEffect(() => watchUser((u) => { setUser(u); if (u) { fetchSaves(u.uid).then(setSavedIds).catch(() => {}); loadProfile(u.uid).then((pr) => { setMyPhoto(pr.photo || u.photoURL || ""); setMyName(pr.name || u.displayName || ""); }).catch(() => { setMyPhoto(u.photoURL || ""); setMyName(u.displayName || ""); }); } }), []);
   useEffect(() => { if (story?.authorId) loadPublicProfile(story.authorId).then((pr) => { setAuthorPhoto(pr.photo || story.authorPhoto || ""); setAuthorUsername(pr.username || ""); }).catch(() => setAuthorPhoto(story.authorPhoto || "")); }, [story?.authorId]);
   useEffect(() => { fetchComments(id).then(setComments).catch(() => setComments([])); fetchLoves(id).then(setLoves).catch(() => setLoves([])); }, [id]);
@@ -21,7 +21,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
     if (sampleStories.some((s) => s.id === id)) { setLoading(false); return; }
     fetchPost(id).then((p) => {
       if (p) setStory({ ...p, excerpt: p.body, image: p.image || "/posters/stories.jpg" });
-      else if (!initialStory) setStory(null);
+      else setStory(null);
       setLoading(false);
     }).catch(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -132,7 +132,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                   {comments !== null && comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
                   {(comments ?? []).length > 3 && <button className="text-center text-sm text-glow" onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}>{expanded ? "Show less" : `Show more · View all ${(comments ?? []).length} comments`}</button>}
                 </div>
-                {user ? (
+                {user === undefined ? <div className="mt-6 h-14 animate-pulse rounded-3xl bg-white/10" /> : user ? (
                   <div className="sticky bottom-24 z-20 mt-6 flex scroll-mb-36 gap-3 rounded-3xl border border-white/40 bg-black/45 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl backdrop-saturate-150" onClick={(e) => e.stopPropagation()}>
                     {myPhoto ? <img src={myPhoto} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-moss text-sm text-glow">{myName?.[0] || user.displayName?.[0] || "?"}</span>}
                     <div className="min-w-0 flex-1">
