@@ -17,8 +17,8 @@ export default function PhotosPicker({ photos, setPhotos }: { photos: string[]; 
   };
   return (
     <div className="liquid-glass p-3">
-      <input ref={inputRef} type="file" accept="image/*,.heic,.heif,.avif,.bmp,.jfif" className="sr-only" aria-label="Add story photo"
-        onChange={(e) => { const f = e.target.files; e.target.value = ""; pick(f); }} />
+      <input ref={inputRef} type="file" accept="image/*,.heic,.heif,.avif,.bmp,.jfif" className="hidden"
+        onChange={(e) => { const f = e.target.files ? Array.from(e.target.files) : null; e.target.value = ""; pick(f as unknown as FileList); }} />
       <p className="mb-2 text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Photos · {photos.length}/5</p>
       {photos.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
