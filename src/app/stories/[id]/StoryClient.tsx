@@ -32,7 +32,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
       {confirmComment === c.id && createPortal(
         <div className="fixed inset-0 z-[70] bg-black/20" onClick={(e) => { e.stopPropagation(); setConfirmComment(null); }}>
           <div className="fixed z-[71] px-2" style={commentPopup ? { top: commentPopup.top, left: commentPopup.left, width: commentPopup.width, height: commentPopup.height } : { top: "40%", left: "50%", transform: "translateX(-50%)", width: 340 }} onClick={(e) => e.stopPropagation()}>
-          <div className="flex h-full w-full items-center justify-between gap-2 overflow-hidden rounded-[inherit] border border-glow/60 bg-emerald-950/55 px-3 shadow-[0_0_30px_rgba(52,217,165,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl backdrop-saturate-150">
+          <div className="liquid-glass flex h-full w-full items-center justify-between gap-2 overflow-hidden bg-white/[0.04] px-3 backdrop-blur-md backdrop-saturate-150">
             <p className="gold-text min-w-0 font-display text-base leading-tight">Delete this comment?</p>
             <div className="flex shrink-0 gap-2">
               <button className="min-h-0 rounded-full border border-lantern/70 bg-white/10 px-3 py-1 text-xs normal-case tracking-normal text-cream backdrop-blur-md" onClick={() => setConfirmComment(null)}>Cancel</button>
