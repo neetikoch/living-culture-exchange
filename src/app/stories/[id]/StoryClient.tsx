@@ -28,15 +28,15 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
   }, [id]);
   const timeAgo = (c: Comment) => { const t = c.createdAt?.seconds ? c.createdAt.seconds * 1000 : c.createdAt?.toMillis ? c.createdAt.toMillis() : 0; if (!t) return ""; const d = Math.max(0, Date.now() - t); const m = Math.floor(d / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24); return dd > 30 ? `${Math.floor(dd / 30)}mo ago` : dd > 0 ? `${dd}d ago` : h > 0 ? `${h}h ago` : m > 0 ? `${m}m ago` : "just now"; };
   const renderComment = (c: Comment) => (
-    <div key={c.id} data-comment-card className="liquid-glass relative flex shrink-0 gap-2.5 overflow-hidden bg-white/[0.04] p-2 backdrop-blur-md backdrop-saturate-150">
+    <div key={c.id} data-comment-card className={`liquid-glass relative flex shrink-0 gap-2.5 overflow-hidden bg-white/[0.04] p-2 backdrop-blur-md backdrop-saturate-150 transition-opacity duration-300 ${confirmComment === c.id ? "opacity-0" : "opacity-100"}`}>
       {confirmComment === c.id && createPortal(
         <div className="fixed inset-0 z-[70] bg-black/20" onClick={(e) => { e.stopPropagation(); setConfirmComment(null); }}>
           <div className="fixed z-[71] px-2" style={commentPopup ? { top: commentPopup.top, left: commentPopup.left, width: commentPopup.width, height: commentPopup.height } : { top: "40%", left: "50%", transform: "translateX(-50%)", width: 340 }} onClick={(e) => e.stopPropagation()}>
-          <div className="flex h-full w-full items-center justify-between gap-2 overflow-hidden rounded-[inherit] border border-white/60 bg-black/55 px-3 shadow-[0_0_30px_rgba(52,217,165,0.35),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl">
+          <div className="flex h-full w-full items-center justify-between gap-2 overflow-hidden rounded-[inherit] border border-glow/60 bg-emerald-950/55 px-3 shadow-[0_0_30px_rgba(52,217,165,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl backdrop-saturate-150">
             <p className="gold-text min-w-0 font-display text-base leading-tight">Delete this comment?</p>
             <div className="flex shrink-0 gap-2">
-              <button className="min-h-0 rounded-full border border-white/60 px-3 py-1 text-xs normal-case tracking-normal text-cream" onClick={() => setConfirmComment(null)}>Cancel</button>
-              <button className="min-h-0 rounded-full border border-red-300/70 bg-red-500/25 px-3 py-1 text-xs normal-case tracking-normal text-red-100" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
+              <button className="min-h-0 rounded-full border border-lantern/70 bg-white/10 px-3 py-1 text-xs normal-case tracking-normal text-cream backdrop-blur-md" onClick={() => setConfirmComment(null)}>Cancel</button>
+              <button className="min-h-0 rounded-full border border-glow/80 bg-glow/20 px-3 py-1 text-xs font-semibold normal-case tracking-normal text-glow shadow-[0_0_16px_rgba(52,217,165,0.45)] backdrop-blur-md" onClick={async () => { const cid = c.id; setConfirmComment(null); await deleteComment(cid); setComments((prev) => (prev ?? []).filter((x) => x.id !== cid)); }}>Delete</button>
             </div>
           </div>
           </div>
