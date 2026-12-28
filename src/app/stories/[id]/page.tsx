@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import StoryClient from "./StoryClient";
+import { cache } from "react";
 import { sampleStories } from "@/lib/stories";
 import { fetchPostSeo, fetchCommentsSeo, excerpt, SITE_URL, SITE_NAME, OG_IMAGE } from "@/lib/seo";
 
 export const instant = false;
 
-async function storyData(id: string) {
+const storyData = cache(async (id: string) => {
   const sample = sampleStories.find((s) => s.id === id);
   if (sample) {
     return {
@@ -17,7 +18,7 @@ async function storyData(id: string) {
   const p = await fetchPostSeo(id);
   if (!p) return null;
   return { ...p, createdAt: typeof p.createdAt === "string" ? p.createdAt : undefined };
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function StoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [story, initialComments] = await Promise.all([storyData(id).catch(() => null), fetchCommentsSeo(id).catch(() => null)]);
+  const story = await storyData(id).catch(() => null); const initialComments = null;
   const jsonLd = story && !story.hidden && !story.deleted ? {
     "@context": "https://schema.org",
     "@type": "Article",

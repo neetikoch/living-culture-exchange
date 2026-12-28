@@ -19,6 +19,7 @@ function parseFields(fields: Record<string, FsValue> | undefined): Record<string
     else if ("doubleValue" in v) out[k] = v.doubleValue;
     else if ("timestampValue" in v) out[k] = v.timestampValue;
     else if ("nullValue" in v) out[k] = null;
+    else if ("arrayValue" in v) out[k] = (v.arrayValue.values || []).map((x: any) => x.stringValue ?? x.integerValue ?? "");
   }
   return out;
 }
@@ -32,7 +33,7 @@ export type SeoPost = {
 
 async function fsGet(path: string): Promise<any | null> {
   try {
-    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 300 } });
     if (!res.ok) return null;
     return await res.json();
   } catch {
