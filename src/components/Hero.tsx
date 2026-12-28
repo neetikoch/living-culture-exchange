@@ -6,7 +6,7 @@ export default function Hero() {
   const [loaded, setLoaded] = useState(0);
   useEffect(() => { const t = setTimeout(() => setLoaded(100), 4000); return () => clearTimeout(t); }, []);
   return (
-    <section className="relative h-[112svh] overflow-hidden md:h-screen">
+    <section className="relative min-h-[112svh] overflow-hidden md:min-h-screen">
       <video
         className="absolute inset-0 h-full w-full object-cover"
         autoPlay muted loop playsInline preload="metadata"
@@ -28,7 +28,7 @@ export default function Hero() {
           {loaded}%
         </div>
       )}
-      <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+      <div className="relative z-10 flex min-h-[112svh] flex-col items-center justify-center px-6 py-24 text-center md:min-h-screen">
         <div className="liquid-glass neon-login bg-black/25 px-5 py-8 backdrop-blur-sm md:px-14">
         <span className="logo-anim mb-5"><img src="/logo.png" alt="Living Culture Exchange logo" width={140} height={140} className="block h-[140px] w-[140px] opacity-60 backdrop-blur-[2px]" /></span>
         <h1 className="gold-text whitespace-nowrap font-display text-[clamp(1.55rem,6.8vw,4.5rem)] leading-tight drop-shadow">
@@ -40,7 +40,7 @@ export default function Hero() {
           Explore Culture
         </a>
         </div>
-        <p className="absolute bottom-5 text-[10px] uppercase tracking-[0.35em] text-cream/70">
+        <p className="mt-8 text-[10px] uppercase tracking-[0.35em] text-cream/70">
           {text.scroll}
         </p>
       </div>
