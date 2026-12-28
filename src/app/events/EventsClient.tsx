@@ -220,11 +220,14 @@ export default function EventsClient() {
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {events.map((e) => {
+            {events.map((e, idx) => {
               const status = eventStatus(e.date);
+              const showPastHeading = status === "Event Ended" && (idx === 0 || eventStatus(events[idx - 1].date) !== "Event Ended");
               const mine = user && e.authorId === user.uid;
               const isAdmin = user && user.uid === ADMIN_UID;
               return (
+                <>
+                {showPastHeading && <h2 className="col-span-full mt-8 font-display text-3xl text-cream">Past Events</h2>}
                 <article key={e.id} className="liquid-glass relative overflow-hidden p-4 backdrop-blur-md">
                   {e.image && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -271,6 +274,7 @@ eventStatusClass(status)}`}>{status}</span>
                     </div>
                   )}
                 </article>
+                </>
               );
             })}
           </div>
