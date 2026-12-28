@@ -197,8 +197,8 @@ export default function EventsClient() {
         {events === null ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" aria-label="Loading events" aria-busy="true">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="liquid-glass overflow-hidden p-4 backdrop-blur-md">
-                <span className="skeleton block h-40 w-full rounded-2xl" />
+              <div key={i} className="liquid-glass overflow-hidden p-3 backdrop-blur-md sm:p-4">
+                <span className="skeleton block h-24 w-full rounded-2xl sm:h-32" />
                 <span className="skeleton mt-4 block h-5 w-3/4 rounded-full" />
                 <span className="skeleton mt-3 block h-4 w-1/2 rounded-full" />
                 <span className="skeleton mt-3 block h-4 w-2/3 rounded-full" />
@@ -229,10 +229,10 @@ export default function EventsClient() {
               return (
                 <>
                 {showHeading && <h2 className="col-span-full mt-8 font-display text-3xl text-cream">{heading}</h2>}
-                <article key={e.id} className="liquid-glass relative overflow-hidden p-4 backdrop-blur-md">
+                <article key={e.id} className="liquid-glass relative overflow-hidden p-3 backdrop-blur-md sm:p-4">
                   {e.image && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={e.image} alt="" className="h-40 w-full rounded-2xl object-cover" loading="lazy" />
+                    <img src={e.image} alt="" className="h-24 w-full rounded-2xl sm:h-32 object-cover" loading="lazy" />
                   )}
                   <div className="mt-4 flex items-start justify-between gap-2">
                     <span className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${
@@ -250,20 +250,20 @@ eventStatusClass(status)}`}>{status}</span>
                       </div>
                     )}
                   </div>
-                  <h3 className="mt-3 font-display text-2xl leading-snug text-cream">{e.title}</h3>
-                  <p className="mt-2 text-sm text-lantern">
+                  <h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3>
+                  <p className="mt-1.5 text-xs text-lantern sm:text-sm">
                     {prettyEventDate(e.date)}
                     {e.startTime && <> · {prettyEventTime(e.startTime)}{e.endTime && <> – {prettyEventTime(e.endTime)}</>}</>}
                   </p>
                   {(e.place || e.village || e.district) && (
-                    <p className="mt-1 text-sm text-cream/85">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>
+                    <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>
                   )}
-                  {e.organizer && <p className="mt-1 text-sm text-cream/75">Organizer: {e.organizer}</p>}
-                  <p className="mt-1 text-sm text-glow">
+                  {e.organizer && <p className="mt-1 line-clamp-1 text-xs text-cream/75 sm:text-sm">Organizer: {e.organizer}</p>}
+                  <p className="mt-1 text-xs text-glow sm:text-sm">
                     {e.freeEntry === false ? (e.entryText || "Paid entry") : `Free entry${e.entryText ? ` · ${e.entryText}` : ""}`}
                   </p>
-                  {e.description && <p className="mt-2 text-sm leading-relaxed text-cream/85">{e.description}</p>}
-                  <p className="mt-3 text-xs text-cream/60">by {e.author}</p>
+                  {e.description && <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-cream/85 sm:text-sm">{e.description}</p>}
+                  <p className="mt-2 text-[11px] text-cream/60">by {e.author}</p>
                   <EventActions event={e} />
                   {confirmDeleteId === e.id && (
                     <div className="mt-4 rounded-2xl border border-white/40 bg-black/40 p-3 text-center backdrop-blur-2xl">
