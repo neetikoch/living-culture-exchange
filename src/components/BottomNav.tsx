@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 const items = [
   { label: "Home", href: "/", icon: "⌂" },
   { label: "Feed", href: "/stories", icon: "▦" },
+  { label: "Events", href: "/events", icon: "◷" },
   { label: "Write", href: "/write", icon: "✎" },
   { label: "People", href: "/people", icon: "☺" },
   { label: "Profile", href: "/profile", icon: "◎" },
