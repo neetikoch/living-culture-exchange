@@ -75,7 +75,7 @@ export default function EventsClient() {
   const openAdd = () => {
     setMsg("");
     if (!user) { setNeedLogin(true); setShowForm(false); return; }
-    setNeedLogin(false); resetForm(); setShowForm(true);
+    setNeedLogin(false); resetForm(); setShowForm(true); setTimeout(()=>document.getElementById("event-form")?.scrollIntoView({behavior:"smooth",block:"start"}),60);
   };
   const openEdit = (e: VillageEvent) => {
     setMenuId(""); setMsg(""); setNeedLogin(false);
@@ -155,7 +155,7 @@ export default function EventsClient() {
       )}
 
       {showForm && user && (
-        <form className="liquid-glass mx-auto mt-8 flex max-w-2xl flex-col gap-4 p-6 backdrop-blur-md" onSubmit={(e) => e.preventDefault()}>
+        <form id="event-form" className="liquid-glass mx-auto mt-8 scroll-mt-24 flex max-w-2xl flex-col gap-4 p-6 backdrop-blur-md" onSubmit={(e) => e.preventDefault()}>
           <h2 className="gold-text text-center font-display text-3xl">{editingId ? "Edit Event" : "Add Event"}</h2>
           <label className="block"><span className={label}>Event Name</span>
             <input placeholder="Event name" className={input} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
