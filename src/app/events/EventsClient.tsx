@@ -177,8 +177,8 @@ export default function EventsClient() {
             <input placeholder={freeEntry ? "Entry note (if any)" : "Ticket price / entry details"}
               className={`${input} mt-3`} value={entryText} onChange={(e) => setEntryText(e.target.value)} />
           </div>
-          <label className="block"><span className={label}>Description</span>
-            <textarea rows={4} placeholder="What will happen at this programme?" className={`${input} resize-y leading-relaxed`}
+          <label className="block"><span className={label}>About this event</span>
+            <textarea rows={4} placeholder="What is this event about? What will happen, and how?" className={`${input} resize-y leading-relaxed`}
               value={description} onChange={(e) => setDescription(e.target.value)} /></label>
           <div className="flex items-center justify-center gap-3">
             <button type="button" disabled={busy} onClick={save} className="btn-outline neon-login">
