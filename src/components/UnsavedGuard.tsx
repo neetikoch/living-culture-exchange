@@ -6,7 +6,7 @@ export default function UnsavedGuard() {
   useEffect(() => {
     if (!/\/(write|edit)(\/|$)/.test(path || "") && path !== "/events") return;
     let dirty = false;
-    const onInput = (e: Event) => { const t = e.target as HTMLElement; if (t.closest("[data-search]")) return; if ((t as HTMLInputElement).type === "search") return; dirty = Array.from(document.querySelectorAll("input,textarea")).some((el:any)=>el.type!=="search" && el.value && el.value.trim()); };
+    const onInput = (e: Event) => { const t = e.target as HTMLElement; if (t.closest("[data-search]")) return; if ((t as HTMLInputElement).type === "search") return; dirty = Array.from(document.querySelectorAll("input,textarea")).some((el:any)=>el.type!=="search" && !/search/i.test(el.placeholder||"") && el.value && el.value.trim()); };
     const onSubmit = () => { dirty = false; };
     const onBefore = (e: BeforeUnloadEvent) => { if (dirty) { e.preventDefault(); } };
     const onClick = (e: MouseEvent) => {
