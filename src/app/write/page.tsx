@@ -10,7 +10,7 @@ export default function WritePage() {
   const [user, setUser] = useState<any>(undefined);
   const [title, setTitle] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [category, setCategory] = useState("Festival");
-  const [body, setBody] = useState(""); const [photos, setPhotos] = useState<string[]>([]);
+  const [body, setBody] = useState(""); const [photos, setPhotos] = useState<string[]>([]); const [photosBusy, setPhotosBusy] = useState(false);
   const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   const publishing = useRef(false); const requestId = useRef("");
   useEffect(() => watchUser(setUser), []);
@@ -49,8 +49,8 @@ export default function WritePage() {
         </div>
         <div><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Category</span><CategoryPicker value={category} onChange={setCategory} /></div>
         <label className="block"><span className="mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Your Story</span><textarea rows={6} placeholder="Tell your village story..." className={`${input} h-44 min-h-[11rem] w-full resize-y leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} /></label>
-        <PhotosPicker photos={photos} setPhotos={setPhotos} />
-        <button type="button" disabled={busy} onClick={publish} className="btn-outline neon-login">{busy ? "Publishing..." : "Publish Story"}</button>
+        <PhotosPicker photos={photos} setPhotos={setPhotos} onBusyChange={setPhotosBusy} />
+        <button type="button" disabled={busy || photosBusy} onClick={publish} className="btn-outline neon-login">{busy ? "Publishing..." : photosBusy ? "Uploading photos..." : "Publish Story"}</button>
         {msg && <p className="text-center text-sm text-glow">{msg}</p>}
       </form>}
     </main>

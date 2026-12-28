@@ -9,7 +9,7 @@ export default function EditClient({ id }: { id: string }) {
   const [user, setUser] = useState<any>(undefined);
   const [title, setTitle] = useState(""); const [village, setVillage] = useState("");
   const [district, setDistrict] = useState(""); const [category, setCategory] = useState("Festival");
-  const [body, setBody] = useState(""); const [photos, setPhotos] = useState<string[]>([]); const [msg, setMsg] = useState(""); const [loaded, setLoaded] = useState(false); const [missing, setMissing] = useState(false);
+  const [body, setBody] = useState(""); const [photos, setPhotos] = useState<string[]>([]); const [photosBusy, setPhotosBusy] = useState(false); const [msg, setMsg] = useState(""); const [loaded, setLoaded] = useState(false); const [missing, setMissing] = useState(false);
   useEffect(() => watchUser(setUser), []);
   useEffect(() => {
     fetchPost(id).then((p) => {
@@ -35,11 +35,11 @@ export default function EditClient({ id }: { id: string }) {
         </div>
         <CategoryPicker value={category} onChange={setCategory} />
         <textarea rows={6} className={`${input} h-44 min-h-[11rem] w-full resize-y leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} />
-        <PhotosPicker photos={photos} setPhotos={setPhotos} />
-        <button className="btn-outline neon-login" onClick={async () => {
+        <PhotosPicker photos={photos} setPhotos={setPhotos} onBusyChange={setPhotosBusy} />
+        <button className="btn-outline neon-login" disabled={photosBusy} onClick={async () => {
           try { await updatePost(id, { title, village, district, category, body, image: photos[0] || "", images: photos }); setMsg("Saved!"); setTimeout(() => location.href = `/stories/${id}`, 700); }
           catch (e: any) { setMsg(/link/i.test(e?.message || "") ? e.message : "Could not save. Only your own story can be edited."); }
-        }}>Save Changes</button>
+        }}>{photosBusy ? "Uploading photos..." : "Save Changes"}</button>
         {msg && <p className="text-center text-sm text-glow">{msg}</p>}
       </form>}
     </main>
