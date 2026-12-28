@@ -33,6 +33,7 @@ function errText(e: any) {
 export default function EventsClient() {
   const [user, setUser] = useState<any>(undefined);
   const [events, setEvents] = useState<VillageEvent[] | null>(null);
+  const orderedEvents = events ? [...events.filter((e) => eventStatus(e.date) === "Upcoming"), ...events.filter((e) => eventStatus(e.date) === "Event Day"), ...events.filter((e) => eventStatus(e.date) === "Event Ended")] : [];
   const [loadErr, setLoadErr] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
