@@ -88,12 +88,19 @@ export async function fetchInitialStories(): Promise<{ posts: SeoPost[]; usernam
   return { posts: visible, usernames };
 }
 
+async function fsQuery(collection: string, field: string, value: string) {
+  try {
+    const res = await fetch(`${FS}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: collection }], where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } }, limit: 500 } }), next: { revalidate: 15 } });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows.filter((r: any) => r.document).map((r: any) => ({ id: String(r.document.name).split("/").pop(), ...parseFields(r.document.fields) }));
+  } catch { return null; }
+}
+
 export async function fetchCommentsSeo(postId: string) {
-  const data = await fsGet("comments?pageSize=300");
-  if (!data?.documents) return null;
-  return data.documents
-    .map((d: any) => ({ id: String(d.name).split("/").pop(), ...parseFields(d.fields) }))
-    .filter((c: any) => c.postId === postId)
+  const docs = await fsQuery("comments", "postId", postId);
+  if (!docs) return null;
+  return docs
     .sort((a: any, b: any) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")))
     .map((c: any) => ({ ...c, photo: typeof c.photo === "string" && (c.photo.startsWith("http") || c.photo.length < 30000) ? c.photo : "" }));
 }
@@ -101,10 +108,10 @@ export async function fetchCommentsSeo(postId: string) {
 export async function fetchStoryExtras(postId: string, authorId?: string) {
   const [profile, loves, comments] = await Promise.all([
     authorId ? fsGet(`profiles/${encodeURIComponent(authorId)}`) : Promise.resolve(null),
-    fsGet("loves?pageSize=300"),
+    fsQuery("loves", "postId", postId),
     fetchCommentsSeo(postId),
   ]);
   const pf = profile?.fields ? parseFields(profile.fields) : {};
-  const loveCount = (loves?.documents || []).map((d: any) => parseFields(d.fields)).filter((x: any) => x.postId === postId).length;
+  const loveCount = (loves || []).length;
   return { authorPhoto: pf.photo || pf.profilePhoto || "", loveCount, comments };
 }
