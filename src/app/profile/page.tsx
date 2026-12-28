@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import PageVideo from "@/components/PageVideo";
 import { watchUser } from "@/lib/firebase";
-import { fetchPost, fetchPostsByAuthor, fetchSaves, fetchFollows, ADMIN_UID } from "@/lib/posts";
+import { fetchPost, fetchPostsByAuthor, fetchSaves, toggleSave, fetchFollows, ADMIN_UID } from "@/lib/posts";
 import ProfileStats from "@/components/ProfileStats";
 import ProfileSkeleton from "@/components/ProfileSkeleton";
 import { loadProfile } from "@/lib/profile";
@@ -85,10 +85,13 @@ export default function ProfilePage() {
             <h2 className="gold-text font-display text-3xl">Saved Stories</h2>
             <div className="mt-6 grid gap-5 text-left md:grid-cols-2">
               {savedStories.map((story) => (
-                <a key={story.id} href={`/stories/${story.id}`} className="liquid-glass neon-card block overflow-hidden">
-                  <img loading="lazy" decoding="async" src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
-                  <div className="p-5"><h3 className="font-display text-2xl">{story.title}</h3><p className="mt-1 text-sm text-cream/70">{story.village}, {story.district}</p></div>
-                </a>
+                <div key={story.id} className="liquid-glass neon-card relative overflow-hidden">
+                  <a href={`/stories/${story.id}`} className="block">
+                    <img loading="lazy" decoding="async" src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
+                    <div className="p-5 pb-16"><h3 className="font-display text-2xl">{story.title}</h3><p className="mt-1 text-sm text-cream/70">{story.village}, {story.district}</p></div>
+                  </a>
+                  <button className="absolute bottom-4 right-4 min-h-0 rounded-full border border-lantern/70 bg-white/10 px-3 py-1 text-xs normal-case tracking-normal text-cream backdrop-blur-md" onClick={async () => { setSavedStories((prev) => prev.filter((x) => x.id !== story.id)); try { await toggleSave(story.id, user.uid, true); } catch { setSavedStories((prev) => [...prev, story]); } }}>Remove</button>
+                </div>
               ))}
             </div>
           </div>
