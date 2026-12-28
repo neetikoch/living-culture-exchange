@@ -104,7 +104,7 @@ export async function GET(req: Request) {
     const cutoffD = new Date(`${tomorrow}T12:00:00Z`); cutoffD.setUTCDate(cutoffD.getUTCDate() - 3);
     const cutoff = cutoffD.toISOString().slice(0, 10);
     let deleted = 0;
-    for (const e of events.filter((x: any) => x.date && x.date <= cutoff)) {
+    for (const e of events.filter((x: any) => { const last = x.endDate && x.endDate > x.date ? x.endDate : x.date; return last && last <= cutoff; })) {
       for (const i of interests.filter((x: any) => x.eventId === e._id))
         await fetch(`${base}/eventInterests/${encodeURIComponent(i._id)}`, { method: "DELETE", headers: H });
       const r = await fetch(`${base}/events/${encodeURIComponent(e._id)}`, { method: "DELETE", headers: H });

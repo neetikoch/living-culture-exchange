@@ -3,7 +3,7 @@ import { db } from "./firebase";
 import { isBlocked, linkError } from "./posts";
 
 export type VillageEvent = {
-  id: string; title: string; image: string; date: string; // YYYY-MM-DD
+  id: string; title: string; image: string; date: string; endDate?: string; // YYYY-MM-DD
   startTime: string; endTime: string; // HH:MM
   place: string; village: string; district: string; organizer: string;
   freeEntry: boolean; entryText: string; description: string;
@@ -15,12 +15,12 @@ export type EventInput = Omit<VillageEvent, "id" | "createdAt">;
 export function dhakaToday(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
-export function eventStatus(date: string, endTime?: string): "Upcoming" | "Event Day" | "Event Ended" {
+export function eventStatus(date: string, endTime?: string, endDate?: string): "Upcoming" | "Event Day" | "Event Ended" {
   const today = dhakaToday();
+  const last = endDate && endDate > date ? endDate : date;
   if (date > today) return "Upcoming";
-  if (date < today) return "Event Ended";
-  // Today: ended once the end time (Bangladesh) has passed.
-  if (endTime && Date.now() > new Date(`${date}T${endTime}:00+06:00`).getTime()) return "Event Ended";
+  if (last < today) return "Event Ended";
+  if (last === today && endTime && Date.now() > new Date(`${last}T${endTime}:00+06:00`).getTime()) return "Event Ended";
   return "Event Day";
 }
 export function prettyEventDate(date: string) {
@@ -43,9 +43,9 @@ export async function fetchEvents(): Promise<VillageEvent[]> {
   if (!db) return [];
   const snap = await getDocs(query(collection(db, "events"), limit(100)));
   const all = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as VillageEvent[];
-  const live = all.filter((e) => eventStatus(e.date, e.endTime) !== "Event Ended")
+  const live = all.filter((e) => eventStatus(e.date, e.endTime, e.endDate) !== "Event Ended")
     .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
-  const ended = all.filter((e) => eventStatus(e.date, e.endTime) === "Event Ended")
+  const ended = all.filter((e) => eventStatus(e.date, e.endTime, e.endDate) === "Event Ended")
     .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
   return [...live, ...ended];
 }

@@ -36,7 +36,7 @@ export default function EventsClient() {
   const [user, setUser] = useState<any>(undefined);
   const [events, setEvents] = useState<VillageEvent[] | null>(null); const [query, setQuery] = useState("");
   const shownEvents = events ? events.filter((e) => { const q = query.trim().toLowerCase(); return !q || `${e.title} ${e.place} ${e.village} ${e.district} ${e.organizer} ${e.description}`.toLowerCase().includes(q); }) : [];
-  const orderedEvents = events ? [...shownEvents.filter((e) => eventStatus(e.date, e.endTime) === "Upcoming"), ...shownEvents.filter((e) => eventStatus(e.date, e.endTime) === "Event Day"), ...shownEvents.filter((e) => eventStatus(e.date, e.endTime) === "Event Ended")] : [];
+  const orderedEvents = events ? [...shownEvents.filter((e) => eventStatus(e.date, e.endTime, e.endDate) === "Upcoming"), ...shownEvents.filter((e) => eventStatus(e.date, e.endTime, e.endDate) === "Event Day"), ...shownEvents.filter((e) => eventStatus(e.date, e.endTime, e.endDate) === "Event Ended")] : [];
   const [loadErr, setLoadErr] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [needLogin, setNeedLogin] = useState(false);
@@ -48,7 +48,7 @@ export default function EventsClient() {
   const requestId = useRef("");
 
   const [title, setTitle] = useState(""); const [photo, setPhoto] = useState("");
-  const [date, setDate] = useState(""); const [startTime, setStartTime] = useState("");
+  const [date, setDate] = useState(""); const [endDate, setEndDate] = useState(""); const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState(""); const [place, setPlace] = useState("");
   const [village, setVillage] = useState(""); const [district, setDistrict] = useState("");
   const [organizer, setOrganizer] = useState(""); const [freeEntry, setFreeEntry] = useState(true);
@@ -67,7 +67,7 @@ export default function EventsClient() {
   useEffect(() => { load(); }, [load]);
 
   const resetForm = () => {
-    setTitle(""); setPhoto(""); setDate(""); setStartTime(""); setEndTime("");
+    setTitle(""); setPhoto(""); setDate(""); setEndDate(""); setStartTime(""); setEndTime("");
     setPlace(""); setVillage(""); setDistrict(""); setOrganizer("");
     setFreeEntry(true); setEntryText(""); setDescription("");
     setEditingId(""); requestId.current = "";
@@ -79,7 +79,7 @@ export default function EventsClient() {
   };
   const openEdit = (e: VillageEvent) => {
     setMenuId(""); setMsg(""); setNeedLogin(false);
-    setEditingId(e.id); setTitle(e.title); setPhoto(e.image || ""); setDate(e.date);
+    setEditingId(e.id); setTitle(e.title); setPhoto(e.image || ""); setDate(e.date); setEndDate(e.endDate || "");
     setStartTime(e.startTime || ""); setEndTime(e.endTime || ""); setPlace(e.place || "");
     setVillage(e.village || ""); setDistrict(e.district || ""); setOrganizer(e.organizer || "");
     setFreeEntry(e.freeEntry !== false); setEntryText(e.entryText || ""); setDescription(e.description || "");
@@ -92,12 +92,13 @@ export default function EventsClient() {
     if (!title.trim() || !date) { setMsg("Write the event name and pick the date first."); return; }
     const today = new Date(); const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
     if (date < todayStr) { setMsg("Pick a date from today onwards."); return; }
-    if (startTime && endTime && endTime <= startTime) { setMsg("End time must be after start time."); return; }
+    if (endDate && endDate < date) { setMsg("End date must be on or after the start date."); return; }
+    if ((!endDate || endDate === date) && startTime && endTime && endTime <= startTime) { setMsg("End time must be after start time."); return; }
     setBusy(true); setMsg(editingId ? "Saving..." : "Posting event...");
     try {
       const saved = await loadProfile(user.uid);
       const data = {
-        title: title.trim(), image: photo, date, startTime, endTime,
+        title: title.trim(), image: photo, date, endDate: endDate || date, startTime, endTime,
         place: place.trim(), village: village.trim(), district: district.trim(),
         organizer: organizer.trim(), freeEntry, entryText: entryText.trim(),
         description: description.trim(),
@@ -160,9 +161,11 @@ export default function EventsClient() {
           <label className="block"><span className={label}>Event Name</span>
             <input placeholder="Event name" className={input} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           <PhotoPicker photo={photo} setPhoto={setPhoto} />
-          <div className="grid gap-4 md:grid-cols-3">
-            <label className="block"><span className={label}>Date</span>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="block"><span className={label}>Start Date</span>
               <GlassDate value={date} onChange={setDate} inputClass={input} /></label>
+            <label className="block"><span className={label}>End Date</span>
+              <GlassDate value={endDate} onChange={setEndDate} inputClass={input} /></label>
             <label className="block"><span className={label}>Start Time</span>
               <GlassTime value={startTime} onChange={setStartTime} inputClass={input} title="Start Time" /></label>
             <label className="block"><span className={label}>End Time</span>
@@ -233,8 +236,8 @@ export default function EventsClient() {
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
             {orderedEvents.map((e, idx) => {
-              const status = eventStatus(e.date, e.endTime);
-              const showHeading = idx === 0 || eventStatus(orderedEvents[idx - 1].date, orderedEvents[idx - 1].endTime) !== status;
+              const status = eventStatus(e.date, e.endTime, e.endDate);
+              const showHeading = idx === 0 || eventStatus(orderedEvents[idx - 1].date, orderedEvents[idx - 1].endTime, orderedEvents[idx - 1].endDate) !== status;
               const heading = status === "Upcoming" ? "Upcoming Events" : status === "Event Day" ? "Event Day" : "Past Events";
               const mine = user && e.authorId === user.uid;
               const isAdmin = user && user.uid === ADMIN_UID;
@@ -263,7 +266,7 @@ eventStatusClass(status)}`}>{status}</span>
                       </div>
                     )}
                   </div>
-                  {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} endTime={e.endTime} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
+                  {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} endTime={e.endTime} endDate={e.endDate} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
                   <a href={`/events/${e.id}`} className="block"><h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3></a>
                   {(e.place || e.village || e.district) && (
                     <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>
