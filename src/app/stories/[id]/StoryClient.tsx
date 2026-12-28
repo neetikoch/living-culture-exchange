@@ -56,12 +56,12 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
     const raf = requestAnimationFrame(() => box.scrollIntoView({ behavior: "smooth", block: "start" }));
     const t = setTimeout(() => {
       const list = commentListRef.current;
-      if (list) list.scrollTop = 0;
+      if (list) list.scrollTop = list.scrollHeight;
     }, 520);
     return () => { cancelAnimationFrame(raf); clearTimeout(t); };
   }, [expanded]);
-  const latestComments = (comments ?? []).slice(0, 3);
-  const olderComments = (comments ?? []).slice(3);
+  const olderComments = (comments ?? []).slice(0, -3);
+  const latestComments = (comments ?? []).slice(-3);
   return (
     <main className="relative min-h-screen px-6 pb-40 pt-28">
       <PageVideo name="stories" />
@@ -120,7 +120,6 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                 </div>
                 <div ref={commentListRef} data-lenis-prevent className={`mt-4 flex touch-pan-y flex-col gap-3 overscroll-auto pr-1 transition-[max-height] duration-500 ease-out [-webkit-overflow-scrolling:touch] ${expanded ? "max-h-[65dvh] overflow-y-auto md:max-h-[70dvh]" : "max-h-none overflow-visible"}`}>
                   {comments === null && [0,1,2].map((i) => (<div key={i} className="liquid-glass flex animate-pulse gap-3 bg-black/30 p-4"><div className="h-11 w-11 shrink-0 rounded-full bg-white/15" /><div className="flex-1 space-y-2"><div className="h-3 w-24 rounded bg-white/20" /><div className="h-3 w-3/4 rounded bg-white/10" /></div></div>))}
-                  {latestComments.map(renderComment)}
                   {olderComments.length > 0 && (
                     <div aria-hidden={!expanded} className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${expanded ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"}`}>
                       <div className="flex min-h-0 flex-col gap-3 overflow-hidden">
@@ -129,6 +128,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                       </div>
                     </div>
                   )}
+                  {latestComments.map(renderComment)}
                   {comments !== null && comments.length === 0 && <p className="text-sm text-cream/60">No comments yet. Be the first.</p>}
                   {(comments ?? []).length > 3 && <button className="text-center text-sm text-glow" onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}>{expanded ? "Show less" : `Show more · View all ${(comments ?? []).length} comments`}</button>}
                 </div>
@@ -141,7 +141,7 @@ export default function StoryClient({ id, initialStory, initialComments }: { id:
                       {(cfocus || ctext) && (
                         <div className="mt-2 flex items-center justify-end gap-2">
                           <button className="rounded-full px-4 py-2 text-sm font-medium text-cream transition hover:bg-white/10" onMouseDown={(e) => e.preventDefault()} onClick={() => { setCtext(""); setCmsg(""); setCfocus(false); (document.activeElement as HTMLElement)?.blur(); }}>Cancel</button>
-                          <button disabled={!ctext.trim()} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${ctext.trim() ? "bg-glow text-black hover:brightness-110" : "cursor-not-allowed bg-white/10 text-cream/40"}`} onMouseDown={(e) => e.preventDefault()} onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const lerr = await linkError(user.uid, "comment", text); if (lerr) { setCmsg(lerr); return; } setCmsg(""); const tempId = `temp-${Date.now()}`; setComments([{ id: tempId, postId: story.id, uid: user.uid, name, photo, text }, ...(comments ?? [])]); setCtext(""); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => (prev ?? []).map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => (prev ?? []).filter((c) => c.id !== tempId)); setCtext(text); } }}>Comment</button>
+                          <button disabled={!ctext.trim()} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${ctext.trim() ? "bg-glow text-black hover:brightness-110" : "cursor-not-allowed bg-white/10 text-cream/40"}`} onMouseDown={(e) => e.preventDefault()} onClick={async () => { if (!ctext.trim()) return; const prof = await loadProfile(user.uid); const name = prof.name || user.displayName || "Someone"; const photo = prof.photo || user.photoURL || ""; const text = ctext.trim(); const lerr = await linkError(user.uid, "comment", text); if (lerr) { setCmsg(lerr); return; } setCmsg(""); const tempId = `temp-${Date.now()}`; setComments([...(comments ?? []), { id: tempId, postId: story.id, uid: user.uid, name, photo, text }]); setCtext(""); setExpanded(true); requestAnimationFrame(() => { const l = commentListRef.current; if (l) l.scrollTo({ top: l.scrollHeight, behavior: "smooth" }); }); setTimeout(() => { const l = commentListRef.current; if (l) l.scrollTo({ top: l.scrollHeight, behavior: "smooth" }); }, 350); try { const cid = await addComment(story.id, user.uid, name, photo, text); setComments((prev) => (prev ?? []).map((c) => c.id === tempId ? { ...c, id: cid } : c)); } catch { setComments((prev) => (prev ?? []).filter((c) => c.id !== tempId)); setCtext(text); } }}>Comment</button>
                         </div>
                       )}
                     </div>
