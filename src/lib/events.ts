@@ -45,6 +45,11 @@ export async function fetchEvents(): Promise<VillageEvent[]> {
     .sort((a, b) => (b.date + b.startTime).localeCompare(a.date + a.startTime));
   return [...live, ...ended];
 }
+export async function fetchEvent(id: string): Promise<VillageEvent | null> {
+  if (!db) return null;
+  const snap = await getDoc(doc(db, "events", id));
+  return snap.exists() ? ({ id: snap.id, ...(snap.data() as any) } as VillageEvent) : null;
+}
 // Spam limit like stories: max 5 events per day per user.
 async function checkEventLimit(uid: string): Promise<boolean> {
   if (!db) return true;

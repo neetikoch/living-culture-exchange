@@ -2,9 +2,8 @@
 import { useEffect, useState } from "react";
 import {
   VillageEvent, fetchEvents, eventStatus,
-  prettyEventDate, prettyEventTime, eventStatusClass,
+  eventStatusClass,
 } from "@/lib/events";
-import EventActions from "@/components/EventActions";
 
 // Step 3 (boss, 2026-12-27): upcoming village events on the home page,
 // soonest first, status by Bangladesh date. No upcoming events -> the
@@ -48,7 +47,7 @@ export default function HomeEvents() {
           {events.map((e) => {
             const status = eventStatus(e.date);
             return (
-              <a key={e.id} href="/events" className="liquid-glass group relative block overflow-hidden p-3 backdrop-blur-sm sm:p-4">
+              <a key={e.id} href={`/events/${e.id}`} className="liquid-glass group relative block overflow-hidden p-3 backdrop-blur-sm sm:p-4">
                 {e.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={e.image} alt="" loading="lazy" decoding="async"
@@ -63,17 +62,9 @@ export default function HomeEvents() {
                   </span>
                 </div>
                 <h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3>
-                <p className="mt-1.5 text-xs text-lantern sm:text-sm">
-                  {prettyEventDate(e.date)}
-                  {e.startTime && <> · {prettyEventTime(e.startTime)}{e.endTime && <> – {prettyEventTime(e.endTime)}</>}</>}
-                </p>
                 {(e.place || e.village || e.district) && (
                   <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>
                 )}
-                <p className="mt-1 text-xs text-glow sm:text-sm">
-                  {e.freeEntry === false ? (e.entryText || "Paid entry") : `Free entry${e.entryText ? ` · ${e.entryText}` : ""}`}
-                </p>
-                <EventActions event={e} />
               </a>
             );
           })}

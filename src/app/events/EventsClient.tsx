@@ -250,21 +250,10 @@ eventStatusClass(status)}`}>{status}</span>
                       </div>
                     )}
                   </div>
-                  <h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3>
-                  <p className="mt-1.5 text-xs text-lantern sm:text-sm">
-                    {prettyEventDate(e.date)}
-                    {e.startTime && <> · {prettyEventTime(e.startTime)}{e.endTime && <> – {prettyEventTime(e.endTime)}</>}</>}
-                  </p>
+                  <a href={`/events/${e.id}`} className="block"><h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3></a>
                   {(e.place || e.village || e.district) && (
                     <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>
                   )}
-                  {e.organizer && <p className="mt-1 line-clamp-1 text-xs text-cream/75 sm:text-sm">Organizer: {e.organizer}</p>}
-                  <p className="mt-1 text-xs text-glow sm:text-sm">
-                    {e.freeEntry === false ? (e.entryText || "Paid entry") : `Free entry${e.entryText ? ` · ${e.entryText}` : ""}`}
-                  </p>
-                  {e.description && <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-cream/85 sm:text-sm">{e.description}</p>}
-                  <p className="mt-2 text-[11px] text-cream/60">by {e.author}</p>
-                  <EventActions event={e} />
                   {confirmDeleteId === e.id && (
                     <div className="mt-4 rounded-2xl border border-white/40 bg-black/40 p-3 text-center backdrop-blur-2xl">
                       <p className="text-sm text-cream">Delete this event?</p>
