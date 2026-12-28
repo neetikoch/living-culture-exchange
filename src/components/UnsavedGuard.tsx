@@ -8,7 +8,7 @@ export default function UnsavedGuard() {
     if (!/\/(write|edit)(\/|$)/.test(path || "") && path !== "/events") return;
     let dirty = false;
     const onInput = (e: Event) => { const t = e.target as HTMLElement; if (t.closest("[data-search]")) return; if ((t as HTMLInputElement).type === "search") return; dirty = Array.from(document.querySelectorAll("input,textarea")).some((el:any)=>el.type!=="search" && !/search/i.test(el.placeholder||"") && el.value && el.value.trim()); };
-    const onBefore = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
+    const onPop = () => { if (dirty && Date.now() >= leavingUntil.current) { history.pushState(null, "", location.href); target.current = "__back__"; setOpen(true); } };
     const onClick = (e: MouseEvent) => {
       if (!dirty || Date.now() < leavingUntil.current) return;
       const a = (e.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
@@ -19,9 +19,9 @@ export default function UnsavedGuard() {
     };
     document.addEventListener("input", onInput, true);
     document.addEventListener("click", onClick, true);
-    window.addEventListener("beforeunload", onBefore);
+    history.pushState(null, "", location.href); window.addEventListener("popstate", onPop);
     const t = setInterval(() => { if (document.body.innerText.includes("Story saved!") || document.body.innerText.includes("Event posted!") || document.body.innerText.includes("Event saved.")) dirty = false; if (dirty && !Array.from(document.querySelectorAll("input,textarea")).some((el:any)=>el.type!=="search" && !/search/i.test(el.placeholder||"") && el.value && el.value.trim())) dirty = false; }, 500);
-    return () => { document.removeEventListener("input", onInput, true); document.removeEventListener("click", onClick, true); window.removeEventListener("beforeunload", onBefore); clearInterval(t); };
+    return () => { document.removeEventListener("input", onInput, true); document.removeEventListener("click", onClick, true); window.removeEventListener("popstate", onPop); clearInterval(t); };
   }, [path]);
   if (!open) return null;
   return (
@@ -31,7 +31,7 @@ export default function UnsavedGuard() {
         <p className="mt-2 text-sm leading-relaxed text-cream/85">You have unsaved changes. Leave this page?</p>
         <div className="mt-5 flex gap-3">
           <button onClick={() => setOpen(false)} className="liquid-glass flex-1 rounded-full py-2.5 text-sm text-cream">Cancel</button>
-          <button onClick={() => { leavingUntil.current = Date.now() + 3000; setOpen(false); if (target.current) router.push(target.current); }} className="flex-1 rounded-full border border-glow/60 bg-glow/15 py-2.5 text-sm text-glow shadow-[0_0_16px_rgba(64,255,190,0.35)]">Leave</button>
+          <button onClick={() => { leavingUntil.current = Date.now() + 3000; setOpen(false); if (target.current === "__back__") { history.back(); setTimeout(() => history.back(), 50); } else if (target.current) router.push(target.current); }} className="flex-1 rounded-full border border-glow/60 bg-glow/15 py-2.5 text-sm text-glow shadow-[0_0_16px_rgba(64,255,190,0.35)]">Leave</button>
         </div>
       </div>
     </div>
