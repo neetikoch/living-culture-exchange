@@ -33,7 +33,7 @@ export type SeoPost = {
 
 async function fsGet(path: string): Promise<any | null> {
   try {
-    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 15 } });
+    const res = await fetch(`${FS}/${path}`, { next: { revalidate: 0 } });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -90,7 +90,7 @@ export async function fetchInitialStories(): Promise<{ posts: SeoPost[]; usernam
 
 async function fsQuery(collection: string, field: string, value: string) {
   try {
-    const res = await fetch(`${FS}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: collection }], where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } }, limit: 500 } }), next: { revalidate: 15 } });
+    const res = await fetch(`${FS}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: collection }], where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } }, limit: 500 } }), next: { revalidate: 0 } });
     if (!res.ok) return null;
     const rows = await res.json();
     return rows.filter((r: any) => r.document).map((r: any) => ({ id: String(r.document.name).split("/").pop(), ...parseFields(r.document.fields) }));
