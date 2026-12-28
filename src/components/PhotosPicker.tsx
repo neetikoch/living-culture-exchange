@@ -17,7 +17,7 @@ export default function PhotosPicker({ photos, setPhotos }: { photos: string[]; 
   };
   return (
     <div className="liquid-glass p-3">
-      <input ref={inputRef} type="file" accept="image/*,.heic,.heif,.avif,.bmp,.jfif" multiple className="hidden"
+      <input ref={inputRef} type="file" accept="image/*,.heic,.heif,.avif,.bmp,.jfif" className="hidden"
         onChange={(e) => { const f = e.target.files; e.target.value = ""; pick(f); }} />
       <p className="mb-2 text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Photos · {photos.length}/5</p>
       {photos.length > 0 && (
