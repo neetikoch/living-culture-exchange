@@ -134,7 +134,10 @@ export default function EventsClient() {
         <button type="button" onClick={openAdd} className="btn-outline neon-login mt-7 bg-black/40">
           Add Event
         </button>
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, place, village or district..." className="liquid-glass mt-6 w-full px-5 py-3 text-left text-cream outline-none placeholder:text-cream/50 focus:border-glow" />
+        <div className="relative mt-6">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-glow"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search events, place, village or district..." className="liquid-glass w-full py-3 pl-12 pr-5 text-left text-cream outline-none placeholder:text-cream/50 focus:border-glow" />
+        </div>
       </div>
 
       {needLogin && (
