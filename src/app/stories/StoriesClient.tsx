@@ -91,8 +91,11 @@ function StoriesInner({ initialReal, initialUsernames }: { initialReal?: any[]; 
         ))}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search stories, village or district..."
-          className="liquid-glass w-full max-w-sm px-4 py-2 outline-none placeholder:text-cream/50 focus:border-glow" />
+        <div className="relative w-full max-w-sm">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-glow"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search stories, village or district..."
+            className="liquid-glass w-full py-2 pl-12 pr-4 outline-none placeholder:text-cream/50 focus:border-glow" />
+        </div>
         <select aria-label="Village" value={village} onChange={(e) => pick({ village: e.target.value })} className={selectClass}>
           <option value="">All villages</option>
           {villages.map((v) => <option key={v} value={v}>{v}</option>)}
