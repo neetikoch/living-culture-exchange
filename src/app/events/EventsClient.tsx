@@ -197,7 +197,7 @@ export default function EventsClient() {
         {events === null ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" aria-label="Loading events" aria-busy="true">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="liquid-glass overflow-hidden p-3 backdrop-blur-md sm:p-4">
+              <div key={i} className="liquid-glass overflow-hidden p-3 backdrop-blur-sm sm:p-4">
                 <span className="skeleton block h-24 w-full rounded-2xl sm:h-32" />
                 <span className="skeleton mt-4 block h-5 w-3/4 rounded-full" />
                 <span className="skeleton mt-3 block h-4 w-1/2 rounded-full" />
@@ -229,7 +229,7 @@ export default function EventsClient() {
               return (
                 <>
                 {showHeading && <h2 className="col-span-full mt-8 font-display text-3xl text-cream">{heading}</h2>}
-                <article key={e.id} className="liquid-glass relative overflow-hidden p-3 backdrop-blur-md sm:p-4">
+                <article key={e.id} className="liquid-glass relative overflow-hidden p-3 backdrop-blur-sm sm:p-4">
                   {e.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={e.image} alt="" className="h-24 w-full rounded-2xl sm:h-32 object-cover" loading="lazy" />

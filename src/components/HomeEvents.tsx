@@ -35,7 +35,7 @@ export default function HomeEvents() {
       {events === null ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" aria-label="Loading events" aria-busy="true">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="liquid-glass overflow-hidden p-3 backdrop-blur-md sm:p-4">
+            <div key={i} className="liquid-glass overflow-hidden p-3 backdrop-blur-sm sm:p-4">
               <span className="skeleton block h-24 w-full rounded-2xl sm:h-32" />
               <span className="skeleton mt-4 block h-5 w-3/4 rounded-full" />
               <span className="skeleton mt-3 block h-4 w-1/2 rounded-full" />
@@ -48,7 +48,7 @@ export default function HomeEvents() {
           {events.map((e) => {
             const status = eventStatus(e.date);
             return (
-              <a key={e.id} href="/events" className="liquid-glass group relative block overflow-hidden p-3 backdrop-blur-md sm:p-4">
+              <a key={e.id} href="/events" className="liquid-glass group relative block overflow-hidden p-3 backdrop-blur-sm sm:p-4">
                 {e.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={e.image} alt="" loading="lazy" decoding="async"
