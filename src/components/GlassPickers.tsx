@@ -75,3 +75,19 @@ export function GlassTime({ value, onChange, inputClass, title }: { value: strin
     </Shell>}
   </>);
 }
+
+export function GlassCountry({ value, onChange, inputClass, options }: { value: string; onChange: (v: string) => void; inputClass: string; options: string[] }) {
+  const [open, setOpen] = useState(false); const [q, setQ] = useState("");
+  const list = options.filter((c) => c.toLowerCase().includes(q.toLowerCase()));
+  return (<>
+    <button type="button" className={`${inputClass} text-left ${value ? "" : "text-cream/50"}`} onClick={() => setOpen(true)}>{value || "Select country"}</button>
+    {open && <Shell title="Select Country" onClose={() => setOpen(false)} footer={<button type="button" className={btn} onClick={() => setOpen(false)}>Cancel</button>}>
+      <input autoFocus placeholder="Search country" value={q} onChange={(e) => setQ(e.target.value)} className="mt-3 w-full rounded-full border border-white/40 bg-white/10 px-4 py-2 text-cream placeholder:text-cream/50 outline-none" />
+      <div className="mt-3 flex max-h-72 flex-col gap-1 overflow-y-auto pr-1">
+        {list.map((c) => <button key={c} type="button" onClick={() => { onChange(c); setOpen(false); setQ(""); }}
+          className={`min-h-0 rounded-full border px-4 py-2 text-left text-sm normal-case tracking-normal text-cream hover:bg-white/25 ${c === value ? sel : "border-white/20 bg-white/10"}`}>{c}</button>)}
+        {!list.length && <p className="py-3 text-center text-sm text-cream/70">No country found</p>}
+      </div>
+    </Shell>}
+  </>);
+}
