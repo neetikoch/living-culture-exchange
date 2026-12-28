@@ -31,7 +31,7 @@ export default function EventClient({ id }: { id: string }) {
           {(() => {
             const start = new Date(`${e.date}T${e.startTime || "00:00"}:00+06:00`).getTime();
             const diff = start - now;
-            if (diff <= 0) return <p className="mt-4 text-glow">Ended</p>;
+            if (diff <= 0) return <p className="mt-4 text-glow">Event Ended</p>;
             const d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24,
               m = Math.floor(diff / 60000) % 60, sec = Math.floor(diff / 1000) % 60;
             const parts = [d ? `${d} day${d > 1 ? "s" : ""}` : "", h ? `${h} hr` : "", `${m} min`, `${sec} sec`].filter(Boolean);
