@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 
 // Boss (2026-12-28): date/start/end popups in our liquid-glass theme,
 // not the phone's red native picker.
-const glass = "liquid-glass border border-white/50 bg-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-[40px] backdrop-saturate-150";
+const glass = "liquid-glass border border-white/50 bg-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-[24px] backdrop-saturate-150";
 const btn = "min-h-0 rounded-full border border-lantern/70 bg-white/10 px-4 py-1.5 text-sm normal-case tracking-normal text-cream backdrop-blur-md hover:bg-white/20";
 const sel = "border-glow bg-glow/30 text-cream shadow-[0_0_18px_rgba(45,212,191,0.55)]";
 
