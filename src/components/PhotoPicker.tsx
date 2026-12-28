@@ -21,7 +21,7 @@ export default function PhotoPicker({ photo, setPhoto }: { photo: string; setPho
         <div>
           <div className="overflow-hidden rounded-2xl bg-black/25">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview || photo} alt="Story photo preview" className="mx-auto max-h-64 w-full object-contain" />
+            <img src={preview || photo} alt="Story photo preview" className="mx-auto block h-auto max-h-[70vh] w-full object-contain" />
           </div>
           <div className="mt-3 flex items-center justify-center gap-2">
             <button type="button" disabled={busy} onClick={() => inputRef.current?.click()}
