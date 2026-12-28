@@ -64,7 +64,7 @@ export default function StoryCards({ category = "All", query = "", village = "",
     return words.some((w) => haystack.includes(w));
   });
   if (words.length > 1) shown = [...shown].sort((a: any, b: any) => {
-    const score = (s: any) => { const h = `${s.title} ${s.village} ${s.district} ${s.author} ${s.category} ${s.excerpt || ""} ${s.body || ""}`.toLowerCase(); return words.filter((w) => h.includes(w)).length; };
+    const score = (s: any) => { const t = (s.title || "").toLowerCase(); const h = `${s.title} ${s.village} ${s.district} ${s.author} ${s.category} ${s.excerpt || ""} ${s.body || ""}`.toLowerCase(); return words.reduce((n, w) => n + (t.includes(w) ? 10 : h.includes(w) ? 1 : 0), 0) + (t.includes(words.join(" ")) ? 100 : 0); };
     return score(b) - score(a);
   });
   const total = shown.length;
