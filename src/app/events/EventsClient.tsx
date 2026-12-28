@@ -5,6 +5,7 @@ import { loadProfile } from "@/lib/profile";
 import { ADMIN_UID } from "@/lib/posts";
 import PhotoPicker from "@/components/PhotoPicker";
 import EventActions from "@/components/EventActions";
+import EventCountdown from "@/components/EventCountdown";
 import {
   VillageEvent, fetchEvents, createEvent, updateEvent, deleteEvent, eventStatus,
   prettyEventDate, prettyEventTime, eventStatusClass,
@@ -250,6 +251,7 @@ eventStatusClass(status)}`}>{status}</span>
                       </div>
                     )}
                   </div>
+                  {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
                   <a href={`/events/${e.id}`} className="block"><h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3></a>
                   {(e.place || e.village || e.district) && (
                     <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>

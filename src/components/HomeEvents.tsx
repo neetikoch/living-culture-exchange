@@ -1,4 +1,5 @@
 "use client";
+import EventCountdown from "@/components/EventCountdown";
 import { useEffect, useState } from "react";
 import {
   VillageEvent, fetchEvents, eventStatus,
@@ -61,6 +62,7 @@ export default function HomeEvents() {
                     {status}
                   </span>
                 </div>
+                {status !== "Event Ended" && <EventCountdown date={e.date} startTime={e.startTime} className="mt-2 text-xs font-medium text-glow sm:text-sm" />}
                 <h3 className="mt-2 line-clamp-2 font-display text-base leading-snug sm:text-xl text-cream">{e.title}</h3>
                 {(e.place || e.village || e.district) && (
                   <p className="mt-1 line-clamp-1 text-xs text-cream/85 sm:text-sm">{[e.place, e.village, e.district].filter(Boolean).join(", ")}</p>
