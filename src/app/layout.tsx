@@ -50,7 +50,7 @@ export default function RootLayout({
         <SmoothScroll />
         <Monitoring />
         <UnsavedGuard />
-        <header className="fixed inset-x-2 top-2 z-[90] flex items-center justify-between gap-1.5 rounded-full border border-white/25 bg-black/40 px-2.5 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl backdrop-saturate-150 text-[9px] uppercase tracking-[0.08em] md:gap-2 md:px-4">
+        <header className="fixed inset-x-2 top-2 z-[90] flex items-center justify-between gap-1.5 rounded-full border border-white/25 bg-black/40 px-2.5 py-2 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-xl backdrop-saturate-150 text-xs uppercase tracking-[0.08em] md:gap-2 md:px-4">
           <a href="/" className="flex min-w-0 items-center gap-1.5 whitespace-nowrap font-display normal-case tracking-normal text-lantern md:gap-2"><span className="logo-anim shrink-0"><img src="/logo.png" alt="" width={30} height={30} className="block h-[26px] w-[26px] md:h-[30px] md:w-[30px]" /></span><span className="truncate text-[13px] leading-tight md:text-sm">{text.siteName}</span></a>
           <TopNav />
           <HeaderLogin />
@@ -59,7 +59,7 @@ export default function RootLayout({
         <footer className="relative mt-auto pb-44 border-t border-glow/15 px-6 pt-10 text-center">
           <p className="flex items-center justify-center gap-2 font-display text-lg text-lantern"><span className="logo-anim"><img src="/logo.png" alt="" width={36} height={36} className="block h-9 w-9" /></span>{text.siteName}</p>
           <p className="mt-2 text-xs text-cream/60">Every village has a story.</p>
-          <nav className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px] uppercase tracking-[0.14em]">
+          <nav className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs uppercase tracking-[0.14em]">
             <a href="/stories" className="btn-outline px-3 py-1.5">Stories</a>
             <a href="/events" className="btn-outline px-3 py-1.5">Events</a>
             <a href="/people" className="btn-outline px-3 py-1.5">Find People</a>

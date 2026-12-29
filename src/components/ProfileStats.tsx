@@ -27,7 +27,7 @@ export default function ProfileStats({ uid, stories, follows }: { uid: string; s
 
   const card = "liquid-glass neon-card flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap !rounded-full px-2 py-2 sm:gap-2 sm:px-4";
   const num = "gold-text font-display text-base leading-none sm:text-xl";
-  const label = "text-[9px] uppercase tracking-[0.08em] text-glow sm:text-[11px] sm:tracking-[0.15em]";
+  const label = "text-xs uppercase tracking-[0.08em] text-glow sm:text-xs sm:tracking-[0.15em]";
 
   return (
     <>

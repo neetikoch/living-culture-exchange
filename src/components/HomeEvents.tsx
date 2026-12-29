@@ -58,7 +58,7 @@ export default function HomeEvents() {
                     className="h-24 w-full rounded-2xl sm:h-32 object-cover transition duration-500 group-hover:scale-[1.02]" />
                 )}
                 <div className="mt-4">
-                  <span className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${eventStatusClass(status)}`}>
+                  <span className={`rounded-full border px-3 py-1 text-xs uppercase tracking-[0.14em] ${eventStatusClass(status)}`}>
                     {status}
                   </span>
                 </div>

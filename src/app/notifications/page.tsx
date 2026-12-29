@@ -98,7 +98,7 @@ export default function NotificationsPage() {
           {unreadIds.length > 0 && (
             <div className="mt-10 flex justify-end">
               <button
-                className="btn-outline neon-login bg-black/40 px-5 py-1.5 text-[10px]"
+                className="btn-outline neon-login bg-black/40 px-5 py-1.5 text-xs"
                 onClick={() => {
                   setItems(items.map((n) => ({ ...n, read: true })));
                   markAllNotificationsRead(unreadIds);

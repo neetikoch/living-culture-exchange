@@ -94,7 +94,7 @@ export default function StoryCards({ category = "All", query = "", village = "",
           <a key={s.id} href={`/stories/${s.id}`} className="liquid-glass neon-card block overflow-hidden">
             <img loading="lazy" decoding="async" src={s.image} alt={s.title} className="h-28 w-full object-cover sm:h-40 lg:h-44" />
             <div className="p-3 md:p-5">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{s.category}{[cleanPlace(s.village), cleanPlace(s.district)].filter(Boolean).length ? ` · ${[cleanPlace(s.village), cleanPlace(s.district)].filter(Boolean).join(", ")}` : ""}</p>
+              <p className="text-xs uppercase tracking-[0.3em] text-glow">{s.category}{[cleanPlace(s.village), cleanPlace(s.district)].filter(Boolean).length ? ` · ${[cleanPlace(s.village), cleanPlace(s.district)].filter(Boolean).join(", ")}` : ""}</p>
               <h2 className="mt-2 font-display text-base leading-snug md:text-2xl">{s.title}</h2>
               <p className="mt-2 line-clamp-3 text-xs text-cream/75 md:text-sm">{s.excerpt}</p>
               <p className="mt-4 text-xs text-lantern">by {s.author}</p>

@@ -24,7 +24,7 @@ export default function Hero() {
       </video>
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-[#04100b]" />
       {loaded < 100 && (
-        <div className="absolute right-5 top-20 text-[11px] uppercase tracking-[0.3em] text-lantern">
+        <div className="absolute right-5 top-20 text-xs uppercase tracking-[0.3em] text-lantern">
           {loaded}%
         </div>
       )}
@@ -40,7 +40,7 @@ export default function Hero() {
           Explore Culture
         </a>
         </div>
-        <p className="mt-8 text-[10px] uppercase tracking-[0.35em] text-cream/70">
+        <p className="mt-8 text-xs uppercase tracking-[0.35em] text-cream/70">
           {text.scroll}
         </p>
       </div>

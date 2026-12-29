@@ -22,7 +22,7 @@ export default function PhotosPicker({ photos, setPhotos, onBusyChange }: { phot
     <div className="liquid-glass p-3">
       <input ref={inputRef} type="file" accept="image/*,.heic,.heif,.avif,.bmp,.jfif" multiple className="hidden"
         onChange={(e) => { const f = e.target.files ? Array.from(e.target.files) : []; e.target.value = ""; pick(f); }} />
-      <p className="mb-2 text-left text-[11px] uppercase tracking-[0.18em] text-lantern">Photos · {shown.length}/5{busy ? ` · Uploading ${busy}...` : ""}</p>
+      <p className="mb-2 text-left text-xs uppercase tracking-[0.18em] text-lantern">Photos · {shown.length}/5{busy ? ` · Uploading ${busy}...` : ""}</p>
       {shown.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {shown.map((p, i) => (

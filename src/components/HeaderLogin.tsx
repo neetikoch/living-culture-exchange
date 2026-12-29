@@ -128,14 +128,14 @@ export default function HeaderLogin() {
   const profileName = !emailLike(saved.name) ? saved.name : "";
   const fallbackName = !emailLike(user.displayName) ? user.displayName : "";
   const shownName = profileName || (profileReady ? (fallbackName || "Profile") : "");
-  const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/40 px-4 py-2.5 text-left text-[11px] uppercase tracking-[0.14em] text-cream backdrop-blur-xl hover:bg-white/10";
+  const item = "liquid-glass mt-2 block w-full rounded-full border border-white/40 bg-black/40 px-4 py-2.5 text-left text-xs uppercase tracking-[0.14em] text-cream backdrop-blur-xl hover:bg-white/10";
   return (
     <span ref={ref} className="login-box relative flex shrink-0 items-center gap-1.5 md:gap-2">
       <a href="/notifications" aria-label={unread > 0 ? `${unread} unread notifications` : "Notifications"} className="btn-outline neon-login relative !flex items-center justify-center px-1.5 py-1 md:px-3 md:py-2">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-        {unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-lantern px-1 text-[10px] font-bold tracking-normal text-forest shadow-[0_0_10px_rgba(212,175,95,0.9)]">{unread > 99 ? "99+" : unread}</span>}
+        {unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-lantern px-1 text-xs font-bold tracking-normal text-forest shadow-[0_0_10px_rgba(212,175,95,0.9)]">{unread > 99 ? "99+" : unread}</span>}
       </a>
-      <button onClick={() => setOpen(!open)} className="btn-outline neon-login relative !flex !flex-row items-center gap-1 whitespace-nowrap px-2 py-1 text-[8px] tracking-[0.08em] md:gap-2.5 md:px-4 md:py-2 md:text-[9px] md:tracking-[0.18em]">
+      <button onClick={() => setOpen(!open)} className="btn-outline neon-login relative !flex !flex-row items-center gap-1 whitespace-nowrap px-2 py-1 text-xs tracking-[0.08em] md:gap-2.5 md:px-4 md:py-2 md:text-xs md:tracking-[0.18em]">
         {(saved.photo || user.photoURL) ? <img src={saved.photo || user.photoURL} alt="" className="h-[18px] w-[18px] shrink-0 rounded-full object-cover ring-1 ring-lantern md:h-6 md:w-6" /> : !shownName && <span aria-hidden="true" className="h-[18px] w-[18px] shrink-0 animate-pulse rounded-full bg-white/25 ring-1 ring-lantern/50 md:h-6 md:w-6" />}
         {shownName ? <>{shownName.split(" ")[0]} ▾</> : <span aria-label="Loading profile" className="inline-block h-2 w-10 animate-pulse rounded-full bg-white/30 md:w-12" />}
         {user.uid === ADMIN_UID && reportCount + errorCount > 0 && <span aria-label={`${reportCount} reports, ${errorCount} site problems`} className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-lantern shadow-[0_0_10px_rgba(212,175,95,0.9)] ring-2 ring-forest" />}
@@ -148,28 +148,28 @@ export default function HeaderLogin() {
       {errorToast && (
         <a href="/admin" className="fixed bottom-40 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border border-lantern/70 bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">
           Site problem detected
-          <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold text-forest">{errorCount}</span>
+          <span className="rounded-full bg-lantern px-2 py-0.5 text-xs font-bold text-forest">{errorCount}</span>
         </a>
       )}
       {toast && (
         <a href="/admin" className="fixed bottom-24 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border border-lantern/70 bg-black/40 px-5 py-3 text-sm normal-case tracking-normal text-cream shadow-[0_0_40px_rgba(212,175,95,0.45)] backdrop-blur-md">
           New report received
-          <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold text-forest">{reportCount}</span>
+          <span className="rounded-full bg-lantern px-2 py-0.5 text-xs font-bold text-forest">{reportCount}</span>
         </a>
       )}
       {open && (
         <span onClick={(e) => { if ((e.target as HTMLElement).closest("a,button")) setOpen(false); }} className="absolute right-0 top-[calc(100%+10px)] z-[100] block w-56 rounded-2xl border border-white/50 bg-black/55 p-2 shadow-[0_0_30px_rgba(52,217,165,0.35)] backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
           <span className="block px-4 pb-2 pt-2">
             <span className="block font-display text-base normal-case tracking-normal text-lantern">{shownName || <span aria-label="Loading profile" className="inline-block h-3 w-24 animate-pulse rounded-full bg-white/25" />}</span>
-            {saved.username && <span className="block text-[11px] normal-case tracking-normal text-glow">@{saved.username}</span>}
+            {saved.username && <span className="block text-xs normal-case tracking-normal text-glow">@{saved.username}</span>}
           </span>
           <a className={item} href="/profile">My Profile</a>
-          <a className={item + " !flex items-center justify-between"} href="/notifications">Notifications{unread > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold tracking-normal text-forest">{unread}</span>}</a>
+          <a className={item + " !flex items-center justify-between"} href="/notifications">Notifications{unread > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-xs font-bold tracking-normal text-forest">{unread}</span>}</a>
           <a className={item} href="/profile/edit">Edit Profile</a>
           <a className={item} href="/profile/edit#photo">Upload Profile Picture</a>
           <a className={item} href="/write">Write Your Story</a>
           <a className={item} href="/profile#stories">My Stories</a>
-          {user.uid === ADMIN_UID && <a className={item + " !flex items-center justify-between"} href="/admin">Admin{reportCount + errorCount > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-[11px] font-bold tracking-normal text-forest">{reportCount + errorCount}</span>}</a>}
+          {user.uid === ADMIN_UID && <a className={item + " !flex items-center justify-between"} href="/admin">Admin{reportCount + errorCount > 0 && <span className="rounded-full bg-lantern px-2 py-0.5 text-xs font-bold tracking-normal text-forest">{reportCount + errorCount}</span>}</a>}
           <button className={item} onClick={async () => { await logout(); location.href = "/"; }}>Logout</button>
         </span>
       )}

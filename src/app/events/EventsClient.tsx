@@ -18,7 +18,7 @@ import {
 // Interested, reminder, past list and auto-delete come in later steps.
 
 const input = "liquid-glass w-full px-4 py-3 outline-none placeholder:text-cream/50 [color-scheme:dark]";
-const label = "mb-1 block text-left text-[11px] uppercase tracking-[0.18em] text-lantern";
+const label = "mb-1 block text-left text-xs uppercase tracking-[0.18em] text-lantern";
 const menuBtn =
   "block min-h-0 w-fit rounded-lg border border-white/60 bg-white/15 px-2.5 py-1 text-sm leading-tight normal-case tracking-normal text-cream shadow-[0_4px_16px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-2xl backdrop-saturate-150 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] hover:bg-white/25";
 
@@ -133,7 +133,7 @@ export default function EventsClient() {
       <div className="fixed inset-0 -z-10 bg-gradient-to-b from-black/60 via-[#04100b]/55 to-black/75" />
 
       <div className="liquid-glass mx-auto max-w-2xl px-6 py-10 text-center backdrop-blur-md">
-        <p className="text-[11px] uppercase tracking-[0.4em] text-glow">Living Culture Exchange</p>
+        <p className="text-xs uppercase tracking-[0.4em] text-glow">Living Culture Exchange</p>
         <h1 className="gold-text mt-3 font-display text-6xl leading-tight">Events</h1>
         <p className="mx-auto mt-4 max-w-md leading-relaxed text-cream/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]">
           Village programmes announced before they happen — so everyone
@@ -250,7 +250,7 @@ export default function EventsClient() {
                   )}
                   {!e.image && <img src="/events-bg.webp" alt="" className="h-24 w-full rounded-2xl sm:h-32 object-cover" loading="lazy" />}
                   <div className="mt-4 flex items-start justify-between gap-2">
-                    <span className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] ${
+                    <span className={`rounded-full border px-3 py-1 text-xs uppercase tracking-[0.14em] ${
 eventStatusClass(status)}`}>{status}</span>
                     {(mine || isAdmin) && (
                       <div className="relative">

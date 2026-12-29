@@ -28,7 +28,7 @@ export default function PersonClient({ id }: { id: string }) {
         <h1 className="gold-text mt-5 font-display text-5xl">{prof.name || first?.author || "Profile"}</h1>
         {(prof.village || first) && <p className="mt-2 text-cream/75">{prof.village || first?.village}, {prof.district || first?.district}</p>}
         {prof.username && <p className="mt-2 text-sm text-glow">@{prof.username}</p>}
-        {id === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-lantern">Admin</p>}
+        {id === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-xs uppercase tracking-[0.3em] text-lantern">Admin</p>}
         {prof.bio && <p className="mx-auto mt-3 max-w-md text-sm text-cream/80">{prof.bio}</p>}
         <ProfileStats uid={id} stories={posts ? posts.length : null} follows={follows} />
         {me && me.uid !== id && <button className="btn-outline neon-login mt-5 bg-black/40" onClick={async () => { const on = follows.some((f)=>f.follower===me.uid && f.following===id); setFollows(on ? follows.filter((f)=>!(f.follower===me.uid && f.following===id)) : [...follows, {follower: me.uid, following: id}]); try { await toggleFollow(me.uid, id, on); } catch { setFollows(follows); } }}>{follows.some((f)=>f.follower===me.uid && f.following===id) ? "Following" : "Follow"}</button>}
@@ -40,7 +40,7 @@ export default function PersonClient({ id }: { id: string }) {
           <a key={p.id} href={`/stories/${p.id}`} className="liquid-glass overflow-hidden">
             {p.image && <img loading="lazy" decoding="async" src={p.image} alt="" className="h-44 w-full object-cover" />}
             <span className="block p-5">
-              <span className="text-[10px] uppercase tracking-[0.3em] text-glow">{p.category} · {p.village}, {p.district}</span>
+              <span className="text-xs uppercase tracking-[0.3em] text-glow">{p.category} · {p.village}, {p.district}</span>
               <span className="mt-2 block font-display text-2xl">{p.title}</span>
               <span className="mt-2 block text-sm text-cream/75">{p.body.slice(0, 100)}</span>
             </span>

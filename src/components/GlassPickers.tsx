@@ -39,7 +39,7 @@ export function GlassDate({ value, onChange, inputClass }: { value: string; onCh
         <p className="font-display text-lg">{new Date(view.y, view.m).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>
         <button type="button" className={btn} onClick={() => move(1)}>›</button>
       </div>
-      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[11px] uppercase tracking-wider text-lantern">{["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => <span key={d}>{d}</span>)}</div>
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs uppercase tracking-wider text-lantern">{["Su","Mo","Tu","We","Th","Fr","Sa"].map((d) => <span key={d}>{d}</span>)}</div>
       <div className="mt-1 grid grid-cols-7 gap-1">
         {Array.from({ length: first }).map((_, i) => <span key={"e" + i} />)}
         {Array.from({ length: days }, (_, i) => i + 1).map((d) => {
@@ -67,7 +67,7 @@ export function GlassTime({ value, onChange, inputClass, title }: { value: strin
       <button type="button" className={`${btn} ${sel}`} onClick={() => { const hh = (h % 12) + (ap === "PM" ? 12 : 0); onChange(`${String(hh).padStart(2, "0")}:${String(min).padStart(2, "0")}`); setOpen(false); }}>Set</button></>}>
       <div className="mt-3 flex flex-wrap justify-center gap-2">{[["9:00 AM","09:00"],["12:00 PM","12:00"],["3:00 PM","15:00"],["6:00 PM","18:00"],["8:00 PM","20:00"]].map(([t,v])=><button key={v} type="button" className={`${btn} ${v===value?sel:""}`} onClick={()=>{onChange(v);setOpen(false);}}>{t}</button>)}</div>
       <p className="mt-2 text-center font-display text-4xl">{h}:{String(min).padStart(2, "0")} <span className="text-xl text-lantern">{ap}</span></p>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px] uppercase tracking-wider text-lantern"><span>Hour</span><span>Minute</span><span>AM / PM</span></div><div className="mt-1 grid grid-cols-3 gap-2 text-center">
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs uppercase tracking-wider text-lantern"><span>Hour</span><span>Minute</span><span>AM / PM</span></div><div className="mt-1 grid grid-cols-3 gap-2 text-center">
         <div className={col}>{Array.from({ length: 12 }, (_, i) => i + 1).map((x) => <button key={x} type="button" className={item(x === h)} onClick={() => setH(x)}>{x}</button>)}</div>
         <div className={col}>{Array.from({ length: 12 }, (_, i) => i * 5).map((x) => <button key={x} type="button" className={item(x === min)} onClick={() => setMin(x)}>{String(x).padStart(2, "0")}</button>)}</div>
         <div className={col}>{["AM", "PM"].map((x) => <button key={x} type="button" className={item(x === ap)} onClick={() => setAp(x)}>{x}</button>)}</div>

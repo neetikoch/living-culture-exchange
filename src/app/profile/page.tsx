@@ -40,7 +40,7 @@ export default function ProfilePage() {
         {(saved.photo || user.photoURL) && <img loading="lazy" decoding="async" src={saved.photo || user.photoURL} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-lantern shadow-[0_0_35px_rgba(212,175,95,0.45)]" />}
         <h1 className="gold-text mt-6 font-display text-5xl">{saved.name || user.displayName || "Your Profile"}</h1>
         {saved.username && <p className="mt-2 text-sm text-glow">@{saved.username}</p>}
-        {user.uid === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-lantern">Admin</p>}
+        {user.uid === ADMIN_UID && <p className="mt-2 inline-block rounded-full border border-lantern px-3 py-1 text-xs uppercase tracking-[0.3em] text-lantern">Admin</p>}
         {saved.joinedAt && <p className="mt-1 text-xs text-cream/60">Joined {new Date(saved.joinedAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>}
         {(saved.village || saved.district) && <p className="mt-2 text-sm text-glow">{[saved.village, saved.district].filter(Boolean).join(", ")}</p>}
         {saved.bio && <p className="mt-3 max-w-md text-cream/85">{saved.bio}</p>}
@@ -65,7 +65,7 @@ export default function ProfilePage() {
               <a key={story.id} href={`/stories/${story.id}`} className="liquid-glass neon-card block overflow-hidden text-left">
                 <img loading="lazy" decoding="async" src={story.image || "/posters/stories.jpg"} alt={story.title} className="h-44 w-full object-cover" />
                 <div className="p-5">
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
+                  <p className="text-xs uppercase tracking-[0.3em] text-glow">{story.category} · {story.village}, {story.district}</p>
                   <h2 className="mt-2 font-display text-2xl">{story.title}</h2>
                   <p className="mt-2 text-sm text-cream/75">{(story.body || "").slice(0, 100)}</p>
                 </div>

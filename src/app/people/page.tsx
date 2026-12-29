@@ -38,7 +38,7 @@ export default function PeoplePage() {
           className="liquid-glass w-full py-4 pl-14 pr-5 text-cream outline-none placeholder:text-cream/50 focus:border-glow"
         />
       </div>
-      {loading ? <span className="skeleton mb-5 mt-12 block h-3 w-36 rounded-full" aria-label="Loading people" /> : <h2 className="mb-5 mt-12 text-[11px] uppercase tracking-[0.35em] text-glow">{debounced.trim() ? (shown.length ? "Search Results" : "No Results") : "Suggested People"}</h2>}
+      {loading ? <span className="skeleton mb-5 mt-12 block h-3 w-36 rounded-full" aria-label="Loading people" /> : <h2 className="mb-5 mt-12 text-xs uppercase tracking-[0.35em] text-glow">{debounced.trim() ? (shown.length ? "Search Results" : "No Results") : "Suggested People"}</h2>}
       {!loading && <div className="grid gap-4 md:grid-cols-3">
         {shown.map((p) => { const on = follows.some((f) => f.follower === me && f.following === p.id); return (
           <div key={p.id} className="liquid-glass p-6 text-center">
@@ -50,8 +50,8 @@ export default function PeoplePage() {
             {[p.village, p.district].filter(Boolean).length > 0 && <span className="mt-1 block text-sm text-cream/70">{[p.village, p.district].filter(Boolean).join(", ")}</span>}
             <span className="mt-2 block text-xs text-glow">{p.stories} {p.stories === 1 ? "story" : "stories"}</span>
           </a>
-          {me ? <button className={`btn-outline neon-login mt-4 bg-black/40 px-5 py-1.5 text-[10px] ${on ? "nav-active" : ""}`} onClick={async () => { setFollows(on ? follows.filter((f) => !(f.follower === me && f.following === p.id)) : [...follows, { follower: me, following: p.id }]); try { await toggleFollow(me, p.id, on); } catch { setFollows(follows); } }}>{on ? "Following" : "Follow"}</button>
-          : <a href="/login" className="btn-outline neon-login mt-4 inline-block bg-black/40 px-5 py-1.5 text-[10px]">Follow</a>}
+          {me ? <button className={`btn-outline neon-login mt-4 bg-black/40 px-5 py-1.5 text-xs ${on ? "nav-active" : ""}`} onClick={async () => { setFollows(on ? follows.filter((f) => !(f.follower === me && f.following === p.id)) : [...follows, { follower: me, following: p.id }]); try { await toggleFollow(me, p.id, on); } catch { setFollows(follows); } }}>{on ? "Following" : "Follow"}</button>
+          : <a href="/login" className="btn-outline neon-login mt-4 inline-block bg-black/40 px-5 py-1.5 text-xs">Follow</a>}
           </div>
         ); })}
       </div>}
